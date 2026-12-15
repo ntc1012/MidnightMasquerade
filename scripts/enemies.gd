@@ -1,4 +1,5 @@
 extends RefCounted
+const Paper=preload("res://scripts/paper.gd")
 
 # Name, pattern, activation distance, approach speed, wind-up, field notes.
 const ROSTER={
@@ -30,7 +31,7 @@ const ROSTER={
 }
 const SECOND={"market":"rush","roofs":"bell","canal":"slam","court":"fan","foundry":"sprint"}
 const TRAITS=["HASTE","IRON","ECHO"]
-const INFO=["Moves faster and recovers sooner.","Two extra guard points.","Releases an extra shot after attacking."]
+const INFO=["Faster movement and recovery","+2 guard points","Fires one extra shot"]
 const PALETTE={"market":"ffbd75","roofs":"90eaff","canal":"ff7756","court":"dc9bff","foundry":"88baff"}
 const SHOTS=["single","twin","fan","ray"]
 const RUNS=["rush","feint","sprint","jab"]
@@ -62,6 +63,7 @@ func setup(g,m,mini):
 	if row[0] in ["Hawker","Porter"]:
 		m.a.self_modulate=Color(1.35,1.4,1.4)
 	m.a.modulate=m.tint
+	m.ground_y=m.a.position.y
 	Cast.animate(m,g.time)
 
 func support_target(g,m):
@@ -187,6 +189,16 @@ func tick(g,m,dt):
 		m.state=0
 		m.cd=0.16
 	a.position.x=clampf(a.position.x,24,g.WIDTH-24)
+	if not flying:
+		var gap=g.Routes.GAP
+		if a.position.x>gap.position.x and a.position.x<gap.end.x:
+			if not m.has("leap"):m.leap=1 if a.position.x<gap.get_center().x else -1
+			a.position.x+=m.leap*dt*220
+			var progress=clampf((a.position.x-gap.position.x)/gap.size.x,0,1)
+			a.position.y=m.ground_y-160*progress*(1-progress)
+		else:
+			m.erase("leap")
+			a.position.y=m.ground_y
 	Cast.animate(m,g.time)
 
 func mark(c,m):
@@ -195,10 +207,10 @@ func mark(c,m):
 	var text=m.profile[0]
 	if m.mini:text="◆ "+text+"  %d/%d"%[m.hp,m.maxhp]
 	elif m.elite:text=TRAITS[m.trait]+"  /  "+text
-	var width=ThemeDB.fallback_font.get_string_size(text,0,-1,10).x
+	var width=ThemeDB.fallback_font.get_string_size(text,0,-1,10).x/c.cam.zoom.x
 	var pos=at-Vector2(width/2,74)
-	c.draw_rect(Rect2(pos.x-4,pos.y-11,width+8,14),Color("100d21ed"))
-	c.draw_string(ThemeDB.fallback_font,pos,text,0,-1,10,tone)
+	c.draw_rect(Rect2(pos.x-4,pos.y-14,width+8,18),Color("100d21ed"))
+	c.world_text(pos,text,10,tone)
 	if m.mini:
 		c.draw_arc(at,46,0,TAU,8,Color("ffb45594"),2)
 		c.draw_arc(at,46,0,TAU*m.hp/m.maxhp,36,Color("ff7557"),2)
@@ -224,20 +236,20 @@ func mark(c,m):
 func guide(g):
 	var b=g.book
 	var zone=b.dest if b.stop else g.zone
-	var hue=PALETTE[zone]
-	b.box(0,0,640,360,"0b0919fa")
-	b.txt(24,34,"FIELD NOTES    /    "+g.Routes.ZONES[zone].title.to_upper(),17,hue)
-	b.txt(493,33,"T   /   RESUME",11)
+	Paper.page(b,"FIELD NOTES",("NEXT  /  " if b.stop else "")+g.Routes.ZONES[zone].title.to_upper(),"1 ELITE PER FLOOR")
 	var roster=ROSTER[zone]
 	for i in 4:
-		var y=51+i*56
-		b.box(24,y,592,51,"382038" if i==3 else "211c34")
-		b.box(24,y,3,51,"ffba68" if i==3 else hue)
-		Cast.portrait(g.hud,roster[i][0],y)
-		b.txt(91,y+21,roster[i][0],13,"ffc56e" if i==3 else hue)
-		b.txt(91,y+39,"MINI-BOSS" if i==3 else "WIND-UP   %.2f s"%roster[i][4],9)
-		b.txt(238,y+29,roster[i][5],11)
+		var y=58+i*47
+		var boss=i==3
+		if boss:b.box(42,y,556,46,Paper.RED)
+		elif i>0:b.box(43,y,554,1,Paper.RULE)
+		Paper.image_at(b,Paper.SEAL,46,y+1,44,44)
+		Cast.portrait(g.hud,roster[i][0],y-2,68)
+		Paper.text(b,99,y+20,roster[i][0],13,Paper.IVORY if boss else Paper.INK)
+		Paper.text(b,99,y+36,"MINI-BOSS" if boss else "WIND-UP   %.2f s"%roster[i][4],10,"ffdda1" if boss else Paper.TEAL)
+		Paper.text(b,234,y+28,roster[i][5],11,Paper.IVORY if boss else Paper.INK)
 	for i in 3:
-		b.txt(29,289+18*i,TRAITS[i],10,"ffc56e")
-		b.txt(93,289+18*i,INFO[i],10)
-	b.txt(419,307,"ELITE   /   1 TRAIT PER FLOOR",10,hue)
+		var x=45+i*185
+		Paper.text(b,x,266,"ELITE   /   "+TRAITS[i],10,Paper.RED)
+		Paper.text(b,x,285,INFO[i],10,Paper.INK)
+	Paper.keys(b,[["T / Esc","Resume"]])

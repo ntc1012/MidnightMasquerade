@@ -26,16 +26,46 @@ const ZONES={
 	"court":{"tier":3,"title":"Mirror Court","next":["foundry"],"slots":[["eaves","kiln"],["canal","bridge","stairs"],["court","shrine"]]},
 	"foundry":{"tier":4,"title":"Mask Foundry","next":[],"slots":[["moulds","arch"],["press","kiln"],["forge","lanes"]]}
 }
+const GAP=Rect2i(576,288,96,160)
+const BRIDGE=Rect2i(1184,288,160,16)
+
 static func make(run_id:int,zone:String):
 	var rng=RandomNumberGenerator.new()
 	rng.seed=run_id*101+ZONES.keys().find(zone)
-	var world={"ids":[],"ledges":[],"foes":[],"shards":[]}
+	var world={"ids":[],"ledges":[],"foes":[],"shards":[],"ascent":[]}
 	for slot in ZONES[zone].slots:
 		var base=20*world.ids.size()
 		var key=slot[rng.randi_range(0,slot.size()-1)]
 		var data=PARTS[key]
 		world.ids.append(key)
 		for g in data[0]:world.ledges.append([base+g[0],g[1],g[2]])
-		for f in data[1]:world.foes.append([f[0],(base+f[1])*32+16])
+		for f in data[1]:
+			var x=(base+f[1])*32+16
+			if x>=GAP.position.x and x<GAP.end.x:x=GAP.end.x+32
+			world.foes.append([f[0],x])
 		world.shards.append(Vector2((base+data[2][0])*32+16,data[2][1]*32-24))
+	# Ascend from the highest middle ledge in two-tile steps. The extra
+	# platforms overlap horizontally so even the slowest mask can climb.
+	var anchor=world.ledges.filter(func(p):return p[0]>=20 and p[0]<40)
+	anchor.sort_custom(func(a,b):return a[1]<b[1])
+	var top=anchor[0]
+	var center=top[0]+int(top[2]/2)
+	var side=1 if center<30 else -1
+	for row in range(top[1]-2,-1,-2):
+		world.ascent.append([center-2,row,4])
+		world.shards[1]=Vector2(center*32,row*32-24)
+		center+=side*3
+	world.ledges.append_array(world.ascent)
+	# Continue over the lower route towards the next section.
+	var peak=world.ascent.back()
+	world.ledges.append([peak[0]+(6 if side>0 else -7),peak[1]+2,5])
+	# A low bypass across the gap, reachable from either bank.
+	var bypass=[17,6,5]
+	for ledge in world.ledges.duplicate():
+		if ledge[1]==6 and ledge[0]<=22 and ledge[0]+ledge[2]>=17:
+			var right=maxi(bypass[0]+bypass[2],ledge[0]+ledge[2])
+			bypass[0]=mini(bypass[0],ledge[0])
+			bypass[2]=right-bypass[0]
+			world.ledges.erase(ledge)
+	world.ledges.append(bypass)
 	return world

@@ -1,4 +1,5 @@
 extends Node
+const Paper=preload("res://scripts/paper.gd")
 # Lives under the level. No enemy nodes or textures enter the save file.
 const MEM=[
 	["Second Breath","Heal 2 HP on each Break."],
@@ -168,9 +169,7 @@ func refuge(next):
 	g.dash=0
 	g.swing=0
 	g.stage.song("looking-glass")
-	g.stroll=0
-	g.cam.position=Vector2(320,180)
-	g.cam.offset=Vector2.ZERO
+	g.framing.reset(g,true)
 	g.shake=0
 	g.notice_t=0
 	for bg in g.layers:
@@ -325,9 +324,12 @@ func paint():
 	if panel=="workshop":
 		work.paint(self)
 		return
+	if panel in ["bag","shop"]:
+		Paper.stock(self)
+		return
 	box(0,0,640,360,"0b0819f6")
 	box(24,25,4,27,"fb405a")
-	txt(39,43,{"bag":"WARDROBE","shop":"THE BROKER","memory":"CHOOSE A MEMORY","resume":"THE MIRROR REMEMBERS"}[panel],17)
+	txt(39,43,{"memory":"CHOOSE A MEMORY","resume":"THE MIRROR REMEMBERS"}[panel],17)
 	txt(492,42,"%02d COINS"%(saved.purse if panel=="resume" else purse),12,"ffc369")
 	if panel=="resume":
 		g.hud.draw_texture_rect_region(g.stage.cast_art,Rect2(452,79,128,160),Rect2(0,0,128,160))
@@ -348,41 +350,3 @@ func paint():
 			txt(x+12,212,MEM[pick[i]][0],14)
 			txt(x+12,239,MEM[pick[i]][1],10)
 		txt(91,310,"1    /    2    /    3       Choose a Memory and earn 1 Mask Point (P).",12)
-	else:
-		var shop=panel=="shop"
-		var v=offer if shop else bag[cursor]
-		var current=item()
-		if not shop:
-			var first=clampi(cursor-3,0,maxi(0,bag.size()-7))
-			for i in range(first,mini(first+7,bag.size())):
-				var y=78+(i-first)*26
-				box(26,y-16,222,23,"65304a" if i==cursor else "221b34")
-				g.stage.icon(g.hud,Vector2(28,y-14),1,bag[i][0],19)
-				txt(51,y,"%02d   %s    %s"%( [i+1,NAMES[bag[i][0]],RANK[bag[i][1]]] ),11,COLORS[bag[i][1]])
-				if i in worn:txt(214,y,"LIVE" if worn[g.gear]==i else "X",9)
-		else:
-			txt(31,113,"PRICE     %d"%cost,18,"ffbb65")
-			txt(31,149,"In stock" if purse>=cost else "Not enough coins",12)
-		box(262,62,351,186,"211933")
-		box(262,62,351,3,COLORS[v[1]])
-		var steel=Color(COLORS[v[1]])
-		var pt=Vector2(551,137)
-		for i in 3:g.hud.draw_arc(pt,36+6*i,0,TAU,6,Color(steel,0.22),1)
-		g.stage.icon(g.hud,pt-Vector2(27,27),1,v[0],54)
-		g.stage.icon(g.hud,Vector2(466,119),2,v[1],19)
-		if v[3]>0:g.stage.icon(g.hud,Vector2(466,144),2,v[2]+3,19)
-		txt(276,84,"EQUIPPED",10,"b9a9ca")
-		txt(276,107,desc(current),13)
-		txt(276,140,RANK[v[1]],10,COLORS[v[1]])
-		txt(276,165,desc(v),14,COLORS[v[1]])
-		txt(276,190,"%s    /    %d px"%[STYLE[v[0]],REACH[v[0]]],11)
-		txt(276,211,"Damage %s    /    Slot %d"%[str(ATK[v[0]]),g.gear+1],10)
-		if v[3]>0:txt(276,234,["Bleed on combo III","Heal on combo III","Bonus fire on skill hit"][v[2]],10,"99ece0")
-		txt(27,271,"MEMORIES   /   "+"   •   ".join(owned.map(func(i):return MEM[i][0])),11,"9ce6da")
-		txt(27,295,"Vault   %d     /     3 shards unlock starting coins. 8 unlock a rare drop."%bank,10)
-		var hint="W S   Browse      E   Equip      I / Esc   Close"
-		if stop or g.practice:hint+="      B   Workshop"
-		txt(27,329,"E   Buy      Esc   Leave" if shop else hint,12,"ffc076")
-
-
-

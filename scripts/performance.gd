@@ -83,12 +83,14 @@ func scenery(zone):
 
 func begin():
 	hub=true
+	game.framing.reset(game,true)
 	little.visible=true
 	song("looking-glass")
 	game.hud.queue_redraw()
 
 func leave():
 	hub=false
+	game.framing.reset(game)
 	talk=""
 	little.visible=false
 	game.notice_t=0

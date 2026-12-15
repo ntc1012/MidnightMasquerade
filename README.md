@@ -1,6 +1,18 @@
-# Midnight Masquerade v0.10.0 | Living Enemies
+# Midnight Masquerade v0.11.0 | High Roads
 
 Mở project.godot bằng Godot 4.8, bấm F5. Từ Mirror Room chọn Enter để đi Ghost Market hoặc F để tập tại Foundry. Tên trong danh sách Godot giữ đuôi 0.6 để game tiếp tục đọc đúng thư mục lưu.
+
+Camera trong màn chơi hiển thị 800 × 450 đơn vị thế giới ở mức zoom 0,8×. Camera nhìn trước theo hướng Lam quay mặt, giữ ổn định khi nhảy thấp và bám theo độ cao khi leo tầng. Mirror Room và Quiet Arcade giữ góc nhìn 1×. HUD và Paper UI vẫn ở 640 × 360.
+
+- Nhấn Space để nhảy qua vực gai hoặc nhấn hai lần để lên bục phía trên. Rơi xuống mất 1 HP và đưa Lam về bờ gần nhất.
+- Ở đoạn giữa, leo các bục có lan can và đèn treo để lấy mảnh thứ hai. Giữ S và nhấn Space để đi xuống qua bục. Cầu treo nối sang đoạn cuối.
+- Nhấn I để mở túi, T để xem Field Notes, P để nâng cấp mặt nạ. Đến quầy Shop trong Quiet Arcade và nhấn E để xem hàng. Bốn màn này dùng Paper UI.
+
+Chạy kiểm thử camera và di chuyển bằng `godot --headless --fixed-fps 60 --script res://tests/high_roads.gd --quit-after 3000 -- fresh seed=48126`.
+
+Mỗi bản cập nhật phiên bản được kiểm thử trước khi đẩy nhánh main và thẻ phiên bản lên GitHub trong cùng một lần.
+
+## v0.10.0 | Living Enemies
 
 Bấm T trong màn chơi để tạm dừng và xem Field Notes. Tại Quiet Arcade, sổ hiển thị khu sắp tới. Bấm T hoặc Esc để trở lại. Mỗi khu có ba kiểu quái thường. Tùy seed mà một lượt có thể chỉ gặp một phần trong số đó. Cả 15 quái thường và 5 mini-boss đều có hình riêng. Mỗi vũ khí và mỗi chiêu cuối có hiệu ứng riêng.
 

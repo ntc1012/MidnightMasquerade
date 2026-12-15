@@ -2,6 +2,21 @@
 
 ## Cập nhật ngày 15/12/2026
 
+### Paper UI System
+
+Túi đồ, cửa hàng, Field Notes và bảng kỹ năng dùng chung `scripts/paper.gd`. Thư mục `art/paper/` chứa sáu PNG gốc từ Humble Gift - Paper UI System v1.1 cùng `License.pdf`.
+
+| File | Nguồn trong Sprites |
+|---|---|
+| desk.png | Book Desk/1.png |
+| page.png | Paper UI Pack/Folding & Cutout/10 Calander/1.png |
+| ribbon.png | Paper UI Pack/Folding & Cutout/2 Headers/4.png |
+| seal.png | Content/5 Holders/3.png |
+| slip.png | Paper UI Pack/Folding & Cutout/9 Rewards/1.png |
+| card.png | Paper UI Pack/Folding & Cutout/8 Shop/1.png |
+
+Kiểm tra thao tác bằng `godot --headless --fixed-fps 60 --script res://tests/paper.gd --quit-after 100 -- fresh seed=48126`.
+
 ### Môi trường
 
 `scripts/places.gd` lấy vùng ảnh trực tiếp từ các atlas trong `art/places/`. Ba khu roofs, canal và court dùng ô va chạm gốc để xác định vị trí sàn và bục. Quiet Arcade thay lớp trang trí khi chuyển sang khu nghỉ. Chạy `godot --headless --script res://tests/places.gd -- fresh seed=48126` để kiểm tra.

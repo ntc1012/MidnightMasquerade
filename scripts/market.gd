@@ -5,6 +5,7 @@ const WIDTH=1920
 const FLOOR_Y=288
 var hero=CharacterBody2D.new()
 var cam=Camera2D.new()
+var framing=preload("res://scripts/framing.gd").new()
 var looks=[]
 var actor=Sprite2D.new()
 var layers=[]
@@ -81,7 +82,7 @@ func _exit_tree():
 
 func _ready():
 	# Keep the original application name for existing user:// saves.
-	get_window().title="Midnight Masquerade - Living Enemies "+ProjectSettings.get_setting("application/config/version")
+	get_window().title="Midnight Masquerade - High Roads "+ProjectSettings.get_setting("application/config/version")
 	AudioServer.set_bus_mute(0,false)
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	for n in ["dusk","spires","district","stalls"]:
@@ -178,6 +179,11 @@ func build_tiles():
 	map.z_index=1
 	add_child(map)
 	for x in 60:
+		if x*32>=Routes.GAP.position.x and x*32<Routes.GAP.end.x:continue
+		var bridge=x*32>=Routes.BRIDGE.position.x and x*32<Routes.BRIDGE.end.x
+		if bridge:
+			map.set_cell(Vector2i(x,9),0,Vector2i(6+x%2,0))
+			continue
 		for y in range(9,12):
 			map.set_cell(Vector2i(x,y),0,Vector2i(x%4 if y==9 else 4+x%2,0))
 	for group in layout.ledges:
@@ -331,9 +337,9 @@ func message(txt):
 	notice=txt
 	notice_t=0.78
 
-func damage():
+func damage(fall=false):
 	if ended:return
-	if dash>0:
+	if dash>0 and not fall:
 		if not perfect and dash>=0.045:
 			perfect=true
 			arts.gain(15)
@@ -346,8 +352,8 @@ func damage():
 			play("swap")
 			message("PERFECT DODGE")
 		return
-	if inv>0:return
-	hp=maxi(0,hp-(2 if mode>0 and mask!=2 else 1))
+	if inv>0 and not fall:return
+	hp=maxi(0,hp-(2 if not fall and mode>0 and mask!=2 else 1))
 	inv=1.05
 	hurt=0.17
 	flash=0.19
@@ -556,8 +562,6 @@ func enter(id):
 	hero.position=Vector2(78,288)
 	hero.velocity=Vector2.ZERO
 	face=1
-	cam.position.x=320
-	cam.offset=Vector2.ZERO
 	shake=0
 	swing=0
 	dash=0
@@ -571,7 +575,7 @@ func enter(id):
 		layer.position.x=0
 		layer.modulate=Color(tint)
 	stage.scenery(zone)
-	stroll=0
+	framing.reset(self)
 	message(Routes.ZONES[zone].title.to_upper())
 	queue_redraw()
 
@@ -642,6 +646,12 @@ func update_boss(m,dt):
 		m.cd=[0.9,0.65,0.42][phase-1]
 		m.weak=(m.weak+1)%5
 
+# Draw world labels at native HUD resolution even when the camera zooms.
+func world_text(pos,value,size,tone):
+	draw_set_transform(pos.round(),0,Vector2.ONE/cam.zoom)
+	draw_string(ThemeDB.fallback_font,Vector2.ZERO,value,0,-1,size,tone)
+	draw_set_transform(Vector2.ZERO)
+
 func draw_guard(m):
 	var pos=m.a.position
 	var at=pos-Vector2(0,62 if not m.boss else 99)
@@ -651,12 +661,12 @@ func draw_guard(m):
 			for shift in ([0] if m.hp>80 else [-86,0,86]):
 				draw_rect(Rect2(m.target+shift-30,210,60,78),Color("ff345f66"))
 				draw_rect(Rect2(m.target+shift-30,285,60,3),Color("ffe46e"))
-		draw_rect(Rect2(at.x-54,at.y-26,104,17),Color("100e20e7"))
-		draw_string(ThemeDB.fallback_font,at-Vector2(48,13),"ACT %d    %03d / 120"%[1 if m.hp>80 else (2 if m.hp>40 else 3),m.hp],0,-1,11,Color("fff0cd"))
+		draw_rect(Rect2(at.x-68,at.y-30,136,22),Color("100e20e7"))
+		world_text(at-Vector2(61,14),"ACT %d    %03d / 120"%[1 if m.hp>80 else (2 if m.hp>40 else 3),m.hp],11,Color("fff0cd"))
 	else:enemies.mark(self,m)
 	draw_rect(Rect2(at.x-16,at.y,32,5),Color("1e1128"))
 	draw_rect(Rect2(at.x-15,at.y+1,30.0*m.guard/m.cap,3),col)
-	draw_string(ThemeDB.fallback_font,at+Vector2(-27,6),stage.MARK[m.weak],0,-1,10,col)
+	world_text(at+Vector2(-29,6),stage.MARK[m.weak],10,col)
 
 
 func update_mobs(dt):
@@ -742,6 +752,16 @@ func _physics_process(dt):
 	buffer-=dt
 	var falling=hero.velocity.y>110
 	hero.move_and_slide()
+	if hero.position.y>FLOOR_Y+52:
+		var gap=Routes.GAP
+		var shore=gap.position.x-36 if hero.position.x<gap.get_center().x else gap.end.x+36
+		hero.position=Vector2(shore,FLOOR_Y)
+		hero.velocity=Vector2.ZERO
+		dash=0
+		air=2
+		buffer=0
+		damage(true)
+		if ended:return
 	if hero.is_on_floor():combat.land(self)
 	hero.position.x=clampf(hero.position.x,1300 if mobs.size()==1 and mobs[0].boss else 20,620 if book.stop else WIDTH-20)
 	if hero.is_on_floor() and falling:
@@ -796,13 +816,7 @@ func _physics_process(dt):
 	actor.flip_h=face<0
 	combat.pose(self)
 	actor.modulate.a=0.48 if inv>0 and int(time*16)%2 else 1.0
-	var target=clampf(hero.position.x-320+face*40,0,WIDTH-640)
-	if book.stop:target=0
-	if absf(target-stroll)>380:stroll=target
-	stroll=lerpf(stroll,target,1.0-exp(-dt*9.5))
-	var scroll=round(stroll)
-	cam.position.x=320+scroll
-	for i in 4:layers[i].position.x=round(scroll*(1-[0.08,0.33,0.61,0.91][i]))
+	framing.follow(self,dt)
 	queue_redraw()
 	hud.queue_redraw()
 
@@ -884,16 +898,18 @@ func draw_hud():
 		var nearest=mobs[0].a.position
 		for m in mobs:
 			if absf(m.a.position.x-hero.position.x)<absf(nearest.x-hero.position.x):nearest=m.a.position
-		var sx=nearest.x-cam.position.x+320
+		var sx=(nearest.x-cam.position.x)*cam.zoom.x+320
+		var sy=(nearest.y-cam.position.y)*cam.zoom.y+180
 		if sx<0 or sx>640:label_at(12 if sx<0 else 571,151,"< FOE" if sx<0 else "FOE >",12,cream)
+		elif sy>324:label_at(clampf(sx-22,10,570),314,"FOE ↓",11,cream)
 	elif not ended and not book.stop:
 		rect(181,60,278,23,"100d21ef")
 		label_at(192,76,"GATES OPEN     /     MOVE RIGHT   >   E",12,mint)
-		if cam.position.x>1410:
-			var gate=1840-cam.position.x+320
+		if cam.position.x>1440:
+			var gate=minf(592,(1840-cam.position.x)*cam.zoom.x+320)
 			if zone=="market":
-				label_at(gate-97,119,"E   ROOFS   /   + ID",11,mint)
-			label_at(gate-100,219,"E   CANAL   /   + HP" if zone=="market" else ("E   MASK FOUNDRY" if zone=="court" else "E   MIRROR COURT"),11,cream)
+				label_at(gate-97,180+(119-cam.position.y)*cam.zoom.y,"E   ROOFS   /   + ID",11,mint)
+			label_at(gate-100,180+(219-cam.position.y)*cam.zoom.y,"E   CANAL   /   + HP" if zone=="market" else ("E   MASK FOUNDRY" if zone=="court" else "E   MIRROR COURT"),11,cream)
 	rect(0,324,640,36,"100d21f7")
 	label_at(10,339,"A D   Move     Space ×2   Jump     Shift   Dodge     J   Combo    L   Charge    S + J   Slam    K   Skill     Q   Mask     X   Gear     Tab   Map",9)
 	var controls="I   Bag    T   Foes    E   Interact     V   Masks at rest     1-3   Look     M   Audio     R   Retry     N   New"
@@ -929,11 +945,10 @@ func draw_hud():
 
 func boss_arrive():
 	hero.position=Vector2(1390,288)
-	stroll=1280
 	hero.velocity=Vector2.ZERO
 	book.encore=0
 	hero.position.x=1390
-	cam.position.x=1600
+	framing.reset(self)
 	face=1
 	hp=mini(6,hp+2)
 	spawn_maker()

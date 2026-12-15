@@ -15,7 +15,8 @@ func run():
 			assert(a.ids.size()==3 and a.shards.size()==3)
 			for id in a.ids:found[id]=true
 			for ledge in a.ledges:
-				assert(ledge[0]>=0 and ledge[0]+ledge[2]<=60 and ledge[1]>=4 and ledge[1]<9)
+				assert(ledge[0]>=0 and ledge[0]+ledge[2]<=60 and ledge[1]>=0 and ledge[1]<9)
+			assert(a.shards[1].y<=8)
 			for f in a.foes:assert(f[1]>=0 and f[1]<1920 and f[0] in [0,1,2])
 			for t in a.shards:
 				var reachable=false

@@ -13,7 +13,7 @@ func run():
 		var map=g.walkway
 		var scenery=map.get_node_or_null("Scenery")
 		if zone=="foundry":
-			assert(scenery==null and map.self_modulate.a==1)
+			assert(scenery.zone=="foundry" and map.self_modulate.a==1)
 			continue
 		assert(scenery.zone==zone and scenery.ledges==g.layout.ledges)
 		assert(map.self_modulate.a==(1 if zone=="market" else 0))

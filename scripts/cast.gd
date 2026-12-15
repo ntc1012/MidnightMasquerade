@@ -101,7 +101,7 @@ static func animate(m,clock):
 		a.vframes=7 if name=="Apprentice" else 1
 		var zoom=spec[0]*(1.25 if m.elite and not m.mini else 1.0)
 		a.scale=Vector2.ONE*zoom
-		var baseline=0 if name in FLYING else 288-a.position.y
+		var baseline=0 if name in FLYING else 288-m.ground_y
 		a.offset.y=a.texture.get_height()*0.5/a.vframes-foot+baseline/zoom
 	a.flip_h=(m.dir<0)!=spec[1]
 	if loose:
@@ -126,7 +126,7 @@ static func animate(m,clock):
 	else:
 		a.frame=int(elapsed*10)%a.hframes
 
-static func portrait(canvas,name,y):
+static func portrait(canvas,name,y,center_x):
 	var spec=CAST[name]
 	var tex=spec[4][0]
 	var side=(108.0 if name=="Choirmaster" else 96.0)/spec[0]
@@ -137,5 +137,5 @@ static func portrait(canvas,name,y):
 	var src=Rect2(center-Vector2.ONE*side/2,Vector2.ONE*side)
 	var height=48 if name=="Apprentice" else tex.get_height()
 	var crop=src.intersection(Rect2(0,0,spec[2],height))
-	var top=Vector2(33,y)+(crop.position-src.position)*50/side
-	canvas.draw_texture_rect_region(tex,Rect2(top,crop.size*50/side),crop)
+	var top=Vector2(center_x-21,y+4)+(crop.position-src.position)*42/side
+	canvas.draw_texture_rect_region(tex,Rect2(top,crop.size*42/side),crop)

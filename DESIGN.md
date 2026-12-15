@@ -1,10 +1,10 @@
-> Bản 0.4 thêm Quiet Arcade sau cổng tầng 1 và 2. Tầng 3 kết thúc bằng Madam Market. Các ghi chú dưới đây mô tả phần ghép địa hình.
-
 # Mẫu biên soạn màn chơi
 
 ## Cấu trúc đang chạy
 
-Một lượt đi qua 3 tầng và 9 đoạn. Có 4 khu với 13 mẫu đoạn. Mỗi khu ráp 3 đoạn ngang, mỗi đoạn dài 20 ô, mỗi ô 32 px. Mặt đường hàng 9 giữ thông suốt. Khu đầu có 2 cổng ở cùng cột, phân biệt bằng độ cao. Khu giữa có một cổng. Đường đi giữa các khu cố định. Seed chọn mẫu tại từng vị trí, không tự thay đổi các chương truyện.
+Một lượt đi qua 4 tầng và 12 đoạn. Có 5 khu với 16 mẫu đoạn. Mỗi khu ráp 3 đoạn ngang, mỗi đoạn dài 20 ô, mỗi ô 32 px. Khu đầu có 2 cổng ở cùng cột, phân biệt bằng độ cao. Seed chọn mẫu tại từng vị trí.
+
+Từ v0.11.0, hàng 9 có vực ở cột 18–20 và cầu ở cột 37–41, tính từ 0 trên toàn khu. Bộ sinh đặt bục qua vực ở hàng 6. Đường trên bắt đầu từ bục cao nhất của đoạn giữa, mỗi bậc cao thêm 64 px. Vị trí mảnh thứ hai chuyển lên đỉnh. Các ô va chạm và phần trang trí dùng chung thông số trong `scripts/routes.gd`.
 
 | Tầng | Khu | Mở đầu | Giữa | Cuối |
 |---|---|---|---|---|
@@ -12,6 +12,7 @@ Một lượt đi qua 3 tầng và 9 đoạn. Có 4 khu với 13 mẫu đoạn. 
 | 2A | Bell Roofs | stairs / bell | bridge / eaves | crossing / lanes |
 | 2B | Ash Canal | canal / kiln | gallery / arcade | lanes / crossing |
 | 3 | Mirror Court | eaves / kiln | canal / bridge / stairs | court / shrine |
+| 4 | Mask Foundry | moulds / arch | press / kiln | forge / lanes |
 
 ## Phiếu trống cho tác giả
 

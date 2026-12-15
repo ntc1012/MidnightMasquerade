@@ -1,4 +1,5 @@
 extends RefCounted
+const Paper=preload("res://scripts/paper.gd")
 
 const ULT=["Sunfall","Thunder Road","Deep Winter","Eye of the Storm","Night Harvest","Stillness"]
 const EFFECT=["Blast nearby foes for 10","Strike a wide lane for 8. Reset dash","Freeze normal foes for 2s. Deal 6","Repel foes for 7. Clear shots","Drain 8 damage. Heal up to 3 HP","Deal 5. Restore 35 ID and shield 2s"]
@@ -194,26 +195,30 @@ func handle(g,k):
 func paint(g):
 	var b=g.book
 	var duo=DUOS[link(g.pair[0],g.pair[1])]
-	b.box(0,0,640,360,"0e0b1afc")
-	b.txt(25,33,"THE ART OF MASKS",18)
-	b.txt(451,32,"FREE REHEARSAL" if g.practice else "%d   MASK POINTS"%points,12,"ffcd76")
+	Paper.page(b,"MASK ARTS","PAIR   /   "+duo[0].to_upper(),"FREE REHEARSAL" if g.practice else "%d  MASK POINTS"%points)
 	for i in 2:
 		var id=g.pair[i]
-		var x=24+i*302
-		var tone=g.stage.TONES[id]
-		b.box(x,50,290,174,"36263f" if i==selected else "211a33")
-		b.box(x,50,290,3,tone if i==selected else "54445e")
-		g.stage.icon(g.hud,Vector2(x+228,62),0,id,46)
-		b.txt(x+13,78,g.stage.NAMES[id]+"   /   "+ULT[id],14,tone)
-		b.txt(x+13,100,"BREAK   "+PASSIVE[id],10)
-		b.txt(x+13,122,"U    "+EFFECT[id],11)
+		var x=40+i*282
+		var focus=i==selected
+		var ink=Paper.IVORY if focus else Paper.INK
+		var accent="ffdc99" if focus else Paper.RED
+		Paper.image_at(b,Paper.CARD,x-39,44,354,196,"214e5d" if focus else "ebd8bf")
+		Paper.text(b,x+17,85,g.stage.NAMES[id]+"   /   "+ULT[id],13,accent)
+		g.stage.icon(g.hud,Vector2(x+219,70),0,id,36)
+		Paper.text(b,x+17,106,"BREAK   "+PASSIVE[id],10,ink)
+		Paper.text(b,x+17,125,"U    "+EFFECT[id],11,ink)
 		for j in 3:
 			var taken=ranks[id]>0 if j==0 else ranks[id]==2 and echo[id]==(j==2)
 			var available=ranks[id]==0 if j==0 else ranks[id]==1 or (g.practice and ranks[id]==2)
-			b.box(x+13,133+j*28,263,25,"171329")
-			b.txt(x+22,150+j*28,["I     Skill cooldown -20%","II    Ultimate damage +2","II    Refund 20 energy on cast"][j],10,tone if taken else "ded5ec")
-			b.txt(x+224,150+j*28,"OWNED" if taken else (["E","E","R"][j] if available else "LOCK"),9)
-	b.txt(26,253,duo[0].to_upper()+"    /    "+duo[1],13,"ffd287")
-	b.txt(26,277,"U   at 100 energy     /     Hits +8     Break +12     Perfect Dodge +15",11,"9ae7d8")
-	b.txt(26,298,"Switch rank II freely during rehearsal." if g.practice else "Each Memory grants one point. Choose one rank II bonus per mask for this run.",10)
-	b.txt(26,335,"A D   Select      E   Rank I / Power      R   Refund path      P / Esc   Resume",12,"ffc478")
+			var y=135+j*29
+			b.box(x+15,y,242,25,"12303b" if focus else "c8b294")
+			var ready=available and not taken and (points>0 or g.practice)
+			var hint="OWNED" if taken else (["E","E","R"][j] if ready else ("1 PT" if available else "LOCK"))
+			if focus and ready:
+				b.box(x+213,y+3,40,19,"ffe1a4")
+			Paper.text(b,x+21,y+17,["I     Skill cooldown -20%","II    Ultimate damage +2","II    Refund 20 energy on cast"][j],10,accent if taken else ink)
+			Paper.text(b,x+210,y+16,hint,9,Paper.INK if focus and ready else ink,46,HORIZONTAL_ALIGNMENT_CENTER)
+	Paper.text(b,47,254,duo[0]+"    /    "+duo[1],13,Paper.RED)
+	Paper.text(b,47,274,"U at 100 energy     /     Hits +8     Break +12     Perfect Dodge +15",11,Paper.TEAL)
+	Paper.text(b,47,293,"Switch rank II freely during rehearsal." if g.practice else "Each Memory grants one point. Choose one rank II bonus per mask for this run.",10,Paper.MUTED)
+	Paper.keys(b,[["A D","Select"],["E","Rank I / Power"],["R","Refund path"],["P / Esc","Resume"]])
