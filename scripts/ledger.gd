@@ -150,6 +150,7 @@ func memory():
 	g.hud.queue_redraw()
 
 func refuge(next):
+	g.reset_timing()
 	g.combat.reset()
 	g.arts.flare=0
 	g.arts.transition=0

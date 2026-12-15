@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.12.0 | Night Lights
+# Midnight Masquerade v0.12.1 | Night Lights
+
+Sau khi chạy khỏi mép bục, bạn có 120 ms để nhảy mà vẫn giữ lần nhảy thứ hai. S + Space chủ động thả xuống sẽ bỏ qua khoảng này. Game giữ lệnh nhảy trong 130 ms thời gian chơi.
+
+Ở 60 Hz, đòn thường khựng 2 khung hình, đòn nặng 4, phá giáp hoặc chí mạng 5, hạ quái 6. Lam khựng 3 khung khi trúng đòn. Nếu một đòn trúng nhiều mục tiêu, chỉ mức mạnh nhất có hiệu lực.
 
 Mở project.godot bằng Godot 4.8, bấm F5. Từ Mirror Room chọn Enter để đi Ghost Market hoặc F để tập tại Foundry. Tên trong danh sách Godot giữ đuôi 0.6 để game tiếp tục đọc đúng thư mục lưu.
 

@@ -3,6 +3,8 @@ const DATA = preload("res://scripts/fxdata.gd")
 const Places=preload("res://scripts/places.gd")
 const WIDTH=1920
 const FLOOR_Y=288
+const COYOTE_TIME=0.12
+const JUMP_BUFFER=0.13
 var hero=CharacterBody2D.new()
 var cam=Camera2D.new()
 var framing=preload("res://scripts/framing.gd").new()
@@ -278,7 +280,7 @@ func _input(e):
 			play("swap")
 		KEY_SPACE:
 			if combat.holding:combat.cancel()
-			if not combat.diving:buffer=0.13
+			if not combat.diving:buffer=JUMP_BUFFER
 		KEY_SHIFT:
 			if lock<=0 and hurt<=0:
 				combat.cancel()
@@ -347,6 +349,16 @@ func message(txt):
 	notice=txt
 	notice_t=0.78
 
+func hit_stop(ticks):
+	# Durations expressed in 60 Hz frames. A sweep takes the strongest impact.
+	frozen=maxf(frozen,ticks/60.0)
+
+func reset_timing():
+	frozen=0.0
+	grace=0.0
+	buffer=0.0
+	air=2
+
 func damage(fall=false):
 	if ended:return
 	if dash>0 and not fall:
@@ -364,6 +376,7 @@ func damage(fall=false):
 		return
 	if inv>0 and not fall:return
 	hp=maxi(0,hp-(2 if not fall and mode>0 and mask!=2 else 1))
+	if hp>0 and not fall:hit_stop(3)
 	inv=1.05
 	hurt=0.17
 	flash=0.19
@@ -456,7 +469,7 @@ func harm(m,power,push,heavy,element=-1,critical=false):
 	arts.on_hit(self,cracked)
 	combat.register_hit(m.a.position,before-maxi(0,m.hp),critical,m.hp<=0,face)
 	var force=clampf(power*0.005+(0.032 if heavy else 0.012)+(0.018 if critical else 0.0),0.017,0.09)
-	frozen=maxf(frozen,force)
+	hit_stop(6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
 	shake=maxf(shake,force*66)
 	play("impact",-8,combat.PITCH[family()] if element<0 else 1.0)
 	if m.hp<=0:
@@ -557,6 +570,7 @@ func cast():
 		hp=mini(6,hp+mini(3,count*2))
 
 func enter(id):
+	reset_timing()
 	arts.flare=0
 	arts.transition=0
 	combat.reset()
@@ -702,6 +716,10 @@ func _physics_process(dt):
 	if map_open or book.panel!="" or stage.hub or stage.chooser:
 		hud.queue_redraw()
 		return
+	if frozen>0 and not ended:
+		frozen=maxf(0.0,frozen-dt)
+		if frozen<0.000001:frozen=0.0
+		return
 	cut=maxf(0,cut-dt)
 	book.loot_t=maxf(0,book.loot_t-dt)
 	book.encore=maxf(0,book.encore-dt)
@@ -715,9 +733,6 @@ func _physics_process(dt):
 			actor.modulate.a=1-0.7*combat.death
 		else:actor.modulate.a=1
 		hud.queue_redraw()
-		return
-	if frozen>0:
-		frozen-=dt
 		return
 	time+=dt
 	combat.tick(self,dt)
@@ -737,15 +752,17 @@ func _physics_process(dt):
 	skin.set_shader_parameter("rage",mode>0)
 	skin.set_shader_parameter("blank",broken>0)
 	var axis=int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A))+demo_axis
-	for key in ["chain","queued","mask_cd","skill_cd","notice_t","dash","lock","hurt","inv","swing","landed","grace","flash"]:set(key,maxf(0,get(key)-dt))
+	for key in ["chain","queued","mask_cd","skill_cd","notice_t","dash","lock","hurt","inv","swing","landed","flash"]:set(key,maxf(0,get(key)-dt))
 	try_attack()
 	if hero.is_on_floor():
 		air=2
-		grace=0.09
+		grace=COYOTE_TIME
 	elif grace<=0:air=mini(1,air)
 	if Input.is_physical_key_pressed(KEY_S) and buffer>0 and hero.is_on_floor() and hero.position.y<280:
 		hero.position.y+=13
 		hero.velocity.y=100
+		grace=0.0
+		air=1
 		buffer=0
 	if combat.diving:hero.velocity=Vector2(0,660)
 	elif dash>0:hero.velocity=Vector2(510*face,0)
@@ -761,7 +778,8 @@ func _physics_process(dt):
 			air-=1
 			grace=0
 			buffer=0
-	buffer-=dt
+	buffer=maxf(0,buffer-dt)
+	if not hero.is_on_floor():grace=maxf(0,grace-dt)
 	var falling=hero.velocity.y>110
 	hero.move_and_slide()
 	if hero.position.y>FLOOR_Y+52:
