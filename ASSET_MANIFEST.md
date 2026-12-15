@@ -1,0 +1,63 @@
+# Midnight Masquerade — Asset Manifest (Ready for Interaction Code)
+
+## Cập nhật ngày 15/12/2026
+
+### Môi trường
+
+`scripts/places.gd` lấy vùng ảnh trực tiếp từ các atlas trong `art/places/`. Ba khu roofs, canal và court dùng ô va chạm gốc để xác định vị trí sàn và bục. Quiet Arcade thay lớp trang trí khi chuyển sang khu nghỉ. Chạy `godot --headless --script res://tests/places.gd -- fresh seed=48126` để kiểm tra.
+
+| File | Nguồn | Sử dụng |
+|---|---|---|
+| town.png | Legacy Collection / Gothicvania / Gothic-Horror-Files / PNG / layers / tiles.png | Hốc đèn Ghost Market, mái Bell Roofs, cửa tiệm Quiet Arcade |
+| iron.png, factory.png | Legacy Collection / Warped / sci-fi-interior-platform và parallax-industrial-web | Sàn thép, thùng và bồn Ash Canal |
+| columns.png, textures.png | Gothicvania Cemetery / Environment / tileset.png và Textures-16.png | Cột, đá và bục kính Mirror Court |
+| fireflies, snowfall, rising-embers, magic-motes | PVFX Foundry 1.4 / ambient / lit / grid | Đom đóm, tuyết, tàn lửa và hạt sáng |
+
+### Quái và hiệu ứng
+
+Ghost Market dùng 16 khung rời từ Gothicvania Cemetery. Mask Foundry dùng ba bộ Warped. Các file foe0..2 và foundry_foe0..2 cũ được giữ làm bản dự phòng. Các bộ mới trong `art/cast/` dùng kích thước gốc. `scripts/cast.gd` định nghĩa từng dải animation, hướng nhìn và điểm neo. Các bộ chỉ có một dải dùng chung chuyển động cho các trạng thái.
+
+| Nguồn | Tên file trong dự án |
+|---|---|
+| Gothicvania Cemetery / Characters / Enemies (cemetery-license.pdf) | skeleton-clothed (Hawker), ghost-halo (Lantern), hell-gato (Porter) |
+| Legacy Collection / Warped / Characters | space-marine-lite (Apprentice), bipedal-unit (Running Mask), mech-unit (Piston) |
+| Legacy Collection / Gothicvania / Characters | ogre, death, crow, ghost, demon, skull, beast, wolf, eye, knight |
+| Tiny RPG Character Asset Pack 01 | orc, soldier |
+| Tiny RPG Character Asset Pack 02 | blood (Blood Monster_A), imp (Demon_A) |
+| PVFX Foundry 1.4 / lit / grid | 6 hiệu ứng chiêu cuối và 8 hiệu ứng vũ khí từ ULTIMATE_START và WEAPON_START trong `scripts/fxdata.gd` |
+
+Giấy phép đi kèm nằm ở `art/cast/public-license.pdf` (Legacy Collection) và `fx/foundry-license.txt` (PVFX). Kiểm tra khung hình bằng `godot --headless --script res://tests/cast.gd --quit-after 60 -- fresh seed=48126`.
+
+> Toàn bộ asset dưới đây đã được tạo sẵn trong `D:\MidnightMasquerade\art\` và `D:\MidnightMasquerade\fx\`, đúng chuẩn `640×360` Nearest (`default_texture_filter = 0`) cho Godot 4.8.
+
+## 1. Nhân vật chính & Vũ khí
+| File | Kích thước | Grid / Cấu trúc | Ghi chú tích hợp |
+|---|---|---|---|
+| `art/lam0.png`, `lam1.png`, `lam2.png` | `1440 × 1120` | `15 cột × 10 hàng` (`96 × 112 px`) | Khớp trực tiếp `market.gd` & `sockets.gd` (3 trang phục Phantom Duelist) |
+| `art/weapons_8.png` | `512 × 64` | `8 cột × 2 hàng` (`64 × 32 px`) | 8 vũ khí GDD (Short Sword, Greatsword, Twin Daggers, Rapier, Halberd, Whip-Chain, Scythe, Scepter) × 2 trạng thái (Idle / Swing) |
+
+## 2. Môi trường & Parallax (Dead Cells Style)
+| File | Kích thước | Grid / Cấu trúc | Ghi chú tích hợp |
+|---|---|---|---|
+| `art/tiles.png` | `256 × 32` | `8 cột × 1 hàng` (`32 × 32 px`) | Phố Belle Époque (0..3: mặt đường, 4..5: nền gạch, 6..7: bục ban công sắt & đèn khí) |
+| `art/tiles_foundry.png` | `256 × 32` | `8 cột × 1 hàng` (`32 × 32 px`) | **The Mask Foundry (Blue)**: sàn thép xanh lam, tấm lò hơi, băng tải/bục |
+| `art/props_foundry.png` | `256 × 64` | 4 cụm prop (`64 × 64 px`) | Mặt nạ treo xích, khuôn đúc đồng nóng, cụm bánh răng, tinh thể hồi máu |
+| `art/foundry0..3.png` | `820 / 1140 / 1472 / 1920 × 360` | 4 lớp Parallax | Nền sương xanh lam, bánh răng khổng lồ, lò đúc đồng, cột sắt & mặt nạ treo |
+| `fx/env_foundry_fx.png` | `192 × 32` | `6 cột × 1 hàng` (`32 × 32 px`) | Hạt bụi sáng lam-vàng & hơi nước cho The Mask Foundry |
+
+## 3. Kẻ địch & Boss
+| File | Kích thước | Grid / Cấu trúc | Ghi chú tích hợp |
+|---|---|---|---|
+| `art/foe0..2.png` | `768 × 384` | `8 cột × 4 hàng` (`96 × 96 px`) | Top-Hat Duelist, Floating Chandelier, Clockwork Carriage |
+| `art/foundry_foe0.png` | `768 × 384` | `8 × 4` (`96 × 96 px`) | **Apprentice** (Row 0: Patrol, 1: Telegraph, 2: Attack, 3: Hurt) |
+| `art/foundry_foe1.png` | `768 × 384` | `8 × 4` (`96 × 96 px`) | **Running Mask** |
+| `art/foundry_foe2.png` | `768 × 384` | `8 × 4` (`96 × 96 px`) | **Piston Hammer** |
+| `art/boss_maskmaker.png` | `1024 × 512` | `8 cột × 4 hàng` (`128 × 128 px`) | **The Maskmaker** (Row 0: Phase 1 Porcelain, Row 1: Phase 2 Clockwork Brass, Row 2: Phase 3 Cracked Finale, Row 3: Slam/Hurt) |
+
+## 4. Persona UI, Icons, Portraits & Cut-in
+| File | Kích thước | Grid / Cấu trúc | Ghi chú tích hợp |
+|---|---|---|---|
+| `art/icons_gdd.png` | `192 × 72` | `8 cột × 3 hàng` (`24 × 24 px`) | Row 0: 6 Mặt nạ; Row 1: 8 Vũ khí; Row 2: 3 Độ hiếm + 3 Trait + `ONE MORE!` |
+| `art/ui_persona_hud.png` | `256 × 128` | Atlas UI | Khung HP chéo, thanh Identity, ô Mặt nạ hình thoi, banner `ONE MORE!` |
+| `art/onemore_cutin.png` | `640 × 120` | Dải Cut-in | Hiệu ứng cắt ngang màn hình khi kích hoạt `ONE MORE!` / `Masquerade` |
+| `art/portraits_sheet.png` | `512 × 160` | `4 cột × 1 hàng` (`128 × 160 px`) | Bust-up Duelist, Maskmaker, Stagehand, Seamstress |
