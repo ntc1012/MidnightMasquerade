@@ -207,7 +207,7 @@ func mark(c,m):
 	var text=m.profile[0]
 	if m.mini:text="◆ "+text+"  %d/%d"%[m.hp,m.maxhp]
 	elif m.elite:text=TRAITS[m.trait]+"  /  "+text
-	var width=ThemeDB.fallback_font.get_string_size(text,0,-1,10).x/c.cam.zoom.x
+	var width=ThemeDB.fallback_font.get_string_size(text,0,-1,10).x*c.render_scale/c.cam.zoom.x
 	var pos=at-Vector2(width/2,74)
 	c.draw_rect(Rect2(pos.x-4,pos.y-14,width+8,18),Color("100d21ed"))
 	c.world_text(pos,text,10,tone)

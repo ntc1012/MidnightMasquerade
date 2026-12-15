@@ -73,6 +73,8 @@ var stroll=0.0
 var combat=preload("res://scripts/combat.gd").new()
 var arts=preload("res://scripts/mask_art.gd").new()
 var skin=ShaderMaterial.new()
+var lighting=preload("res://scripts/lighting.gd").new()
+var render_scale=1.0
 
 func _exit_tree():
 	for node in get_children():
@@ -81,8 +83,11 @@ func _exit_tree():
 			node.stream=null
 
 func _ready():
+	if "hd" in OS.get_cmdline_user_args():
+		render_scale=1.5
+		get_window().content_scale_size=Vector2i(960,540)
 	# Keep the original application name for existing user:// saves.
-	get_window().title="Midnight Masquerade - High Roads "+ProjectSettings.get_setting("application/config/version")
+	get_window().title="Midnight Masquerade - Night Lights "+ProjectSettings.get_setting("application/config/version")
 	AudioServer.set_bus_mute(0,false)
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	for n in ["dusk","spires","district","stalls"]:
@@ -139,6 +144,8 @@ func _ready():
 	if get_tree().has_meta("retry_forge"):run_id=get_tree().get_meta("retry_forge")
 	add_child(book)
 	stage.initialize(self)
+	add_child(lighting)
+	lighting.setup(self)
 	book.start(self)
 	if book.bank>=8:book.add(book.roll(1))
 	enter("market")
@@ -151,6 +158,7 @@ func _ready():
 		if DisplayServer.get_name()=="headless" and not "hub" in OS.get_cmdline_user_args():book.checkpoint()
 		else:stage.begin()
 	var ui=CanvasLayer.new()
+	ui.scale=Vector2.ONE*render_scale
 	add_child(ui)
 	ui.add_child(hud)
 	hud.draw.connect(draw_hud)
@@ -192,6 +200,7 @@ func build_tiles():
 
 func spawn_enemy(kind,x,mini=false):
 	var a=Sprite2D.new()
+	a.material=lighting.surface
 	a.z_index=2
 	a.position=Vector2(x,202 if kind==1 and zone!="foundry" else 256)
 	add_child(a)
@@ -226,6 +235,7 @@ func fx(k,at,dir=1,rate=1.0):
 	elif k>=DATA.ULTIMATE_START:a.scale*=1.65
 	a.speed_scale=rate
 	a.z_index=5
+	if k>=DATA.ULTIMATE_START or k==3:a.self_modulate=Color(2.2,2.2,2.2)
 	add_child(a)
 	a.animation_finished.connect(a.queue_free)
 	a.play("default")
@@ -576,6 +586,7 @@ func enter(id):
 		layer.modulate=Color(tint)
 	stage.scenery(zone)
 	framing.reset(self)
+	lighting.rebuild()
 	message(Routes.ZONES[zone].title.to_upper())
 	queue_redraw()
 
@@ -600,6 +611,7 @@ func spawn_maker():
 	stage.song("last-bid")
 	var a=Sprite2D.new()
 	a.texture=preload("res://art/boss_maskmaker.png")
+	a.material=lighting.surface
 	a.hframes=8
 	a.vframes=4
 	a.position=Vector2(1700,238)
@@ -648,7 +660,7 @@ func update_boss(m,dt):
 
 # Draw world labels at native HUD resolution even when the camera zooms.
 func world_text(pos,value,size,tone):
-	draw_set_transform(pos.round(),0,Vector2.ONE/cam.zoom)
+	draw_set_transform(pos.round(),0,Vector2.ONE*render_scale/cam.zoom)
 	draw_string(ThemeDB.fallback_font,Vector2.ZERO,value,0,-1,size,tone)
 	draw_set_transform(Vector2.ZERO)
 
@@ -898,18 +910,18 @@ func draw_hud():
 		var nearest=mobs[0].a.position
 		for m in mobs:
 			if absf(m.a.position.x-hero.position.x)<absf(nearest.x-hero.position.x):nearest=m.a.position
-		var sx=(nearest.x-cam.position.x)*cam.zoom.x+320
-		var sy=(nearest.y-cam.position.y)*cam.zoom.y+180
+		var sx=(nearest.x-cam.position.x)*cam.zoom.x/render_scale+320
+		var sy=(nearest.y-cam.position.y)*cam.zoom.y/render_scale+180
 		if sx<0 or sx>640:label_at(12 if sx<0 else 571,151,"< FOE" if sx<0 else "FOE >",12,cream)
 		elif sy>324:label_at(clampf(sx-22,10,570),314,"FOE ↓",11,cream)
 	elif not ended and not book.stop:
 		rect(181,60,278,23,"100d21ef")
 		label_at(192,76,"GATES OPEN     /     MOVE RIGHT   >   E",12,mint)
 		if cam.position.x>1440:
-			var gate=minf(592,(1840-cam.position.x)*cam.zoom.x+320)
+			var gate=minf(592,(1840-cam.position.x)*cam.zoom.x/render_scale+320)
 			if zone=="market":
-				label_at(gate-97,180+(119-cam.position.y)*cam.zoom.y,"E   ROOFS   /   + ID",11,mint)
-			label_at(gate-100,180+(219-cam.position.y)*cam.zoom.y,"E   CANAL   /   + HP" if zone=="market" else ("E   MASK FOUNDRY" if zone=="court" else "E   MIRROR COURT"),11,cream)
+				label_at(gate-97,180+(119-cam.position.y)*cam.zoom.y/render_scale,"E   ROOFS   /   + ID",11,mint)
+			label_at(gate-100,180+(219-cam.position.y)*cam.zoom.y/render_scale,"E   CANAL   /   + HP" if zone=="market" else ("E   MASK FOUNDRY" if zone=="court" else "E   MIRROR COURT"),11,cream)
 	rect(0,324,640,36,"100d21f7")
 	label_at(10,339,"A D   Move     Space ×2   Jump     Shift   Dodge     J   Combo    L   Charge    S + J   Slam    K   Skill     Q   Mask     X   Gear     Tab   Map",9)
 	var controls="I   Bag    T   Foes    E   Interact     V   Masks at rest     1-3   Look     M   Audio     R   Retry     N   New"

@@ -10,7 +10,7 @@ func reset(g,room=false):
 	aim=0.0
 	height=STREET
 	g.cam.offset=Vector2.ZERO
-	g.cam.zoom=Vector2.ONE if room else Vector2.ONE*ZOOM
+	g.cam.zoom=Vector2.ONE*g.render_scale*(1.0 if room else ZOOM)
 	g.stroll=0.0 if room else clampf(g.hero.position.x-HALF.x,0,g.WIDTH-2*HALF.x)
 	g.cam.position=Vector2(320,180) if room else Vector2(HALF.x+g.stroll,height)
 	for layer in g.layers:

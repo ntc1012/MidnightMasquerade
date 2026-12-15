@@ -1,6 +1,14 @@
-# Midnight Masquerade v0.11.0 | High Roads
+# Midnight Masquerade v0.12.0 | Night Lights
 
 Mở project.godot bằng Godot 4.8, bấm F5. Từ Mirror Room chọn Enter để đi Ghost Market hoặc F để tập tại Foundry. Tên trong danh sách Godot giữ đuôi 0.6 để game tiếp tục đọc đúng thư mục lưu.
+
+Forward+ và HDR 2D cho phép đèn đổ bóng qua bục, đổi màu theo mặt nạ khi tung chiêu và tạo quầng sáng. Mỗi khu có màu sương riêng. Ghost Market có mưa, Bell Roofs có tuyết tiền cảnh, Ash Canal có phản chiếu nền trên nước. Lam để lại dư ảnh khi lướt. Chiêu cuối tạo sóng biến dạng và quái tan thành tia lửa khi bị hạ.
+
+Mặc định game render ở 640 × 360 để phóng đúng 2 lần lên 1280 × 720. Chạy `godot -- hd` để thử 960 × 540 với cùng góc nhìn và bố cục HUD. Chữ và pixel có thể không đều khi phóng theo tỷ lệ lẻ.
+
+Đo 900 khung hình qua 5 khu với hiệu ứng chiêu cuối bằng `godot --resolution 1280x720 --disable-vsync --audio-driver Dummy --script res://tests/graphics.gd -- test fresh seed=48126`. Thêm `hd` cuối lệnh để đo chế độ 960 × 540.
+
+## v0.11.0 | High Roads
 
 Camera trong màn chơi hiển thị 800 × 450 đơn vị thế giới ở mức zoom 0,8×. Camera nhìn trước theo hướng Lam quay mặt, giữ ổn định khi nhảy thấp và bám theo độ cao khi leo tầng. Mirror Room và Quiet Arcade giữ góc nhìn 1×. HUD và Paper UI vẫn ở 640 × 360.
 

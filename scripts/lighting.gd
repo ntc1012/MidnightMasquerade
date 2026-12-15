@@ -1,0 +1,185 @@
+extends Node2D
+
+const PALETTE={
+	"market":["89568d","ffbd78"],
+	"roofs":["72ade9","befaff"],
+	"canal":["c15549","ff8a42"],
+	"court":["8a54d2","ffabed"],
+	"foundry":["4695b6","ffaf56"]
+}
+var g
+var grade=ColorRect.new()
+var wave=ColorRect.new()
+var copy=BackBufferCopy.new()
+var front=Node2D.new()
+var surface=ShaderMaterial.new()
+var lamps=[]
+var trail=[]
+var last_sample=-1.0
+var tint=Color.WHITE
+var halo=GradientTexture2D.new()
+
+func screen_pass(rect,shader,depth):
+	rect.material=ShaderMaterial.new()
+	rect.material.shader=shader
+	rect.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	rect.z_index=depth
+	rect.size=Vector2(840,490)
+	add_child(rect)
+
+func setup(game):
+	g=game
+	surface.shader=preload("res://scripts/relief.gdshader")
+	var world=WorldEnvironment.new()
+	var env=Environment.new()
+	env.background_mode=Environment.BG_CANVAS
+	env.background_canvas_max_layer=0
+	env.glow_enabled=true
+	env.glow_intensity=0.57
+	env.glow_strength=1.05
+	env.glow_blend_mode=Environment.GLOW_BLEND_MODE_ADDITIVE
+	env.glow_hdr_threshold=0.86
+	env.glow_bloom=0.025
+	world.environment=env
+	add_child(world)
+	screen_pass(grade,preload("res://scripts/atmosphere.gdshader"),-4)
+	copy.copy_mode=BackBufferCopy.COPY_MODE_VIEWPORT
+	copy.z_index=7
+	add_child(copy)
+	screen_pass(wave,preload("res://scripts/shockwave.gdshader"),7)
+	copy.visible=false
+	wave.visible=false
+	front.z_index=8
+	add_child(front)
+	front.draw.connect(foreground)
+	halo.gradient=Gradient.new()
+	halo.gradient.offsets=PackedFloat32Array([0,0.23,1])
+	halo.gradient.colors=PackedColorArray([Color.WHITE,Color(1,1,1,0.38),Color.TRANSPARENT])
+	halo.fill=GradientTexture2D.FILL_RADIAL
+	halo.fill_from=Vector2(0.5,0.5)
+	halo.fill_to=Vector2(1,0.5)
+	halo.width=128
+	halo.height=128
+	for i in 7:
+		var lamp=PointLight2D.new()
+		lamp.texture=halo
+		lamp.texture_scale=2.45
+		lamp.range_z_min=-3
+		lamp.range_z_max=5
+		lamp.height=54
+		lamp.shadow_enabled=true
+		lamp.shadow_color=Color("261c4266")
+		add_child(lamp)
+		lamps.append(lamp)
+
+func rebuild():
+	trail.clear()
+	last_sample=-1
+	var colors=PALETTE[g.zone]
+	tint=Color(colors[1])
+	grade.material.set_shader_parameter("mist",Color(colors[0]))
+	grade.material.set_shader_parameter("beam",tint)
+	grade.material.set_shader_parameter("area",PALETTE.keys().find(g.zone))
+	g.walkway.material=surface
+	var decor=g.walkway.get_node_or_null("Scenery")
+	if decor:decor.material=surface
+	for i in lamps.size():
+		lamps[i].color=tint
+		lamps[i].position=Vector2(153+i*268,82+[0,24,-18][i%3])
+	for block in g.layout.ledges:
+		var occluder=LightOccluder2D.new()
+		occluder.occluder=OccluderPolygon2D.new()
+		var w=block[2]*32
+		occluder.occluder.polygon=PackedVector2Array([Vector2.ZERO,Vector2(w,0),Vector2(w,8),Vector2(0,8)])
+		occluder.position=Vector2(block[0],block[1])*32
+		g.walkway.add_child(occluder)
+	refresh()
+
+func _process(_dt):
+	refresh()
+
+func refresh():
+	visible=not g.stage.hub and not g.book.stop
+	if not visible:return
+	var corner=g.cam.position-Vector2(400,225)
+	grade.position=corner-Vector2(20,20)
+	grade.material.set_shader_parameter("scroll",g.stroll/1600.0)
+	grade.material.set_shader_parameter("clock",g.time)
+	grade.material.set_shader_parameter("waterline",0.62+(156-g.cam.position.y)*0.00035)
+	for i in lamps.size():
+		var lamp=lamps[i]
+		lamp.visible=absf(lamp.position.x-g.cam.position.x)<560
+		var pulse=maxf(0.0,1.0-absf(g.hero.position.x-lamp.position.x)/250.0)*g.stage.splash
+		lamp.color=tint.lerp(Color(g.stage.TONES[g.mask]),pulse)
+		lamp.energy=1.28+0.12*sin(g.time*4+i*7)+pulse*1.8
+	wave.visible=g.arts.flare>0
+	copy.visible=wave.visible
+	if wave.visible:
+		wave.position=grade.position
+		wave.material.set_shader_parameter("center",(g.arts.source-corner)/Vector2(800,450))
+		wave.material.set_shader_parameter("progress",1.0-g.arts.flare/g.arts.span)
+		wave.material.set_shader_parameter("hue",Color(g.stage.TONES[g.mask]))
+	if g.dash>0 and g.time-last_sample>0.028:
+		last_sample=g.time
+		trail.append([g.time,g.actor.global_transform,g.actor.texture,g.actor.frame,g.actor.flip_h,Color(g.stage.TONES[g.mask])])
+	while not trail.is_empty() and g.time-trail[0][0]>0.2:trail.pop_front()
+	queue_redraw()
+	front.queue_redraw()
+
+func _draw():
+	if not g:return
+	for lamp in lamps:
+		if not lamp.visible:continue
+		var p=lamp.position
+		draw_line(p-Vector2(0,540),p,Color("191328b0"),2)
+		draw_texture_rect(halo,Rect2(p-Vector2(68,68),Vector2(136,136)),false,Color(tint,0.25))
+		draw_rect(Rect2(p-Vector2(7,12),Vector2(14,23)),Color("251930"))
+		draw_rect(Rect2(p-Vector2(4,8),Vector2(8,15)),Color(tint*1.3,1))
+		draw_rect(Rect2(p-Vector2(1,6),Vector2(2,11)),Color(1.6,1.5,1.2))
+		draw_line(p-Vector2(6,1),p+Vector2(6,1),Color("332134"),1)
+		draw_colored_polygon(PackedVector2Array([p+Vector2(-8,11),p+Vector2(8,11),p+Vector2(0,18)]),Color("271933"))
+		draw_rect(Rect2(p-Vector2(10,13),Vector2(20,3)),Color("100d20"))
+	if g.hero.is_on_floor():shadow(g.hero.position,31)
+	for m in g.mobs:
+		if m.boss or m.a.position.y<230 or m.has("leap"):continue
+		shadow(Vector2(m.a.position.x,288),48 if m.mini else 28)
+	for echo in trail:
+		var cell=Vector2(echo[3]%15,int(echo[3]/15))*Vector2(96,112)
+		draw_set_transform_matrix(echo[1])
+		draw_texture_rect_region(echo[2],Rect2(-48,-56,-96 if echo[4] else 96,112),Rect2(cell,Vector2(96,112)),Color(echo[5],0.62*(1-(g.time-echo[0])/0.2)))
+	draw_set_transform(Vector2.ZERO)
+	for hit in g.combat.bursts:
+		if not hit[4] or hit[1]>0.46:continue
+		var t=hit[1]/0.46
+		for i in 14:
+			var pos=hit[0]+Vector2.RIGHT.rotated(i*2.4)*t*(35+i*3)+Vector2(0,48*t*t-38*t)
+			draw_rect(Rect2(pos,Vector2.ONE*(4-3*t)),Color(3.2,1.2,0.28,1-t))
+
+func shadow(p,width):
+	draw_texture_rect(halo,Rect2(p-Vector2(width,6),Vector2(width*2,12)),false,Color(0.04,0.01,0.11,0.95))
+
+func foreground():
+	if g.zone=="market":
+		for i in 72:
+			var fall=fposmod(i*91.0+g.time*(270+i%4*33),480)
+			var x=fposmod(i*157.0-fall*0.24-g.stroll*1.16,840)-420
+			var p=g.cam.position+Vector2(x,fall-245)
+			front.draw_line(p,p+Vector2(-3,12),Color("bbdeff32"),1)
+	elif g.zone=="roofs":
+		for i in 32:
+			var x=fposmod(i*137.0+g.time*27-g.stroll*1.2,840)-420
+			var y=fposmod(i*73.0+g.time*(23+i%4*6),460)-230
+			var p=g.cam.position+Vector2(x+12*sin(i+g.time*1.7),y)
+			front.draw_rect(Rect2(p,Vector2.ONE*(2+i%3)),Color("d7f7ff80"))
+	# Near silhouettes move faster than the walkway and stay below the action.
+	for i in 14:
+		var x=i*161-0.23*g.stroll
+		var y=316+int(7*sin(i*5))
+		var dark=Color("0c091bee")
+		front.draw_rect(Rect2(x,y,10,78),dark)
+		front.draw_rect(Rect2(x-4,y-5,18,6),dark)
+		front.draw_line(Vector2(x-3,y-5),Vector2(x+12,y-5),Color(tint,0.55),1)
+		for j in 12:
+			var u=j/12.0
+			var v=(j+1)/12.0
+			front.draw_line(Vector2(x+5+161*u,y+sin(u*PI)*21),Vector2(x+5+161*v,y+sin(v*PI)*21),dark,3)
