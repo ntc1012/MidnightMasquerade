@@ -111,6 +111,9 @@ func _process(dt):
 		x=clampf(x+step*dt*163,35,605)
 		little.flip_h=heading<0
 		little.frame=15+int(stride*15)%15 if step else int(pulse*6)%15
+		if game.trial.active:
+			little.position.y=256
+			little.frame=20+int(stride*10)%10 if step else 10+int(pulse*8)%10
 		little.position=Vector2(round(x),252)
 		game.hud.queue_redraw()
 	glow.position=Vector2(x,250) if hub else game.hero.position-Vector2(0,35)
@@ -139,6 +142,10 @@ func handle(k):
 		game.hud.queue_redraw()
 		return true
 	if not hub:return false
+	if k in [KEY_1,KEY_2,KEY_3,KEY_4] and talk=="" and game.trial.texture:
+		if k!=KEY_4:game.style=k-KEY_1
+		game.trial.select(game,k==KEY_4)
+		return true
 	if k==KEY_M:return false
 	if talk!="":
 		if k in [KEY_E,KEY_ENTER,KEY_ESCAPE]:talk=""
@@ -187,6 +194,7 @@ func _draw():
 		return
 	game.combat.draw(self,game)
 	game.arts.draw(self,game)
+	game.emo.draw(self,game)
 	if game.ended and game.hp<=0:return
 	var a=game.actor
 	var data=S.DATA[a.frame]
@@ -194,6 +202,10 @@ func _draw():
 	var origin=game.hero.position
 	var head=origin+a.transform*Vector2((data[2]+3.4)*sign_x,data[3]+37.7)
 	var palm=origin+a.transform*Vector2(data[0]*sign_x,data[1]+36)
+	if game.trial.active:
+		var anchors=game.trial.anchors(a.frame)
+		head=origin+a.transform*Vector2(anchors.x*sign_x,anchors.y)
+		palm=origin+a.transform*Vector2(anchors.z*sign_x,anchors.w)
 	var id=5 if game.broken>0 else game.mask
 	var tone=Color(TONES[id])
 	if game.mode>0:
@@ -202,6 +214,7 @@ func _draw():
 			draw_polyline(PackedVector2Array([head+side,head+Vector2(j*24,-15),head+Vector2(j*10,-9)]),tone,2)
 	if game.style!=0 or not game.book.stop:glyph(self,head,id,0.73,sign_x)
 	if game.book.stop:return
+	if game.trial.active and a.frame>=60:return
 	var p=clampf(1.0-game.swing/game.duration,0,1)
 	var w=game.family()
 	var long=w in [3,4,5,7]
@@ -255,6 +268,7 @@ func overlay():
 			box(xx,yy,194,2,TONES[i])
 			icon(game.hud,Vector2(xx+134,yy+10),0,i,48)
 			label(xx+11,yy+27,str(i+1)+"    "+NAMES[i].to_upper(),14,TONES[i])
+			label(xx+11,yy+44,game.emo.NAMES[i]+"   /   "+["Fire","Lightning","Ice","Wind","Shadow","None"][i],9,"ffd9a8")
 			label(xx+11,yy+61,SKILL[i],10)
 			var lines=TRAIT[i].split("   /   ")
 			label(xx+11,yy+77,lines[0],10,"93decf")
@@ -289,6 +303,9 @@ func overlay():
 		label(78,266,("I kept %d shards safe. Bring me three to start each night with coins."%game.book.bank) if talk=="ba" else "A mask gives you power. A second one gives you a way back.",12)
 		label(78,288,"Eight shards unlock a rare item.      E   Close" if talk=="ba" else "V to choose a pair. Match the letter above a foe, then use K.      E   Close",10,"8de4dd")
 	box(0,323,640,37,"0d0a19f5")
+	if game.trial.texture:
+		box(173,293,294,22,"100d21ed")
+		label(184,308,"1-3   Lam      4   Male Hero   /   Ozzbit Games",11,"ffce94")
 	label(20,346,"A D   Walk     E   Talk     V   Masks     Enter   Start run     F   Foundry practice     M   Audio",11)
 
 func paint_status():

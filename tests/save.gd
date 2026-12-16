@@ -19,6 +19,7 @@ func run():
 		b=a.book
 		assert(b.panel=="resume")
 		b.handle(KEY_C)
+		assert(a.emo.mood[2]==73.0 and a.emo.heal_cd==2.5)
 		assert(a.zone=="roofs" and a.route=="roofs" and a.run_id==43617)
 		assert(b.purse==19-b.cost or b.purse in [2,7])
 		assert(b.owned==[2] and b.bag.size()==10 and b.worn[a.gear]==9)
@@ -62,6 +63,8 @@ func run():
 		assert(b.panel=="")
 		a.hp=4
 		a.identity=50
+		a.emo.mood[2]=73.0
+		a.emo.heal_cd=2.5
 		a.hero.position.x=557
 		b.interact()
 		assert(not b.failed)

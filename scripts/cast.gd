@@ -81,12 +81,41 @@ const CAST={
 		preload("res://art/cast/imp3.png")]]
 }
 
+const LOCAL="res://art/local_trial/emotion/"
+const SKINS={
+	"Hawker":["skeleton",1.25,150,101],
+	"Lantern":["eye",1.55,150,75],
+	"Porter":["goblin",1.7,150,99],
+	"Kite":["bat",1.2,87,44],
+	"Boiler":["mushroom",1.9,150,98],
+	"Glass Regent":["necromancer",2.0,160,115]
+}
+const NECRO_ROWS=[[17,8],[34,13],[68,17],[85,5]]
+static var skins={}
+
+static func costume(name):
+	if name not in SKINS:return CAST[name]
+	if name not in skins:
+		var data=SKINS[name]
+		var strips=[]
+		var single=name=="Glass Regent"
+		for i in (1 if single else 4):
+			var path=LOCAL+data[0]+("" if single else str(i))+".png"
+			if not ResourceLoader.exists(path):
+				skins[name]=CAST[name]
+				return CAST[name]
+			strips.append(load(path))
+		skins[name]=[data[1],single,data[2],data[3],strips]
+	return skins[name]
+
 static func animate(m,clock):
 	var a=m.a
 	var name=m.profile[0]
-	var spec=CAST[name]
+	var spec=costume(name)
 	var strips=spec[4]
-	var loose=name in LOOSE_FRAMES
+	var local_skin=not is_same(spec,CAST[name])
+	var necro=local_skin and name=="Glass Regent"
+	var loose=name in LOOSE_FRAMES and not local_skin
 	if m.get("pose",-1)!=m.state:
 		m.pose=m.state
 		m.started=clock
@@ -98,7 +127,7 @@ static func animate(m,clock):
 		var width=192 if wide else spec[2]
 		var foot=171 if wide else spec[3]
 		a.hframes=int(a.texture.get_width()/width)
-		a.vframes=7 if name=="Apprentice" else 1
+		a.vframes=7 if name=="Apprentice" or necro else 1
 		var zoom=spec[0]*(1.25 if m.elite and not m.mini else 1.0)
 		a.scale=Vector2.ONE*zoom
 		var baseline=0 if name in FLYING else 288-m.ground_y
@@ -109,6 +138,13 @@ static func animate(m,clock):
 		a.texture=strips[int(clock*fps)%strips.size()]
 		return
 	var elapsed=clock-m.started
+	if necro:
+		var frames=NECRO_ROWS[m.state]
+		var step=int(elapsed*10)%frames[1]
+		if m.state==1:step=mini(int(elapsed*18),frames[1]-1)
+		if m.state==2:step=clampi(int((0.2-m.wait)*85),0,frames[1]-1)
+		a.frame=frames[0]+step
+		return
 	if name=="Apprentice":
 		var row=APPRENTICE_ROWS[m.state]
 		var step=int(elapsed*10)%row[1]
@@ -127,7 +163,7 @@ static func animate(m,clock):
 		a.frame=int(elapsed*10)%a.hframes
 
 static func portrait(canvas,name,y,center_x):
-	var spec=CAST[name]
+	var spec=costume(name)
 	var tex=spec[4][0]
 	var side=(108.0 if name=="Choirmaster" else 96.0)/spec[0]
 	var center=Vector2(spec[2]*0.5,spec[3])

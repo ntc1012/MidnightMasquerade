@@ -21,6 +21,7 @@ var time=0.0
 var hp=6
 var kills=0
 var style=1
+var trial=preload("res://scripts/hero_trial.gd").new()
 var face=1
 var air=2
 var dash=0.0
@@ -74,6 +75,7 @@ var leech=false
 var stroll=0.0
 var combat=preload("res://scripts/combat.gd").new()
 var arts=preload("res://scripts/mask_art.gd").new()
+var emo=preload("res://scripts/emotion.gd").new()
 var skin=ShaderMaterial.new()
 var lighting=preload("res://scripts/lighting.gd").new()
 var render_scale=1.0
@@ -106,6 +108,9 @@ func _ready():
 	for i in 3: looks.append(load("res://art/lam%d.png"%i))
 	for s in ["swing","impact","jump","land","dash","warn","hurt","fall","swap","win","step","bolt"]:
 		sounds[s]=load("res://sound/"+s+".wav")
+	for key in emo.RX:
+		var path="res://art/local_trial/emotion/rx%d.wav"%key
+		if ResourceLoader.exists(path):sounds[key]=load(path)
 	for w in 8:sounds["ring%d"%w]=combat.resonance(w)
 	for info in DATA.CLIPS:
 		var clip=SpriteFrames.new()
@@ -148,6 +153,7 @@ func _ready():
 	stage.initialize(self)
 	add_child(lighting)
 	lighting.setup(self)
+	trial.select(self,trial.active)
 	book.start(self)
 	if book.bank>=8:book.add(book.roll(1))
 	enter("market")
@@ -272,11 +278,13 @@ func _input(e):
 			hud.queue_redraw()
 			return
 	if ended or map_open:return
-	if book.stop and e.physical_keycode not in [KEY_1,KEY_2,KEY_3,KEY_SHIFT,KEY_SPACE]:return
+	if book.stop and e.physical_keycode not in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_SHIFT,KEY_SPACE]:return
 	match e.physical_keycode:
 		KEY_1,KEY_2,KEY_3:
 			style=e.physical_keycode-KEY_1
-			actor.texture=looks[style]
+			trial.select(self,false)
+		KEY_4:
+			if trial.texture:trial.select(self,true)
 			play("swap")
 		KEY_SPACE:
 			if combat.holding:combat.cancel()
@@ -286,10 +294,11 @@ func _input(e):
 				combat.cancel()
 				dash=0.15
 				perfect=false
-				lock=([0.52,0.33,0.46,0.46,0.46,0.46][mask])*(0.65 if 1 in book.owned else 1.0)
+				lock=([0.52,0.33,0.46,0.46,0.46,0.46][mask])*(0.65 if 1 in book.owned else 1.0)*emo.dash_mult(self)
 				swing=0
 				queued=0
 				play("dash")
+				emo.charge(self,"dash")
 				fx(0,hero.position-Vector2(0,26),-face)
 		KEY_L:combat.start_charge(self)
 		KEY_U:arts.unleash(self)
@@ -308,9 +317,11 @@ func _input(e):
 				play("swap")
 		KEY_Q:
 			if mask_cd<=0 and broken<=0 and mode<=0:
+				var old_mask=mask
 				arts.shift(self,mask)
 				mask=pair[1] if mask==pair[0] else pair[0]
 				mask_cd=0.65
+				emo.on_swap(self,old_mask)
 				play("swap")
 				fx(6,hero.position-Vector2(0,29),1,2)
 				match mask:
@@ -373,9 +384,11 @@ func damage(fall=false):
 			fx(6,hero.position-Vector2(0,30),1,1.6)
 			play("swap")
 			message("PERFECT DODGE")
+			emo.charge(self,"dodge")
 		return
 	if inv>0 and not fall:return
 	hp=maxi(0,hp-(2 if not fall and mode>0 and mask!=2 else 1))
+	if not fall:emo.on_hurt(self)
 	if hp>0 and not fall:hit_stop(3)
 	inv=1.05
 	hurt=0.17
@@ -425,18 +438,28 @@ func strike():
 		if mask==4 and (leech or combo==2):
 			hp=mini(6,hp+1)
 			leech=false
-		harm(m,power+bonus,knock,combo==2 or w==1 or combat.charged,-1,critical)
+		harm(m,power+bonus,knock,combo==2 or w==1 or combat.charged,-1,critical,true)
 		if broken>0:identity=mini(100,identity+5)
 	if combo==2:message("III   /   FINISH")
 
-func harm(m,power,push,heavy,element=-1,critical=false):
+func harm(m,power,push,heavy,element=-1,critical=false,melee=false,echo=false):
+	if not (m in mobs):return
 	var weak=element==m.weak
+	var el=element
+	if melee and emo.cur(self)<5:el=mask
+	var shred=0
+	if not echo:
+		power+=emo.target_bonus(self,m,heavy,melee)
+		power+=emo.touch(self,m,el)
+		shred=emo.shred
+		if melee and el>=0 and el==m.weak:shred+=1
+		if melee:emo.charge(self,"hit")
 	if element>=0:power+=book.modval(2)
 	if element>=0 and 6 in book.owned:power+=1
 	if weak:power+=1
 	var cracked=false
 	if m.immune<=0:
-		m.guard-=m.cap if weak else (2 if heavy else 1)
+		m.guard-=(m.cap if weak else (2 if heavy else 1))+shred
 		if m.guard<=0:
 			cracked=true
 			m.guard=0
@@ -445,6 +468,7 @@ func harm(m,power,push,heavy,element=-1,critical=false):
 			if 0 in book.owned:hp=mini(6,hp+2)
 			message("BREAK")
 			fx(6,m.a.position,1,2)
+			emo.on_break(self,m)
 	if m.boss and not cracked and m.state!=3:
 		power=maxi(1,int(power*0.55))
 	var before=m.hp
@@ -462,22 +486,24 @@ func harm(m,power,push,heavy,element=-1,critical=false):
 		message("ACT II" if m.hp==80 else "ACT III")
 		play("warn")
 	if (not m.boss and not m.mini) or cracked:
+		var stagger=m.wait if m.state==3 else 0.0
 		m.state=3
-		m.wait=maxf(m.wait if m.immune>0 and m.wait<0.8 else 0.0,0.78 if cracked else (0.41 if heavy else 0.16))
+		m.wait=maxf(stagger,0.78 if cracked else (0.41 if heavy else 0.16))
 	if not m.boss and not m.mini:m.a.position.x=clampf(m.a.position.x+push,25,WIDTH-25)
 	fx(3,m.a.position,face,2.5)
-	arts.on_hit(self,cracked)
+	if not echo:arts.on_hit(self,cracked)
 	combat.register_hit(m.a.position,before-maxi(0,m.hp),critical,m.hp<=0,face)
 	var force=clampf(power*0.005+(0.032 if heavy else 0.012)+(0.018 if critical else 0.0),0.017,0.09)
-	hit_stop(6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
+	if not echo:hit_stop(6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
 	shake=maxf(shake,force*66)
-	play("impact",-8,combat.PITCH[family()] if element<0 else 1.0)
+	if not echo:play("impact",-8,combat.PITCH[family()] if element<0 else 1.0)
 	if m.hp<=0:
 		fx(4,m.a.position,1,1.7)
 		play("fall")
 		m.a.queue_free()
 		mobs.erase(m)
 		kills+=1
+		emo.on_kill(self,m)
 		book.reward(m)
 		if kills%4==0:hp=mini(6,hp+1)
 	if mobs.is_empty():
@@ -508,7 +534,7 @@ func cast():
 	var active=mode>0
 	skill_cd=(0.52 if active else 1.65)*recovery
 	if not active:
-		identity=maxi(0,identity-(20 if 3 in book.owned else 25))
+		identity=maxi(0,identity-maxi(5,(20 if 3 in book.owned else 25)-emo.discount(self)))
 		if identity==0:
 			mode=11.0 if 8 in book.owned else 8.0
 			arts.shift(self,5)
@@ -574,6 +600,7 @@ func enter(id):
 	arts.flare=0
 	arts.transition=0
 	combat.reset()
+	emo.clear_fx()
 	zone=id
 	layout=Routes.make(run_id,zone)
 	if is_instance_valid(walkway):
@@ -727,15 +754,16 @@ func _physics_process(dt):
 		flash=0
 		if hp<=0:
 			combat.death=minf(1,combat.death+dt*2)
-			actor.frame=90+int(14*combat.death)
+			actor.frame=40 if trial.active else 90+int(14*combat.death)
 			actor.rotation=-face*1.48*combat.death
-			actor.position.y=-36+24*combat.death
+			actor.position.y=(-32 if trial.active else -36)+24*combat.death
 			actor.modulate.a=1-0.7*combat.death
 		else:actor.modulate.a=1
 		hud.queue_redraw()
 		return
 	time+=dt
 	combat.tick(self,dt)
+	emo.tick(self,dt)
 	arts.flare=maxf(0,arts.flare-dt)
 	arts.transition=maxf(0,arts.transition-dt)
 	if mode>0:
@@ -768,11 +796,11 @@ func _physics_process(dt):
 	elif dash>0:hero.velocity=Vector2(510*face,0)
 	else:
 		if axis and swing<=0:face=signi(axis)
-		hero.velocity.x=move_toward(clampf(hero.velocity.x,-180,180),axis*(45 if combat.holding else (85 if swing>0 else (158 if mask==2 else 180))),1700*dt)
+		hero.velocity.x=move_toward(clampf(hero.velocity.x,-180,180),axis*(45 if combat.holding else (85 if swing>0 else (158 if mask==2 else 180)*emo.speed_mult(self))),1700*dt)
 		var gravity=450 if combat.aerial and swing>0 and hero.velocity.y>=-80 else 830
 		hero.velocity.y=minf(475,hero.velocity.y+gravity*dt)
 		if buffer>0 and air>0:
-			hero.velocity.y=(-313 if air==2 else -285)*(1.12 if mask==3 else 1.0)
+			hero.velocity.y=(-313 if air==2 else -285)*(1.12 if mask==3 else 1.0)*emo.jump_mult(self)
 			if air==1:fx(1,hero.position)
 			play("jump",-15)
 			air-=1
@@ -842,9 +870,13 @@ func _physics_process(dt):
 		stride+=absf(hero.velocity.x)*dt/74
 		if int(stride*2)>old:play("step",-20)
 		frame=int(stride*15)%15
-	actor.frame=row*15+clampi(frame,0,14)
+	frame=clampi(frame,0,14)
+	actor.frame=trial.pose(self,row,frame) if trial.active else row*15+frame
 	actor.flip_h=face<0
 	combat.pose(self)
+	if trial.active:
+		actor.scale*=2
+		actor.position.y=-16*actor.scale.y
 	actor.modulate.a=0.48 if inv>0 and int(time*16)%2 else 1.0
 	framing.follow(self,dt)
 	queue_redraw()
@@ -911,6 +943,7 @@ func draw_hud():
 		rect(13,69,136,3,"49384e")
 		rect(13,69,136*arts.energy/100.0,3,"ffcc65")
 		label_at(14,65,"U   "+("READY" if arts.energy==100 else str(arts.energy))+"     P   Masks  +%d"%arts.points,9,mint)
+		emo.paint(self)
 		if arts.flare>0:
 			rect(181,83,286,23,"100c20ec")
 			label_at(193,99,arts.title,12,Color("ffcd76"))
@@ -943,6 +976,7 @@ func draw_hud():
 	rect(0,324,640,36,"100d21f7")
 	label_at(10,339,"A D   Move     Space ×2   Jump     Shift   Dodge     J   Combo    L   Charge    S + J   Slam    K   Skill     Q   Mask     X   Gear     Tab   Map",9)
 	var controls="I   Bag    T   Foes    E   Interact     V   Masks at rest     1-3   Look     M   Audio     R   Retry     N   New"
+	if trial.texture:controls=controls.replace("1-3","1-4")
 	if book.stop or practice:controls="B   Workshop     I   Bag    T   Foes    E   Interact     V   Masks at rest     M   Audio     R   Retry     N   New"
 	label_at(10,353,controls,9,mint)
 	label_at(541,353,"# %05d"%run_id,10,cream)

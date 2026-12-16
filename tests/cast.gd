@@ -27,6 +27,7 @@ func run():
 				var h=int(img.get_height()/a.vframes)
 				var span=[0,a.hframes]
 				if m.profile[0]=="Apprentice":span=g.enemies.Cast.APPRENTICE_ROWS[state]
+				if m.profile[0]=="Glass Regent" and a.vframes==7:span=g.enemies.Cast.NECRO_ROWS[state]
 				for f in range(span[0],span[0]+span[1]):
 					var region=Rect2i((f%a.hframes)*w,int(f/a.hframes)*h,w,h)
 					assert(img.get_region(region).get_used_rect().has_area())

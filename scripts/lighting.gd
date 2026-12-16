@@ -144,9 +144,11 @@ func _draw():
 		if m.boss or m.a.position.y<230 or m.has("leap"):continue
 		shadow(Vector2(m.a.position.x,288),48 if m.mini else 28)
 	for echo in trail:
-		var cell=Vector2(echo[3]%15,int(echo[3]/15))*Vector2(96,112)
+		var cols=10 if echo[2]==g.trial.texture else 15
+		var size=Vector2(128,128) if cols==10 else Vector2(96,112)
+		var cell=Vector2(echo[3]%cols,int(echo[3]/cols))*size
 		draw_set_transform_matrix(echo[1])
-		draw_texture_rect_region(echo[2],Rect2(-48,-56,-96 if echo[4] else 96,112),Rect2(cell,Vector2(96,112)),Color(echo[5],0.62*(1-(g.time-echo[0])/0.2)))
+		draw_texture_rect_region(echo[2],Rect2(-size/2,Vector2(-size.x if echo[4] else size.x,size.y)),Rect2(cell,size),Color(echo[5],0.62*(1-(g.time-echo[0])/0.2)))
 	draw_set_transform(Vector2.ZERO)
 	for hit in g.combat.bursts:
 		if not hit[4] or hit[1]>0.46:continue

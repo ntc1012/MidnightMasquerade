@@ -85,7 +85,9 @@ func flush():
 func checkpoint():
 	if g.practice:return
 	saved={"pair":g.pair.duplicate(),"seed":g.run_id,"zone":g.zone,"route":g.route,"purse":purse,"bag":bag.duplicate(true),"worn":worn.duplicate(),"owned":owned.duplicate(),"serial":serial,"start":bank_start}
+	saved["emotion"]=g.emo.snapshot()
 	saved["arts"]=g.arts.snapshot()
+	saved["trial"]=g.trial.active
 	for k in ["hp","identity","kills","score","gear","style","mask","mode","broken","skill_cd","empowered"]:
 		saved[k]=g.get(k)
 	flush()
@@ -98,10 +100,11 @@ func restore():
 	g.run_id=v.seed
 	g.route=v.route
 	g.pair=v.pair
+	g.emo.restore(v.get("emotion",{}))
 	g.arts.restore(v.get("arts",{"points":v.owned.size()}))
 	for k in ["hp","identity","kills","score","gear","style","mask","mode","broken","skill_cd","empowered"]:
 		g.set(k,v[k])
-	g.actor.texture=g.looks[g.style]
+	g.trial.select(g,v.get("trial",g.trial.active))
 	bank_start=v.start
 	for k in ["bag","worn","owned","serial","purse"]:set(k,v[k])
 	g.enter(v.zone)

@@ -1,4 +1,22 @@
-# Midnight Masquerade v0.12.1 | Night Lights
+# Midnight Masquerade v0.13.0 | Mask Emotions
+
+Đeo Fox, đánh trúng một quái rồi nhấn Q đổi sang Raijin và đánh lại cùng mục tiêu trong 4 giây để kích hoạt Overload. Mỗi mặt nạ có cách tích cảm xúc riêng. Các mốc 30, 60 và 90 mở ba cấp sức mạnh. Blank không có nguyên tố.
+
+- Nhấn P rồi Tab khi đang chơi để xem 10 phản ứng. Tab quay lại Mask Arts, Esc tiếp tục chơi.
+- Checkpoint lưu cảm xúc và thời gian hồi. Bản lưu cũ bắt đầu với cảm xúc bằng 0.
+- Xem [thiết kế và chỉ số](EMOTION_DESIGN.md).
+
+### Asset thử nghiệm cục bộ
+
+Game dùng đồ họa và âm thanh đi kèm khi thiếu gói ngoài. Để thử 6 diện mạo và 10 âm thanh phản ứng, đặt các tệp sau trong Downloads rồi chạy `python tools/import_emotion.py` trước khi mở Godot. Có thể truyền đường dẫn thư mục khác làm đối số.
+
+- `Monsters_Creatures_Fantasy.zip` và `Monsters Creatures Fantasy 2.zip`
+- `Necromancer_creativekind-Sheet.png`
+- `FREE_01_Fantasy_RPG_Magic_Starter_Kit_200_WAV.zip`
+
+Các tệp trong `art/local_trial/` chỉ dùng trên máy cá nhân. Nếu có `male_hero.png` của Ozzbit Games trong thư mục này, dùng phím 4 để chọn và phím 1–3 để trở về Lam.
+
+### Di chuyển và chiến đấu
 
 Sau khi chạy khỏi mép bục, bạn có 120 ms để nhảy mà vẫn giữ lần nhảy thứ hai. S + Space chủ động thả xuống sẽ bỏ qua khoảng này. Game giữ lệnh nhảy trong 130 ms thời gian chơi.
 
@@ -152,6 +170,7 @@ Giữ nguyên các PNG của bản do bạn chỉnh. scripts/boulevard.gd dựng
 Sau khi import, chạy từng lệnh trong thư mục game với Godot trong PATH. Các bài test dùng tệp lưu riêng. Bot dùng seed cố định để kiểm tra đường đi, không đánh giá độ khó thay người chơi.
 
 ~~~sh
+godot --headless --fixed-fps 60 --script res://tests/emotion.gd --quit-after 300 -- test fresh seed=48126
 godot --headless --fixed-fps 60 --script res://tests/check.gd --quit-after 700
 godot --headless --fixed-fps 60 --script res://tests/masks.gd --quit-after 100 -- hub fresh
 godot --headless --fixed-fps 60 --script res://tests/foundry.gd --quit-after 100 -- hub fresh

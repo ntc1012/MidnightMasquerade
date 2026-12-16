@@ -48,6 +48,8 @@ func run():
 			m.immune=1
 			m.weak=-1
 			m.ice=0
+			m["aura"]=-1
+			m["aura_t"]=0.0
 			key(KEY_U)
 			assert(a.energy==(30 if id==45 else 0))
 			assert(m.hp<100 and a.flare>0 and not a.casting)

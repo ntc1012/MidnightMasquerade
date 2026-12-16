@@ -179,8 +179,15 @@ func draw(c,g):
 			c.draw_line(last,pos,Color(colors[i%2],1-t),2)
 			last=pos
 
+var reactions_open=false
+
 func handle(g,k):
+	if k==KEY_TAB:
+		reactions_open=not reactions_open
+		return
+	if reactions_open and k not in [KEY_P,KEY_ESCAPE]:return
 	if k in [KEY_P,KEY_ESCAPE]:
+		reactions_open=false
 		g.book.panel=""
 	elif k in [KEY_A,KEY_D,KEY_LEFT,KEY_RIGHT]:selected=1-selected
 	elif k in [KEY_ENTER,KEY_E,KEY_R] and (points>0 or g.practice):
@@ -192,7 +199,28 @@ func handle(g,k):
 			echo[id]=k==KEY_R
 			g.play("swap")
 
+func paint_reactions(g):
+	var b=g.book
+	Paper.page(b,"REACTIONS","MASK ARTS","10 COMBINATIONS")
+	Paper.text(b,47,73,"Hit once, swap with Q and hit again before the aura fades. Either order works.",11,Paper.TEAL)
+	var row=0
+	for key in g.emo.RX:
+		var info=g.emo.RX[key]
+		var y=95+row*19
+		var pair=int(key/10) in g.pair and key%10 in g.pair
+		if pair:b.box(43,y-14,554,18,Paper.TEAL)
+		var parts=info[1].split(": ")
+		Paper.text(b,49,y,info[0],11,Paper.IVORY if pair else Paper.RED)
+		Paper.text(b,167,y,parts[0],11,Paper.IVORY if pair else Paper.TEAL)
+		Paper.text(b,326,y,parts[1],11,Paper.IVORY if pair else Paper.INK)
+		row+=1
+	Paper.text(b,47,293,"Blank has no element." if 5 in g.pair else "Your active pair is highlighted.",10,Paper.MUTED)
+	Paper.keys(b,[["Tab","Mask Arts"],["P / Esc","Resume"]])
+
 func paint(g):
+	if reactions_open:
+		paint_reactions(g)
+		return
 	var b=g.book
 	var duo=DUOS[link(g.pair[0],g.pair[1])]
 	Paper.page(b,"MASK ARTS","PAIR   /   "+duo[0].to_upper(),"FREE REHEARSAL" if g.practice else "%d  MASK POINTS"%points)
@@ -221,4 +249,4 @@ func paint(g):
 	Paper.text(b,47,254,duo[0]+"    /    "+duo[1],13,Paper.RED)
 	Paper.text(b,47,274,"U at 100 energy     /     Hits +8     Break +12     Perfect Dodge +15",11,Paper.TEAL)
 	Paper.text(b,47,293,"Switch rank II freely during rehearsal." if g.practice else "Each Memory grants one point. Choose one rank II bonus per mask for this run.",10,Paper.MUTED)
-	Paper.keys(b,[["A D","Select"],["E","Rank I / Power"],["R","Refund path"],["P / Esc","Resume"]])
+	Paper.keys(b,[["A D","Select"],["E","Rank I / Power"],["R","Refund"],["Tab","Reactions"],["P / Esc","Resume"]])
