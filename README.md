@@ -1,4 +1,4 @@
-# Midnight Masquerade v0.14.0 | Nightfall
+# Midnight Masquerade v0.14.1 | Nightfall
 
 Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godot`, bấm F5 và chọn một vũ khí dùng suốt lượt. Tên thư mục lưu cũ được giữ nguyên.
 
@@ -39,6 +39,8 @@ Game chạy độc lập bằng Soldier và asset đi kèm. Nếu có `art/local
 - `Monsters_Creatures_Fantasy.zip` và `Monsters Creatures Fantasy 2.zip`
 - `Necromancer_creativekind-Sheet.png`
 - `FREE_01_Fantasy_RPG_Magic_Starter_Kit_200_WAV.zip`
+
+Bộ hiệu ứng nguyên tố PVFX Foundry đã đi kèm game. Để dùng thêm 12 icon Quintino Pixels và 9 âm thanh Fantasy RPG Magic, chạy `python tools/import_skills.py` trước khi mở Godot. Công cụ dùng 7-Zip và nhận hai đối số tùy chọn theo thứ tự `skill_icons_by_quintino_pixels.rar` và `FREE_01_Fantasy_RPG_Magic_Starter_Kit_200_WAV.zip`. Mặc định công cụ tìm cả hai ở Downloads. Nếu thiếu gói cục bộ, game dùng hình trích từ hiệu ứng và âm thanh có sẵn.
 
 Xem nguồn asset trong [ASSET_MANIFEST.md](ASSET_MANIFEST.md) và điều khoản PVFX trong [fx/LICENSE.txt](fx/LICENSE.txt).
 

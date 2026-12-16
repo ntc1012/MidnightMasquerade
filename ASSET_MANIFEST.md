@@ -76,3 +76,11 @@ Giấy phép đi kèm nằm ở `art/cast/public-license.pdf` (Legacy Collection
 | `art/ui_persona_hud.png` | `256 × 128` | Atlas UI | Khung HP chéo, thanh Identity, ô Mặt nạ hình thoi, banner `ONE MORE!` |
 | `art/onemore_cutin.png` | `640 × 120` | Dải Cut-in | Hiệu ứng cắt ngang màn hình khi kích hoạt `ONE MORE!` / `Masquerade` |
 | `art/portraits_sheet.png` | `512 × 160` | `4 cột × 1 hàng` (`128 × 160 px`) | Bust-up Duelist, Maskmaker, Stagehand, Seamstress |
+
+## Nightfall v0.14.1
+
+| Source | Integration |
+|---|---|
+| PVFX Foundry, lit/grid | 18 additional sprite sheets in `fx/`. Frame counts, durations, pivots and sizes in `scripts/fxdata.gd` come from the corresponding manifests. See `fx/LICENSE.txt`. |
+| Quintino Pixels, Skill Icons | Optional local 24 × 24 PNGs. Attack, passive, skill and ultimate each use three icons in Ember, Frost, Storm order. IDs are in `scripts/cards.gd`. |
+| Fantasy RPG Magic Starter Kit | Nine optional local WAV files. See `tools/import_skills.py` for exact filenames. |

@@ -14,6 +14,7 @@ var mobs=[]
 var enemies=preload("res://scripts/enemies.gd").new()
 var bolts=[]
 var clips=[]
+var fx_ids={}
 var sounds={}
 var hud=Control.new()
 var time=0.0
@@ -92,9 +93,7 @@ func _ready():
 			bg.add_child(gallery)
 	for s in ["swing","impact","jump","land","dash","warn","hurt","fall","swap","win","step","bolt"]:
 		sounds[s]=load("res://sound/"+s+".wav")
-	for key in [3,23,13]:
-		var path="res://art/local_trial/emotion/rx%d.wav"%key
-		if ResourceLoader.exists(path):sounds[key]=load(path)
+	cards.load_assets(self)
 	for w in 8:sounds["ring%d"%w]=combat.resonance(w)
 	for info in DATA.CLIPS:
 		var clip=SpriteFrames.new()
@@ -108,6 +107,7 @@ func _ready():
 			a.atlas=tex
 			a.region=Rect2i(Vector2i(f%cols,int(f/cols))*size,size)
 			clip.add_frame("default",a)
+		fx_ids[info[0]]=clips.size()
 		clips.append(clip)
 
 	hero.position=Vector2(110,288)
@@ -199,6 +199,14 @@ func play(s,db=-9,pitch=1.0):
 	sound.finished.connect(sound.queue_free)
 	sound.play()
 
+func effect(id,at,zoom=1.0,rate=1.0):
+	var sprite=fx(fx_ids[id],at,1,rate)
+	sprite.scale=Vector2.ONE*zoom
+	# Draw the magic above enemy sprites, behind the player and hit feedback.
+	sprite.z_index=2
+	sprite.self_modulate=Color(1,1,1,0.88)
+	return sprite
+
 func fx(k,at,dir=1,rate=1.0):
 	var a=AnimatedSprite2D.new()
 	a.sprite_frames=clips[k]
@@ -206,16 +214,17 @@ func fx(k,at,dir=1,rate=1.0):
 	a.centered=false
 	a.offset=-Vector2(DATA.CLIPS[k][1][0],DATA.CLIPS[k][1][1])
 	a.scale.x=dir
-	if k>=DATA.WEAPON_START:
+	if k>=DATA.WEAPON_START and k<DATA.WEAPON_START+8:
 		a.scale*=[0.9,1.15,0.9,1.7,1.9,1.65,1.45,1.3][k-DATA.WEAPON_START]
-	elif k>=DATA.ULTIMATE_START:a.scale*=1.65
+	elif k>=DATA.ULTIMATE_START and k<DATA.WEAPON_START:a.scale*=1.65
 	a.set_meta("rate",rate)
 	a.speed_scale=rate if book.panel=="" else 0.0
 	a.z_index=5
-	if k>=DATA.ULTIMATE_START or k==3:a.self_modulate=Color(2.2,2.2,2.2)
+	if (k>=DATA.ULTIMATE_START and k<DATA.WEAPON_START+8) or k==3:a.self_modulate=Color(2.2,2.2,2.2)
 	add_child(a)
 	a.animation_finished.connect(a.queue_free)
 	a.play("default")
+	return a
 
 func _input(e):
 	if not e is InputEventKey or e.echo:return
@@ -254,7 +263,8 @@ func _input(e):
 				swing=0
 				queued=0
 				play("dash")
-				fx(0,hero.position-Vector2(0,26),-face)
+				if cards.slots[1]==1:effect("frost-armor",hero.position,1.25,2.5)
+				else:fx(0,hero.position-Vector2(0,26),-face)
 		KEY_L:combat.start_charge(self)
 		KEY_U:cards.cast(self,true)
 		KEY_DOWN:combat.dive(self)
@@ -610,6 +620,10 @@ func _physics_process(dt):
 	if not hero.is_on_floor():grace=maxf(0,grace-dt)
 	var falling=hero.velocity.y>110
 	hero.move_and_slide()
+	if cards.slots[1]==2 and absf(hero.velocity.x)>80 and time>=cards.next_trail:
+		var trail=effect("volt-step-trail",hero.position-Vector2(0,10),0.8,2.6)
+		trail.scale.x*=face
+		cards.next_trail=time+0.14
 	if hero.position.y>FLOOR_Y+52:
 		var gap=Routes.GAP
 		var shore=gap.position.x-36 if hero.position.x<gap.get_center().x else gap.end.x+36

@@ -1,10 +1,26 @@
 extends SceneTree
 func _initialize():run.call_deferred()
+func has_effect(g,id):
+	for node in g.get_children():
+		if node is AnimatedSprite2D and node.sprite_frames==g.clips[g.fx_ids[id]]:return true
+	return false
+
 func run():
 	change_scene_to_file("res://main.tscn")
 	await scene_changed
 	var g=current_scene
 	var b=g.book
+	var ids={}
+	for row in g.cards.ICONS:
+		for id in row:ids[id]=true
+	assert(ids.size()==12)
+	if "local-skills" in OS.get_cmdline_user_args():
+		assert(g.cards.textures.size()==12)
+		for tex in g.cards.textures.values():assert(tex.get_size()==Vector2(24,24))
+		for action in ["attack","skill","ultimate"]:
+			for el in ["ember","frost","storm"]:
+				assert(g.sounds[action+"-"+el].get_length()>0)
+		print("PASS 12 Quintino icons and 9 sounds")
 	assert(b.panel=="weapon")
 	b.handle(KEY_2)
 	b.gain(107)
@@ -30,6 +46,7 @@ func run():
 		t.hp=999
 		g.skill_cd=0
 		g.cards.cast(g,false)
+		assert(has_effect(g,["fire-pillar","ice-spike","lightning-strike"][i]))
 		var hp=t.hp
 		assert(hp<999 and g.skill_cd==4.0)
 		g.cards.cast(g,false)
@@ -37,6 +54,8 @@ func run():
 		g.cards.energy=100
 		g.cards.cast(g,true)
 		assert(t.hp<hp and g.cards.energy==0)
+		assert(has_effect(g,["fire-nova","frost-nova","lightning-explosion"][i]))
+		assert(has_effect(g,["meteor-strike","blizzard","thunderclap"][i]))
 	print("PASS 12 card bindings, cooldown and ultimate charge")
 	b.xp=b.threshold()-1
 	for m in g.mobs.duplicate():g.harm(m,2000,0,true)

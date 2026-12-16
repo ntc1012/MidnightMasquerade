@@ -57,6 +57,7 @@ func gain(amount):
 func offer():
 	panel="level"
 	choices=g.cards.deal(rng)
+	g.cards.revealed=Time.get_ticks_msec()
 	g.play("win",-14)
 
 func defeat(m):
@@ -121,7 +122,9 @@ func handle(k):
 				g.cards.equip(choices[i])
 				pending-=1
 				if pending>0:offer()
-				else:panel="route" if cleared else ""
+				else:
+					panel="route" if cleared else ""
+					if not cleared:g.effect("level-up",g.hero.position,1.1,1.8)
 		"route":
 			if i>=0 and i<node().next.size():
 				index=node().next[i]

@@ -110,7 +110,7 @@ func refresh():
 		var lamp=lamps[i]
 		lamp.visible=absf(lamp.position.x-g.cam.position.x)<560
 		var pulse=maxf(0.0,1.0-absf(g.hero.position.x-lamp.position.x)/250.0)*g.stage.splash
-		lamp.color=tint.lerp(Color(g.emo.tone()),pulse)
+		lamp.color=tint.lerp(g.cards.light_color,pulse)
 		lamp.energy=1.28+0.12*sin(g.time*4+i*7)+pulse*1.8
 	wave.visible=g.cards.flare>0
 	copy.visible=wave.visible
@@ -118,7 +118,7 @@ func refresh():
 		wave.position=grade.position
 		wave.material.set_shader_parameter("center",(g.cards.source-corner)/Vector2(800,450))
 		wave.material.set_shader_parameter("progress",1.0-g.cards.flare/g.cards.span)
-		wave.material.set_shader_parameter("hue",Color(g.emo.tone()))
+		wave.material.set_shader_parameter("hue",g.cards.light_color)
 	if g.dash>0 and g.time-last_sample>0.028:
 		last_sample=g.time
 		trail.append([g.time,g.actor.global_transform,g.actor.texture,g.actor.frame,g.actor.flip_h,Color(g.emo.tone())])

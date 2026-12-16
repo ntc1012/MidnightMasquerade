@@ -1,6 +1,5 @@
 extends RefCounted
 const Paper=preload("res://scripts/paper.gd")
-const SIGIL=preload("res://art/icons_gdd.png")
 const PORTRAITS=preload("res://art/portraits_sheet.png")
 const FLASH=preload("res://art/onemore_cutin.png")
 const MIRROR=preload("res://art/mirror.png")
@@ -15,8 +14,28 @@ func text(x,y,s,size=11,c="fff0d5",width=-1,align=HORIZONTAL_ALIGNMENT_LEFT):
 func center(x,y,w,s,size=11,c="fff0d5"):
 	text(x,y,s,size,c,w,HORIZONTAL_ALIGNMENT_CENTER)
 
-func icon(x,y,id,size=32,row=2):
-	g.hud.draw_texture_rect_region(SIGIL,Rect2(x,y,size,size),Rect2(id*24,row*24,24,24))
+func preview(name,pos,size,elapsed=-1.0,opacity=1.0):
+	var frames=g.clips[g.fx_ids[name]]
+	var count=frames.get_frame_count("default")
+	var frame=int(count*0.42) if elapsed<0 else int(elapsed*frames.get_animation_speed("default"))
+	if frame>=count:return
+	var tex=frames.get_frame_texture("default",frame)
+	var dim=tex.get_size()
+	dim*=size/maxf(dim.x,dim.y)
+	g.hud.draw_texture_rect(tex,Rect2((pos-dim/2).round(),dim.round()),false,Color(1,1,1,opacity))
+
+func icon(pos,slot,el,size):
+	var a=g.cards
+	var tint=Color(a.COLORS[el] if el>=0 else "534662")
+	var at=pos-Vector2.ONE*size/2
+	g.hud.draw_rect(Rect2(at-Vector2.ONE*2,Vector2.ONE*(size+4)),tint)
+	g.hud.draw_rect(Rect2(at,Vector2.ONE*size),Color("110e21"))
+	if el<0:return
+	var id=a.ICONS[slot][el]
+	if a.textures.has(id):
+		g.hud.draw_texture_rect(a.textures[id],Rect2(at,Vector2.ONE*size),false)
+	else:preview(a.CLIPS[slot][el],pos,size)
+
 
 func reward_mark(kind,p,r):
 	var c=Color(REWARDS[kind][3])
@@ -88,7 +107,11 @@ func pick():
 				var el=b.choices[i][1]
 				var old=a.slots[slot]
 				var x=card(i,3,a.COLORS[el],a.ELEMENT[el]+"   "+a.SLOT[slot],a.EFFECT[slot][el],"Empty slot" if old<0 else "Replaces "+a.ELEMENT[old])
-				icon(x-24,130,[3,1,2][el],48)
+				var elapsed=(Time.get_ticks_msec()-a.revealed)/1000.0
+				var pos=Vector2(x,151)
+				preview(a.NOVA[el],pos,139.0,fmod(elapsed+i*0.3,1.5),0.62)
+				icon(pos,slot,el,48)
+				preview("card-reveal-flash",pos,86.0,elapsed*1.3,0.7)
 			center(0,322,640,"1   /   2   /   3       Equip a card      ·      One element per slot",12)
 		"route":
 			backdrop("Choose a passage","ROOM %02d  /  09     ·     %d COINS     ·     LV %d    %d / %d XP"%[b.depth+1,b.purse,b.level,b.xp,b.threshold()])
@@ -150,8 +173,9 @@ func route_map():
 			if here:center(x-30,y+29,60,"YOU",9,JADE)
 	for i in 4:
 		var el=g.cards.slots[i]
-		center(20+i*150,280,150,g.cards.SLOT[i],11,GOLD)
-		center(20+i*150,298,150,"Empty" if el<0 else g.cards.ELEMENT[el],12)
+		icon(Vector2(46+i*150,288),i,el,24)
+		text(68+i*150,284,g.cards.SLOT[i],11,GOLD)
+		text(68+i*150,301,"Empty" if el<0 else g.cards.ELEMENT[el],12)
 	center(0,338,640,"Tab   /   Resume",11)
 
 func overlay(game):
@@ -183,9 +207,21 @@ func overlay(game):
 	g.rect(13,28,174,3,"49405e")
 	g.rect(13,28,174.0*b.xp/b.threshold(),3,JADE)
 	text(13,46,"%d / %d XP       %d COINS"%[b.xp,b.threshold(),b.purse],10)
-	g.rect(435,5,199,50,"120e20ed")
+	g.rect(435,5,199,21,"120e20ed")
 	text(444,21,"%02d / 09    "%(b.depth+1)+g.Routes.ZONES[g.zone].title.to_upper(),11,GOLD)
-	text(444,42,"K  "+("Empty" if a.slots[2]<0 else "%.1fs"%g.skill_cd if g.skill_cd>0 else a.ELEMENT[a.slots[2]])+"      U  "+("Empty" if a.slots[3]<0 else a.ELEMENT[a.slots[3]]+" %d%%"%a.energy),10)
+	g.rect(435,26,199,39,"120e20")
+	for slot in 4:
+		var el=a.slots[slot]
+		var x=[455,487,520,579][slot]
+		icon(Vector2(x,43),slot,el,24)
+		if el<0:center(x-12,47,24,["AT","PS","K","U"][slot],9,"a699bd")
+		if slot<2:continue
+		var ready=g.skill_cd<=0 if slot==2 else a.energy==100
+		var value="%.1f"%g.skill_cd if slot==2 else str(a.energy)
+		text(x+17,41,"K" if slot==2 else "U",10,GOLD)
+		if el>=0:
+			text(x+17,54,"OK" if ready else value,9,JADE if ready else "fff0d5")
+			g.rect(x-12,59,24*(1-g.skill_cd/4.0 if slot==2 else a.energy/100.0),2,a.COLORS[el])
 	if not g.mobs.is_empty() and g.mobs[0].boss:
 		g.rect(218,5,202,34,"110e21ed")
 		center(218,20,202,"MADAM MARKET",11,GOLD)
