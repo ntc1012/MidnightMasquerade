@@ -1,4 +1,4 @@
-# Midnight Masquerade v0.17.0 | Weapon Overhaul
+# Midnight Masquerade v0.17.1 | Weapon Overhaul
 
 Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godot`, bấm F5 và chọn một vũ khí dùng suốt lượt. Tên thư mục lưu cũ được giữ nguyên.
 
@@ -7,6 +7,8 @@ Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godo
 - **3 · Twin Blades** đánh nhanh nhất. Đòn thứ ba và đòn tích lực chạm hai lần, mỗi lần kích hoạt hiệu ứng thẻ đòn đánh.
 - **4 · Longbow** bắn tên ngang theo hướng nhìn. Đòn thứ ba và đòn tích lực xuyên nhiều mục tiêu.
 - **5 · Iron Fists** tầm ngắn, cộng 2 sát thương lên địch vỡ giáp. Đòn cuối đẩy lùi mạnh.
+
+Với Adventurer, màn chọn phát thử động tác của từng vũ khí. Kiếm dùng tư thế cầm và chém theo từng khung hình. Cung có động tác giương và nhả dây trên mặt đất lẫn trên không.
 
 Thẻ đòn đánh đổi màu hiệu ứng và chọn mẫu kiếm theo nguyên tố khi có bộ ảnh cục bộ. Cấp II thêm các hạt sáng quanh tay.
 

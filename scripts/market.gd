@@ -384,12 +384,13 @@ func strike():
 		combat.shock=0.28
 		combat.impact_at=hero.position
 		effect("hammer-smash",hero.position+Vector2(face*54,0),1.35,1.85).scale.x*=face
-	var slash=effect("clash-sparks",origin+Vector2(face*anchor,0),1.0,2.2) if w==4 else fx(DATA.WEAPON_START+w,origin+Vector2(face*anchor,0),face,2.8 if w==0 else 2.1)
-	if combo==1:slash.scale.y*=-1
-	if visual.adventurer:
-		slash.z_index=2
-		slash.self_modulate=Color(1.25,1.2,1.1,0.65)
-	if cards.slots[0]>=0:slash.self_modulate=stage.weapon_color()*1.4
+	# Adventurer already carries the slash through the contact frames.
+	if w==4:
+		effect("clash-sparks",origin+Vector2(face*anchor,0),1.0,2.2)
+	elif not visual.adventurer:
+		var slash=fx(DATA.WEAPON_START+w,origin+Vector2(face*anchor,0),face,2.8 if w==0 else 2.1)
+		if combo==1:slash.scale.y*=-1
+		if cards.slots[0]>=0:slash.self_modulate=stage.weapon_color()*1.4
 	for m in mobs.duplicate():
 		var diff=m.a.position-origin
 		if diff.x*face < (-reach if sweep else -18) or diff.x*face>reach or abs(diff.y)>(76 if sweep else 50):continue

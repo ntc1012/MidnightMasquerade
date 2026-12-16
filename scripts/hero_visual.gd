@@ -16,6 +16,7 @@ var hands:Texture2D
 var bow:Texture2D
 var action=false
 var palm=Vector2.ZERO
+var blades=preload("res://scripts/blade_poses.gd").new()
 
 func _init():
 	if ResourceLoader.exists(ADVENTURER):
@@ -61,13 +62,23 @@ func restore(sprite):
 
 func display(g,row,step):
 	var s=g.actor
+	if adventurer and g.gear<3:
+		restore(s)
+		s.texture=blades.sheet(g,texture,g.gear)
+		s.frame=adventurer_pose(g,row,step)
+		if row==0 and cast_time<=0:s.frame=38+int(g.time*6)%4
+		return
+	if adventurer and not action and s.texture!=texture:s.texture=texture
 	var shooting=g.gear==3
 	var source=bow if shooting else hands
-	if not adventurer or not source or row not in [5,8,9] or g.combat.diving:
+	var attack=row in [5,8,9] and not g.combat.diving
+	var ready=shooting and row in [0,2,3,7] and cast_time<=0
+	if not adventurer or not source or not (attack or ready):
 		restore(s)
 		if adventurer and g.combat.diving:s.frame=20
 		elif adventurer and row==7:s.frame=26+mini(2,int(step/5))
-		elif adventurer and row in [5,8,9] and (g.gear>=2 or g.stage.has_steel()):s.frame=8+int(step*6/15)
+		elif adventurer and row==6:s.frame=24
+		elif adventurer and attack:s.frame=8+int(step*6/15)
 		else:s.frame=pose(g,row,step)
 		return
 	if not action or s.texture!=source:
@@ -77,16 +88,16 @@ func display(g,row,step):
 		s.hframes=4 if shooting else 7
 		s.vframes=4 if shooting else 10
 	if shooting:
-		var start=9 if g.combat.aerial else 0
-		var end=14 if g.combat.aerial else 8
-		var release=12 if g.combat.aerial else 5
-		s.frame=start+int((release-start)*step/5.0) if step<5 else release+int((end-release+1)*(step-5)/10.0)
-		if g.combat.holding:s.frame=3
-		palm=Vector2(9,0)
+		# The string is still drawn on 6 / 12. The arrow leaves on 7 / 13.
+		if ready:s.frame=9 if row in [2,3] else 0
+		elif g.combat.holding:s.frame=mini(6,1+int(6*g.combat.charge/g.combat.CHARGE_TIME))
+		elif g.combat.aerial:s.frame=[9,10,11,12,12,13,13,14,14,14,14,14,14,14,14][step]
+		elif g.combat.charged:s.frame=6 if step<5 else (7 if step<8 else 8)
+		else:s.frame=[1,3,4,5,6,7,7,8,8,8,8,8,8,8,8][step]
+		palm=Vector2(6,5) if ready else Vector2(10,0)
 	else:
 		var part=2 if g.combat.charged else g.combo
-		var sequence=[[0,1,2,3],[4,5,6,7],[8,9,10,11,12]][part]
-		if g.gear==4 and part==2:sequence=[15,16,17,18,19,20]
+		var sequence=[[0,1,2,3],[4,5,6,7],[15,16,17,18,19,20]][part]
 		var index=int(step*0.4) if step<5 else 2+int((step-5)*(sequence.size()-2)/10.0)
 		s.frame=sequence[index]
 		palm=Vector2([3,6,15,7,3,6,16,7,2,5,12,8,5][s.frame] if s.frame<13 else 6,3 if index!=2 else 1)
@@ -103,7 +114,7 @@ func adventurer_pose(g,row,step):
 			return 24+int(g.dash<0.08)
 		5,8,9:
 			if g.combat.diving:return 104+int(g.time*15)%2
-			if g.combat.holding:return 53+int(g.combat.charge>0.25)
+			if g.combat.holding:return 48+int(g.combat.charge>0.23)
 			# Step 5 is the damage event, regardless of attack speed.
 			var part=2 if g.combat.charged else g.combo
 			var start=[42,47,53][part]
@@ -113,6 +124,10 @@ func adventurer_pose(g,row,step):
 				start=[96,100,103][part]
 				contact=[97,100,104][part]
 				end=[99,102,105][part]
+			if not g.combat.aerial and g.combat.charged and step<5:return 49
+			if not g.combat.aerial and g.gear==1 and part==0 and step<5:
+				return [42,42,43,43,43][step]
+			if g.combat.aerial and part==1 and step<5:return 99
 			if step<5:return start+int((contact-start)*step/5.0)
 			return contact+int((end-contact+1)*(step-5)/10.0)
 	if cast_time>0:return 85+clampi(int((0.32-cast_time)*24),0,7)

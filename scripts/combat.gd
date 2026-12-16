@@ -94,19 +94,24 @@ func land(g):
 
 func shoot(g,origin,power,crit):
 	var pierce=charged or g.combo==2
-	arrows.append({"at":origin,"dir":g.face,"left":g.book.REACH[3],"power":power,
+	var offset=36 if g.visual.adventurer and g.visual.bow else 18
+	var nock=origin-Vector2(0,6 if aerial else 4)
+	arrows.append({"at":nock+Vector2(g.face*offset,0),"previous":nock,
+		"dir":g.face,"left":g.book.REACH[3]-offset,"power":power,
 		"crit":crit,"pierce":pierce,"seen":[],"tone":g.stage.weapon_color()})
 
 func advance_arrows(g,dt):
 	for arrow in arrows.duplicate():
 		var travel=minf(arrow.left,dt*580)
-		var start=arrow.at
+		# Sweep from the body on release so point-blank targets still count.
+		var start=arrow.previous
 		arrow.at.x+=arrow.dir*travel
+		arrow.previous=arrow.at
 		arrow.left-=travel
 		var contacts=[]
 		for m in g.mobs:
 			var gap=m.a.position-start
-			if absf(gap.y-14)>34 or gap.x*arrow.dir < -14 or gap.x*arrow.dir>travel+14:continue
+			if absf(gap.y-14)>34 or gap.x*arrow.dir < -14 or gap.x*arrow.dir>absf(arrow.at.x-start.x)+14:continue
 			if m.a.get_instance_id() not in arrow.seen:contacts.append(m)
 		contacts.sort_custom(func(a,b):return (a.a.position.x-b.a.position.x)*arrow.dir<0)
 		for m in contacts:
@@ -124,7 +129,8 @@ func tick(g,dt):
 			charge=minf(CHARGE_TIME,charge+dt)
 			if charge>=CHARGE_TIME:
 				g.accent("charge","swap",-16,1.15)
-				g.effect("weapon-charge-glint",g.hero.position+Vector2(-18*g.face,-48),1.0,1.9)
+				var flash=Vector2(20,-38) if g.gear==3 else Vector2(-18,-48)
+				g.effect("weapon-charge-glint",g.hero.position+Vector2(flash.x*g.face,flash.y),1.0,1.9)
 	dive_recovery=maxf(0,dive_recovery-dt)
 	shock=maxf(0,shock-dt)
 	for burst in bursts:burst[1]+=dt
@@ -138,7 +144,7 @@ func draw(c,g):
 	for arrow in arrows:
 		var v=Vector2(arrow.dir,0)
 		var tip=arrow.at
-		c.draw_line(tip-v*38,tip,Color(arrow.tone,0.45),4 if arrow.pierce else 2)
+		c.draw_line(tip-v*28,tip,Color(arrow.tone,0.45),4 if arrow.pierce else 2)
 		c.draw_line(tip-v*22,tip,Color.WHITE,1)
 		for side in [-1,1]:
 			c.draw_line(tip-v*6+Vector2(0,side*4),tip,arrow.tone,2)

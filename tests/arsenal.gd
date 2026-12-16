@@ -24,10 +24,17 @@ func run():
 					g.combo=combo
 					for step in 15:
 						g.visual.display(g,5,step)
-						assert(g.visual.action and g.actor.frame<g.actor.hframes*g.actor.vframes)
-						assert(g.actor.texture==(g.visual.bow if w==3 else g.visual.hands))
+						assert(g.actor.frame<g.actor.hframes*g.actor.vframes)
+						if w<3:
+							assert(not g.visual.action and g.actor.texture==g.visual.blades.sheet(g,g.visual.texture,w))
+							if step==5:assert(g.actor.frame in g.visual.blades.ARC)
+						else:
+							assert(g.visual.action and g.actor.texture==(g.visual.bow if w==3 else g.visual.hands))
+							if w==3 and step==5:assert(g.actor.frame==(13 if aerial else 7))
 			g.visual.display(g,0,0)
-			assert(g.actor.texture==g.visual.texture)
+			if w<3:assert(g.actor.frame in [38,39,40,41])
+			if w==3:assert(g.actor.frame==0 and g.actor.texture==g.visual.bow)
+			if w==4:assert(g.actor.texture==g.visual.texture)
 		print("PASS three blade sheets and all Adventurer combat poses")
 	g.gear=3
 	g.combo=0

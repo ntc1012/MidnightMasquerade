@@ -75,6 +75,14 @@ func _draw():
 	game.emo.costume(self,game)
 	var a=game.actor
 	var w=game.family()
+	if game.visual.adventurer and w<3:
+		if game.cards.evolved(0) and game.visual.blades.MAIN.has(a.frame):
+			var grip=game.visual.blades.MAIN[a.frame]
+			var wrist=Vector2((grip[0]-25)*game.face,grip[1]-18.5)
+			var pos=game.hero.position+a.transform*wrist
+			for side in [-1,1]:
+				draw_circle(pos+Vector2.RIGHT.rotated(game.time*5)*side*6,1.5,weapon_color())
+		return
 	if not game.visual.action and game.visual.baked(a.frame):return
 	var anchors=game.visual.anchors(a.frame)
 	var palm=game.hero.position+a.transform*Vector2(anchors.z*game.face,anchors.w)
@@ -89,16 +97,40 @@ func _draw():
 	var color=weapon_color()
 	var rank=game.cards.evolved(0)
 	var el=game.cards.slots[0]
-	var base=Transform2D(0,Vector2(game.face,1),0,palm)
+	var mirror=Vector2(game.face,1)
+	var stroke=sin(PI*minf(1,p/(2*game.combat.TIMING[w]))) if active else 0.0
+	if not game.visual.adventurer and w<4:
+		var shoulder=game.hero.position+a.transform*Vector2(2*game.face,-4)
+		if w==3:
+			palm=shoulder+Vector2(19*game.face,1 if active or game.combat.holding else 8)
+		else:palm+=Vector2(9*game.face,-6)*stroke
+		arm(shoulder,palm)
+		if w==2:
+			var rear=game.hero.position+a.transform*Vector2(-4*game.face,-3)
+			var other=rear+Vector2((-4+stroke*13)*game.face,14)
+			arm(rear,other)
+			var grip=Transform2D(0,mirror,0,other)
+			emblem(self,w,Vector2.ZERO,2.7-stroke*2.3,0.78,el,color,grip)
+			glove(other)
+	var base=Transform2D(0,mirror,0,palm)
 	draw_set_transform_matrix(base)
 	if w==3 and game.visual.action:
-		if el>=0:draw_circle(Vector2.ZERO,5 if rank else 3,color)
+		if el>=0:draw_circle(Vector2.ZERO,3 if rank else 2,Color(color,0.68))
+	elif w==3 and game.visual.adventurer and game.visual.bow:
+		# Carry the same bow over the shoulder while moving.
+		var back=game.hero.position+a.transform*Vector2(-6*game.face,-2)
+		draw_set_transform(back,0.44*game.face,Vector2(-game.face*2,2))
+		draw_texture_rect_region(game.visual.bow,Rect2(-4,-8,6,16),Rect2(30,10,6,16))
+		draw_set_transform_matrix(base)
 	elif w==4:
 		if not game.visual.action and not game.visual.adventurer:emblem(self,w,Vector2.ZERO,0,0.45,el,color,base)
 		if el>=0 or active:draw_arc(Vector2.ZERO,9 if rank else 6,0,TAU,12,color,2)
 	else:
 		var size=[1.12,1.55,0.85,0.74,1.0][w]
 		emblem(self,w,Vector2.ZERO,0 if w==3 else angle,size,el,color,base)
+		if not game.visual.adventurer:
+			glove(palm)
+			draw_set_transform_matrix(base)
 		if active and w<3:
 			draw_arc(Vector2.ZERO,34*size,angle-1.0,angle,18,Color(color,0.65),4 if rank else 2)
 	if rank:
@@ -106,6 +138,16 @@ func _draw():
 			var phase=game.time*3+i*PI/2
 			draw_rect(Rect2(Vector2(cos(phase)*14,sin(phase)*8),Vector2(3,3)),color)
 	draw_set_transform(Vector2.ZERO)
+
+func arm(shoulder,hand):
+	var elbow=(shoulder+hand)*0.5+Vector2(-3*game.face,4)
+	for i in 2:
+		draw_polyline(PackedVector2Array([shoulder,elbow,hand]),Color("221729" if i==0 else "8a6570"),8 if i==0 else 5)
+
+func glove(hand):
+	draw_set_transform(Vector2.ZERO)
+	draw_rect(Rect2(hand.round()-Vector2(4,4),Vector2(8,8)),Color("20192c"))
+	draw_rect(Rect2(hand.round()-Vector2(3,3),Vector2(6,5)),Color("b99587"))
 
 func has_steel():
 	return game.gear<3 and steel[game.gear]!=null
@@ -119,7 +161,7 @@ func emblem(c,w,at,angle,size,el,color,base=Transform2D.IDENTITY):
 	var local=base*Transform2D(angle,Vector2.ONE*size,0,at)
 	c.draw_set_transform_matrix(local)
 	if w<3:
-		for i in (2 if w==2 else 1):
+		for i in (2 if w==2 and c!=self else 1):
 			var grip=local*Transform2D(-0.92*i,Vector2(-6*i,-7*i))
 			if steel[w]:
 				c.draw_set_transform_matrix(grip*Transform2D(3*PI/4,Vector2.ZERO))
@@ -135,10 +177,15 @@ func emblem(c,w,at,angle,size,el,color,base=Transform2D.IDENTITY):
 			if el>=0:c.draw_line(Vector2(6,0),Vector2(32,0),Color(color,0.42),2)
 	elif w==3:
 		c.draw_arc(Vector2(-24,0),30,-1.12,1.12,12,Color("d99658"),4)
+		var draw_back=1.0
+		if c==self:
+			draw_back=game.combat.charge/game.combat.CHARGE_TIME if game.combat.holding else 0.0
+			if game.swing>0 and not game.hit:draw_back=1.0 if game.combat.charged else (1-game.swing/game.duration)/game.combat.TIMING[3]
+		var string_x=-11-18*draw_back
 		for side in [-1,1]:
-			c.draw_line(Vector2(-11,side*27),Vector2(-20,0),Color.WHITE,1)
+			c.draw_line(Vector2(-11,side*27),Vector2(string_x,0),Color.WHITE,1)
 			c.draw_line(Vector2(19,0),Vector2(12,5*side),color,3)
-		c.draw_line(Vector2(-20,0),Vector2(18,0),color,2)
+		c.draw_line(Vector2(string_x,0),Vector2(18,0),color,2)
 	else:
 		c.draw_rect(Rect2(-16,-11,29,25),Color("944b41"))
 		c.draw_rect(Rect2(-15,3,26,8),color)

@@ -99,6 +99,25 @@ func hero_preview():
 	g.hud.draw_arc(Vector2(58,48),37,0,TAU,48,Color("cca676"),1)
 	g.hud.draw_texture_rect_region(sheet,Rect2((origin-cell*scale_factor/2).round(),cell*scale_factor),Rect2(src,cell))
 
+const DEMOS=[
+	[38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,41],
+	[38,39,40,41,53,53,54,54,55,56,57,58,58,41,40,39],
+	[38,39,40,41,42,43,44,45,49,50,51,52,53,55,56,58],
+	[0,0,1,2,3,4,5,6,6,6,7,8,8,8,0,0],
+	[0,0,1,2,3,4,5,6,7,15,16,17,18,19,20,0]]
+
+func weapon_demo(w,pos):
+	var v=g.visual
+	if not v.adventurer:return false
+	var sheet=v.blades.sheet(g,v.texture,w) if w<3 else (v.bow if w==3 else v.hands)
+	if not sheet:return false
+	var columns=4 if w==3 else 7
+	var clock=int(Time.get_ticks_msec()/[100,140,80,110,90][w])
+	var frame=DEMOS[w][clock%DEMOS[w].size()]
+	var src=Rect2(frame%columns*50,int(frame/columns)*37,50,37)
+	g.hud.draw_texture_rect_region(sheet,Rect2(pos-Vector2(50,37),Vector2(100,74)),src)
+	return true
+
 func arsenal(b):
 	var hues=[JADE,GOLD,"ff8b9b","90cafe","deacff"]
 	var traits=["Air combos","Rear sweep","Double hit","Piercing shot","Guard punish"]
@@ -113,8 +132,9 @@ func arsenal(b):
 		center(x+9,124,20,str(i+1),12,"211533")
 		g.hud.draw_circle(Vector2(x+58,162),36,Color("0c0c1e"))
 		g.hud.draw_arc(Vector2(x+58,162),36,0,TAU,48,Color(tint,0.32),1)
-		var offset=[Vector2(-17,16),Vector2(-18,18),Vector2(-9,23),Vector2(4,0),Vector2.ZERO][i]
-		g.stage.emblem(g.hud,i,Vector2(x+58,162)+offset,[-0.8,-0.8,-0.26,0.28,0.18][i],[1.6,1.9,1.47,1.16,1.55][i],-1,Color(tint))
+		if not weapon_demo(i,Vector2(x+58,162)):
+			var offset=[Vector2(-17,16),Vector2(-18,18),Vector2(-9,23),Vector2(4,0),Vector2.ZERO][i]
+			g.stage.emblem(g.hud,i,Vector2(x+58,162)+offset,[-0.8,-0.8,-0.26,0.28,0.18][i],[1.6,1.9,1.47,1.16,1.55][i],-1,Color(tint))
 		center(x,219,116,b.NAMES[i],13,tint)
 		center(x,243,116,traits[i],11)
 		center(x,262,116,cues[i],10,"b7aaca")
