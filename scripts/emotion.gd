@@ -1,8 +1,8 @@
 extends RefCounted
 # Emotion layer for Midnight Masquerade.
 #
-# 1. Every mask carries an emotion. Lam feeds it by playing the way that emotion wants,
-#    and its level (0-3) changes how she fights.
+# 1. Every mask carries an emotion. The player builds it through specific actions,
+#    and its level (0-3) changes combat.
 # 2. Melee hits and skills leave an elemental aura on foes. A different element landing on
 #    an aura causes a reaction. Swapping masks mid-combo is how you trigger them.
 #
@@ -99,7 +99,7 @@ func restore(data):
 func clear_fx():
 	fx.clear()
 
-# Index of the emotion Lam is wearing right now.
+# Index of the emotion the player is wearing right now.
 func cur(g):
 	return 5 if g.broken>0 else g.mask
 

@@ -1,4 +1,4 @@
-# Midnight Masquerade v0.13.0 | Mask Emotions
+# Midnight Masquerade v0.13.1 | Mask Emotions
 
 Đeo Fox, đánh trúng một quái rồi nhấn Q đổi sang Raijin và đánh lại cùng mục tiêu trong 4 giây để kích hoạt Overload. Mỗi mặt nạ có cách tích cảm xúc riêng. Các mốc 30, 60 và 90 mở ba cấp sức mạnh. Blank không có nguyên tố.
 
@@ -14,17 +14,17 @@ Game dùng đồ họa và âm thanh đi kèm khi thiếu gói ngoài. Để th�
 - `Necromancer_creativekind-Sheet.png`
 - `FREE_01_Fantasy_RPG_Magic_Starter_Kit_200_WAV.zip`
 
-Các tệp trong `art/local_trial/` chỉ dùng trên máy cá nhân. Nếu có `male_hero.png` của Ozzbit Games trong thư mục này, dùng phím 4 để chọn và phím 1–3 để trở về Lam.
+Game tự dùng Male Hero của Ozzbit Games khi có `art/local_trial/male_hero.png` (bản cá nhân phi thương mại). Khi thiếu tệp này, game dùng Soldier. Tệp lưu cũ tự dùng nhân vật hiện tại.
 
 ### Di chuyển và chiến đấu
 
 Sau khi chạy khỏi mép bục, bạn có 120 ms để nhảy mà vẫn giữ lần nhảy thứ hai. S + Space chủ động thả xuống sẽ bỏ qua khoảng này. Game giữ lệnh nhảy trong 130 ms thời gian chơi.
 
-Ở 60 Hz, đòn thường khựng 2 khung hình, đòn nặng 4, phá giáp hoặc chí mạng 5, hạ quái 6. Lam khựng 3 khung khi trúng đòn. Nếu một đòn trúng nhiều mục tiêu, chỉ mức mạnh nhất có hiệu lực.
+Ở 60 Hz, đòn thường khựng 2 khung hình, đòn nặng 4, phá giáp hoặc chí mạng 5, hạ quái 6. Nhân vật khựng 3 khung khi trúng đòn. Nếu một đòn trúng nhiều mục tiêu, chỉ mức mạnh nhất có hiệu lực.
 
 Mở project.godot bằng Godot 4.8, bấm F5. Từ Mirror Room chọn Enter để đi Ghost Market hoặc F để tập tại Foundry. Tên trong danh sách Godot giữ đuôi 0.6 để game tiếp tục đọc đúng thư mục lưu.
 
-Forward+ và HDR 2D cho phép đèn đổ bóng qua bục, đổi màu theo mặt nạ khi tung chiêu và tạo quầng sáng. Mỗi khu có màu sương riêng. Ghost Market có mưa, Bell Roofs có tuyết tiền cảnh, Ash Canal có phản chiếu nền trên nước. Lam để lại dư ảnh khi lướt. Chiêu cuối tạo sóng biến dạng và quái tan thành tia lửa khi bị hạ.
+Forward+ và HDR 2D cho phép đèn đổ bóng qua bục, đổi màu theo mặt nạ khi tung chiêu và tạo quầng sáng. Mỗi khu có màu sương riêng. Ghost Market có mưa, Bell Roofs có tuyết tiền cảnh, Ash Canal có phản chiếu nền trên nước. Nhân vật để lại dư ảnh khi lướt. Chiêu cuối tạo sóng biến dạng và quái tan thành tia lửa khi bị hạ.
 
 Mặc định game render ở 640 × 360 để phóng đúng 2 lần lên 1280 × 720. Chạy `godot -- hd` để thử 960 × 540 với cùng góc nhìn và bố cục HUD. Chữ và pixel có thể không đều khi phóng theo tỷ lệ lẻ.
 
@@ -32,9 +32,9 @@ Mặc định game render ở 640 × 360 để phóng đúng 2 lần lên 1280 �
 
 ## v0.11.0 | High Roads
 
-Camera trong màn chơi hiển thị 800 × 450 đơn vị thế giới ở mức zoom 0,8×. Camera nhìn trước theo hướng Lam quay mặt, giữ ổn định khi nhảy thấp và bám theo độ cao khi leo tầng. Mirror Room và Quiet Arcade giữ góc nhìn 1×. HUD và Paper UI vẫn ở 640 × 360.
+Camera trong màn chơi hiển thị 800 × 450 đơn vị thế giới ở mức zoom 0,8×. Camera nhìn trước theo hướng nhân vật quay mặt, giữ ổn định khi nhảy thấp và bám theo độ cao khi leo tầng. Mirror Room và Quiet Arcade giữ góc nhìn 1×. HUD và Paper UI vẫn ở 640 × 360.
 
-- Nhấn Space để nhảy qua vực gai hoặc nhấn hai lần để lên bục phía trên. Rơi xuống mất 1 HP và đưa Lam về bờ gần nhất.
+- Nhấn Space để nhảy qua vực gai hoặc nhấn hai lần để lên bục phía trên. Rơi xuống mất 1 HP và đưa nhân vật về bờ gần nhất.
 - Ở đoạn giữa, leo các bục có lan can và đèn treo để lấy mảnh thứ hai. Giữ S và nhấn Space để đi xuống qua bục. Cầu treo nối sang đoạn cuối.
 - Nhấn I để mở túi, T để xem Field Notes, P để nâng cấp mặt nạ. Đến quầy Shop trong Quiet Arcade và nhấn E để xem hàng. Bốn màn này dùng Paper UI.
 
@@ -73,7 +73,7 @@ Bấm Q đổi mặt nạ, K dùng kỹ năng, U tung chiêu cuối của mặt 
 
 | Mặt nạ | Khi phá thủ bằng đòn thường hoặc kỹ năng | Chiêu cuối |
 | --- | --- | --- |
-| Fox | Cường hóa đòn kế tiếp | Sunfall gây 10 sát thương quanh Lam |
+| Fox | Cường hóa đòn kế tiếp | Sunfall gây 10 sát thương quanh nhân vật |
 | Raijin | Hồi lướt | Thunder Road đánh theo hàng ngang và hồi lướt |
 | Oni | Miễn thương 0,5 giây | Deep Winter đóng băng địch thường 2 giây |
 | Zephyr | Hồi hai lần nhảy | Eye of the Storm đẩy lùi và xóa đạn |
@@ -102,7 +102,7 @@ Mở project.godot bằng Godot 4.8, bấm F5 và chọn F để tập tại Fou
 
 CRIT đánh dấu đòn tích đủ lực hoặc đòn được cường hóa bởi Perfect Dodge hay chuyển sang Fox. Tích đủ lực cộng sát thương cơ bản đòn I và thêm 3. Cường hóa cộng 1. Số nổi hiển thị lượng máu thực tế bị trừ sau giảm sát thương và giới hạn chuyển giai đoạn của boss.
 
-Tám loại trang bị có quỹ đạo, thời điểm chạm và lớp âm thanh riêng. Lam dùng bộ sprite hiện có, với tư thế, góc nghiêng và nhịp phát được điều chỉnh trong lúc chơi. Không cần nhập lại asset.
+Tám loại trang bị có quỹ đạo, thời điểm chạm và lớp âm thanh riêng. Nhân vật dùng bộ sprite hiện có, với tư thế, góc nghiêng và nhịp phát được điều chỉnh trong lúc chơi. Không cần nhập lại asset.
 
 Chạy kiểm tra bằng `godot --headless --fixed-fps 60 --script res://tests/combat.gd --quit-after 600 -- fresh seed=48126`. Xem phần v0.7 nếu cần đổi thư mục lưu khi kiểm thử.
 
@@ -151,8 +151,8 @@ Bleed cộng sát thương ở nhịp ba, Leech hồi máu ở nhịp ba, Burn t
 ## Điều khiển
 
 - A/D di chuyển, Space nhảy hai lần, S + Space xuống bục, Shift lướt. Lướt đúng lúc để kích hoạt Perfect Dodge.
-- J đánh liên tiếp, Q đổi mặt nạ, K dùng kỹ năng. 1/2/3 đổi trang phục ngoài menu. V chọn lại cặp tại Quiet Arcade.
-- Thứ tự mặt nạ là Fox, Raijin, Oni, Zephyr, Nyx, Blank. Khi hết Identity, Lam vào Masquerade, sau đó mất kỹ năng trong 3 giây.
+- J đánh liên tiếp, Q đổi mặt nạ, K dùng kỹ năng. V chọn lại cặp tại Quiet Arcade.
+- Thứ tự mặt nạ là Fox, Raijin, Oni, Zephyr, Nyx, Blank. Khi hết Identity, nhân vật vào Masquerade, sau đó mất kỹ năng trong 3 giây.
 - E tương tác hoặc đi qua cổng. Tab mở bản đồ, M bật tắt âm thanh. R chơi lại lượt thường, N bắt đầu seed mới. Khi có checkpoint, C tiếp tục và N bỏ checkpoint.
 
 ## Hành trình
@@ -163,7 +163,7 @@ Bản này lưu riêng trong user://foundry06.save ở đầu tầng. Không nh�
 
 ## Ghi chú triển khai
 
-Giữ nguyên các PNG của bản do bạn chỉnh. scripts/boulevard.gd dựng phố mới, scripts/sockets.gd theo công thức của tools/gen_protagonist.py. Không chạy tools/bake.gd của bản cũ vì sẽ ghi lại atlas và điểm neo. Dùng main.tscn gốc. Bộ hiệu ứng PVFX dùng theo fx/LICENSE.txt. Nguồn và giấy phép các hình ảnh bổ sung cần được kiểm tra trước khi phát hành thương mại.
+`scripts/hero_visual.gd` quản lý hoạt ảnh, vị trí mặt nạ và bàn tay. Dùng main.tscn gốc. Bộ hiệu ứng PVFX dùng theo fx/LICENSE.txt. Nguồn và giấy phép các hình ảnh bổ sung cần được kiểm tra trước khi phát hành thương mại.
 
 ## Kiểm thử
 

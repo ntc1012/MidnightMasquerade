@@ -48,7 +48,7 @@ Giấy phép đi kèm nằm ở `art/cast/public-license.pdf` (Legacy Collection
 ## 1. Nhân vật chính & Vũ khí
 | File | Kích thước | Grid / Cấu trúc | Ghi chú tích hợp |
 |---|---|---|---|
-| `art/lam0.png`, `lam1.png`, `lam2.png` | `1440 × 1120` | `15 cột × 10 hàng` (`96 × 112 px`) | Khớp trực tiếp `market.gd` & `sockets.gd` (3 trang phục Phantom Duelist) |
+| `art/local_trial/male_hero.png` | `1280 × 1024` | 10 cột × 8 hàng | Male Hero của Ozzbit Games, chỉ dùng cục bộ. Dự phòng bằng Soldier. |
 | `art/weapons_8.png` | `512 × 64` | `8 cột × 2 hàng` (`64 × 32 px`) | 8 vũ khí GDD (Short Sword, Greatsword, Twin Daggers, Rapier, Halberd, Whip-Chain, Scythe, Scepter) × 2 trạng thái (Idle / Swing) |
 
 ## 2. Môi trường & Parallax (Dead Cells Style)

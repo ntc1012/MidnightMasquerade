@@ -10,6 +10,10 @@ func run():
 	await scene_changed
 	var a=current_scene
 	assert(a.stage.hub)
+	var sheet=a.visual.texture if a.visual.texture else a.visual.SOLDIER_IDLE
+	for i in 4:
+		key(KEY_1+i)
+		assert(a.stage.little.texture==sheet)
 	for npc in [[84,"ba"],[544,"do"]]:
 		a.stage.x=npc[0]
 		key(KEY_E)
@@ -24,6 +28,10 @@ func run():
 		assert(a.mask==idx and a.pair==[idx,idx+1])
 	key(KEY_ENTER)
 	assert(not a.stage.hub)
+	for i in 4:
+		key(KEY_1+i)
+		assert(a.actor.texture==sheet)
+	print("PASS fixed hero in Mirror Room and combat")
 	var mob=a.mobs[0]
 	mob.hp=200
 	for id in 6:

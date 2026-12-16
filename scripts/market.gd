@@ -8,7 +8,6 @@ const JUMP_BUFFER=0.13
 var hero=CharacterBody2D.new()
 var cam=Camera2D.new()
 var framing=preload("res://scripts/framing.gd").new()
-var looks=[]
 var actor=Sprite2D.new()
 var layers=[]
 var mobs=[]
@@ -20,8 +19,7 @@ var hud=Control.new()
 var time=0.0
 var hp=6
 var kills=0
-var style=1
-var trial=preload("res://scripts/hero_trial.gd").new()
+var visual=preload("res://scripts/hero_visual.gd").new()
 var face=1
 var air=2
 var dash=0.0
@@ -76,7 +74,6 @@ var stroll=0.0
 var combat=preload("res://scripts/combat.gd").new()
 var arts=preload("res://scripts/mask_art.gd").new()
 var emo=preload("res://scripts/emotion.gd").new()
-var skin=ShaderMaterial.new()
 var lighting=preload("res://scripts/lighting.gd").new()
 var render_scale=1.0
 
@@ -105,7 +102,6 @@ func _ready():
 			var gallery=preload("res://scripts/boulevard.gd").new()
 			gallery.deep=layers.size()==2
 			bg.add_child(gallery)
-	for i in 3: looks.append(load("res://art/lam%d.png"%i))
 	for s in ["swing","impact","jump","land","dash","warn","hurt","fall","swap","win","step","bolt"]:
 		sounds[s]=load("res://sound/"+s+".wav")
 	for key in emo.RX:
@@ -135,12 +131,7 @@ func _ready():
 	shape.position.y=-28
 	hero.add_child(shape)
 	hero.add_child(actor)
-	actor.texture=looks[style]
-	actor.hframes=15
-	actor.vframes=10
-	skin.shader=preload("res://scripts/cloth.gdshader")
-	actor.material=skin
-	actor.position.y=-36
+	visual.configure(actor)
 	actor.z_index=3
 	cam.position=Vector2(320,180)
 	cam.position_smoothing_enabled=false
@@ -153,7 +144,7 @@ func _ready():
 	stage.initialize(self)
 	add_child(lighting)
 	lighting.setup(self)
-	trial.select(self,trial.active)
+	actor.material=lighting.surface
 	book.start(self)
 	if book.bank>=8:book.add(book.roll(1))
 	enter("market")
@@ -278,14 +269,8 @@ func _input(e):
 			hud.queue_redraw()
 			return
 	if ended or map_open:return
-	if book.stop and e.physical_keycode not in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_SHIFT,KEY_SPACE]:return
+	if book.stop and e.physical_keycode not in [KEY_SHIFT,KEY_SPACE]:return
 	match e.physical_keycode:
-		KEY_1,KEY_2,KEY_3:
-			style=e.physical_keycode-KEY_1
-			trial.select(self,false)
-		KEY_4:
-			if trial.texture:trial.select(self,true)
-			play("swap")
 		KEY_SPACE:
 			if combat.holding:combat.cancel()
 			if not combat.diving:buffer=JUMP_BUFFER
@@ -754,9 +739,9 @@ func _physics_process(dt):
 		flash=0
 		if hp<=0:
 			combat.death=minf(1,combat.death+dt*2)
-			actor.frame=40 if trial.active else 90+int(14*combat.death)
+			actor.frame=40 if visual.texture else 0
 			actor.rotation=-face*1.48*combat.death
-			actor.position.y=(-32 if trial.active else -36)+24*combat.death
+			actor.position.y=-visual.foot*visual.zoom+24*combat.death
 			actor.modulate.a=1-0.7*combat.death
 		else:actor.modulate.a=1
 		hud.queue_redraw()
@@ -776,9 +761,6 @@ func _physics_process(dt):
 		if broken<=0:identity=mini(100,identity+65)
 	shake=move_toward(shake,0,dt*29)
 	cam.offset=Vector2(round(sin(time*126)*shake),round(cos(time*193)*shake))
-	skin.set_shader_parameter("hue",Color(stage.TONES[mask]))
-	skin.set_shader_parameter("rage",mode>0)
-	skin.set_shader_parameter("blank",broken>0)
 	var axis=int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A))+demo_axis
 	for key in ["chain","queued","mask_cd","skill_cd","notice_t","dash","lock","hurt","inv","swing","landed","flash"]:set(key,maxf(0,get(key)-dt))
 	try_attack()
@@ -871,12 +853,11 @@ func _physics_process(dt):
 		if int(stride*2)>old:play("step",-20)
 		frame=int(stride*15)%15
 	frame=clampi(frame,0,14)
-	actor.frame=trial.pose(self,row,frame) if trial.active else row*15+frame
+	actor.frame=visual.pose(self,row,frame)
 	actor.flip_h=face<0
 	combat.pose(self)
-	if trial.active:
-		actor.scale*=2
-		actor.position.y=-16*actor.scale.y
+	actor.scale*=visual.zoom
+	actor.position.y=-visual.foot*actor.scale.y
 	actor.modulate.a=0.48 if inv>0 and int(time*16)%2 else 1.0
 	framing.follow(self,dt)
 	queue_redraw()
@@ -975,8 +956,7 @@ func draw_hud():
 			label_at(gate-100,180+(219-cam.position.y)*cam.zoom.y/render_scale,"E   CANAL   /   + HP" if zone=="market" else ("E   MASK FOUNDRY" if zone=="court" else "E   MIRROR COURT"),11,cream)
 	rect(0,324,640,36,"100d21f7")
 	label_at(10,339,"A D   Move     Space ×2   Jump     Shift   Dodge     J   Combo    L   Charge    S + J   Slam    K   Skill     Q   Mask     X   Gear     Tab   Map",9)
-	var controls="I   Bag    T   Foes    E   Interact     V   Masks at rest     1-3   Look     M   Audio     R   Retry     N   New"
-	if trial.texture:controls=controls.replace("1-3","1-4")
+	var controls="I   Bag    T   Foes    E   Interact     V   Masks at rest     M   Audio     R   Retry     N   New"
 	if book.stop or practice:controls="B   Workshop     I   Bag    T   Foes    E   Interact     V   Masks at rest     M   Audio     R   Retry     N   New"
 	label_at(10,353,controls,9,mint)
 	label_at(541,353,"# %05d"%run_id,10,cream)

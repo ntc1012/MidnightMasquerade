@@ -4,7 +4,7 @@ Mã nguồn: `scripts/emotion.gd`. Test: `tests/emotion.gd`.
 
 ## Ý tưởng
 
-Mặt nạ không còn là một ô skill. Mỗi mặt nạ là một **cảm xúc** mà Lam phải nuôi bằng cách chơi đúng kiểu cảm xúc đó, và cảm xúc càng mạnh thì cách chiến đấu càng đổi. Đồng thời mỗi đòn đánh mang **nguyên tố** của mặt nạ đang đeo, nên đổi mặt nạ giữa chuỗi đòn là cách chính để gây **phản ứng nguyên tố**.
+Mặt nạ không còn là một ô skill. Mỗi mặt nạ là một **cảm xúc** mà nhân vật phải nuôi bằng cách chơi đúng kiểu cảm xúc đó, và cảm xúc càng mạnh thì cách chiến đấu càng đổi. Đồng thời mỗi đòn đánh mang **nguyên tố** của mặt nạ đang đeo, nên đổi mặt nạ giữa chuỗi đòn là cách chính để gây **phản ứng nguyên tố**.
 
 Vòng lặp cốt lõi: nuôi cảm xúc, để lại aura, đổi mặt nạ, đánh tiếp để gây phản ứng, phản ứng lại nuôi cảm xúc.
 
@@ -53,7 +53,7 @@ Sát thương và hiệu ứng phản ứng nhân với `1 + 0.25 × cấp cao n
 | Sét + Gió | Arc Gale | +2, nhảy sang tối đa 2 quái trong 170 px, mỗi quái 2 sát thương |
 | Sét + Bóng | Siphon | +2, hồi 15 ID, làm quái choáng 0,8 giây |
 | Băng + Gió | Whiteout | +1, đóng băng mục tiêu và quái trong 96 px trong 1,2 giây |
-| Băng + Bóng | Brittle | +2, trừ thêm 3 guard, Lam bất tử 0,5 giây |
+| Băng + Bóng | Brittle | +2, trừ thêm 3 guard, nhân vật bất tử 0,5 giây |
 | Gió + Bóng | Terror | +2, quái trong 120 px choáng 1,1 giây và bị đẩy lùi |
 
 Quái mini-boss và boss không bị choáng hay đóng băng bởi phản ứng. Boss vẫn nhận sát thương và trừ guard bình thường.

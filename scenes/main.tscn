@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/market.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/lam.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/legacy_controller.gd" id="2"]
 
 [ext_resource type="Script" path="res://scripts/rig.gd" id="3"]
 
@@ -19,13 +19,13 @@ script = ExtResource("1")
 position = Vector2(960, 850)
 shape = SubResource("floor")
 
-[node name="Lam" type="CharacterBody2D" parent="."]
+[node name="Hero" type="CharacterBody2D" parent="."]
 position = Vector2(580, 850)
 script = ExtResource("2")
 
-[node name="Body" type="CollisionShape2D" parent="Lam"]
+[node name="Body" type="CollisionShape2D" parent="Hero"]
 position = Vector2(0,-85)
 shape = SubResource("body")
 
-[node name="Rig" type="Node2D" parent="Lam"]
+[node name="Rig" type="Node2D" parent="Hero"]
 script = ExtResource("3")
