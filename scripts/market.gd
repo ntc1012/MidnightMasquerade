@@ -94,6 +94,9 @@ func _ready():
 	for s in ["swing","impact","jump","land","dash","warn","hurt","fall","swap","win","step","bolt"]:
 		sounds[s]=load("res://sound/"+s+".wav")
 	cards.load_assets(self)
+	for cue in ["charge","parry","slam","break"]:
+		var path="res://art/local_trial/combat/"+cue+".wav"
+		if ResourceLoader.exists(path):sounds[cue]=load(path)
 	for w in 8:sounds["ring%d"%w]=combat.resonance(w)
 	for info in DATA.CLIPS:
 		var clip=SpriteFrames.new()
@@ -199,6 +202,9 @@ func play(s,db=-9,pitch=1.0):
 	sound.finished.connect(sound.queue_free)
 	sound.play()
 
+func accent(cue,fallback,db,pitch=1.0):
+	play(cue if cue in sounds else fallback,db,pitch)
+
 func effect(id,at,zoom=1.0,rate=1.0):
 	var sprite=fx(fx_ids[id],at,1,rate)
 	sprite.scale=Vector2.ONE*zoom
@@ -263,6 +269,7 @@ func _input(e):
 				swing=0
 				queued=0
 				play("dash")
+				if hero.is_on_floor():effect("skid-dust",hero.position,1.3,1.9).scale.x*=face
 				if cards.slots[1]==1:effect("frost-armor",hero.position,1.25,2.5)
 				else:fx(0,hero.position-Vector2(0,26),-face)
 		KEY_L:combat.start_charge(self)
@@ -320,8 +327,8 @@ func damage(fall=false):
 			lock=0.0
 			empowered=true
 			inv=0.28
-			fx(6,hero.position-Vector2(0,30),1,1.6)
-			play("swap")
+			effect("perfect-parry-flash",hero.position-Vector2(0,30),1.25,1.75)
+			accent("parry","swap",-13)
 			message("PERFECT DODGE")
 			emo.event(self,1)
 		return
@@ -362,7 +369,12 @@ func strike():
 	if sweep:
 		combat.shock=0.28
 		combat.impact_at=hero.position
-	fx(DATA.WEAPON_START+w,origin+Vector2(face*anchor,0),face,2.8)
+		effect("hammer-smash",hero.position+Vector2(face*54,0),1.35,1.85).scale.x*=face
+	var slash=fx(DATA.WEAPON_START+w,origin+Vector2(face*anchor,0),face,2.8 if w==0 else 2.1)
+	if combo==1:slash.scale.y*=-1
+	if visual.adventurer:
+		slash.z_index=2
+		slash.self_modulate=Color(1.25,1.2,1.1,0.65)
 	for m in mobs.duplicate():
 		var diff=m.a.position-origin
 		if diff.x*face < (-reach if sweep else -18) or diff.x*face>reach or abs(diff.y)>(76 if sweep else 50):continue
@@ -373,6 +385,7 @@ func strike():
 func harm(m,power,push,heavy,critical=false,melee=false):
 	if not (m in mobs):return
 	if melee:power+=cards.contact(self,m)
+	var contact_point=m.a.position
 	var cracked=false
 	if m.immune<=0:
 		m.guard-=2 if heavy else 1
@@ -382,7 +395,6 @@ func harm(m,power,push,heavy,critical=false,melee=false):
 			m.immune=2.1
 			book.encore=1.35
 			message("BREAK")
-			fx(6,m.a.position,1,2)
 			emo.event(self,2)
 	if m.boss and not cracked and m.state!=3:
 		power=maxi(1,int(power*0.55))
@@ -404,13 +416,22 @@ func harm(m,power,push,heavy,critical=false,melee=false):
 		m.state=3
 		m.wait=maxf(stagger,0.78 if cracked else (0.41 if heavy else 0.16))
 	if not m.boss and not m.mini:m.a.position.x=clampf(m.a.position.x+push,25,WIDTH-25)
-	fx(3,m.a.position,face,2.5)
+	if cracked:effect("guard-crush-shatter",contact_point,1.25,1.65)
+	if critical:effect("crit-hit",contact_point,1.1,2.1)
+	elif heavy and not cracked:effect("clash-sparks",contact_point,1.2,1.9)
+	elif not cracked:
+		var spark=fx(3,contact_point,face,2.5)
+		spark.self_modulate=Color(1.2,1.1,1.0,0.82)
+		spark.z_index=2
+	if not m.has("base_light"):m["base_light"]=m.a.self_modulate
+	m["hit_flash"]=0.065
+	m.a.self_modulate=m.base_light*2.0
 	if cracked and melee:cards.gain(10)
 	combat.register_hit(m.a.position,before-maxi(0,m.hp),critical,m.hp<=0,face)
 	var force=clampf(power*0.005+(0.032 if heavy else 0.012)+(0.018 if critical else 0.0),0.017,0.09)
 	hit_stop(6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
 	shake=maxf(shake,force*66)
-	play("impact",-8,combat.PITCH[family()] if melee else 1.0)
+	combat.impact(self,melee,heavy,critical,cracked)
 	if m.hp<=0:
 		fx(4,m.a.position,1,1.7)
 		play("fall")
@@ -424,6 +445,7 @@ func enter(id):
 	reset_timing()
 	cards.flare=0
 	combat.reset()
+	visual.cast_time=0
 	for m in mobs:m.a.queue_free()
 	mobs.clear()
 	for node in get_children():
@@ -536,6 +558,9 @@ func draw_guard(m):
 
 func update_mobs(dt):
 	for m in mobs:
+		if m.get("hit_flash",0.0)>0:
+			m.hit_flash=maxf(0,m.hit_flash-dt)
+			m.a.self_modulate=m.base_light*(1.0+m.hit_flash/0.065)
 		if m.immune>0:
 			m.immune-=dt
 			if m.immune<=0:m.guard=m.cap
@@ -575,6 +600,13 @@ func _physics_process(dt):
 		flash=0
 		if hp<=0:
 			combat.death=minf(1,combat.death+dt*2)
+			if visual.adventurer:
+				actor.frame=62+mini(6,int(7*combat.death))
+				actor.rotation=0
+				actor.scale=Vector2.ONE*visual.zoom
+				actor.position.y=-visual.foot*visual.zoom
+				hud.queue_redraw()
+				return
 			actor.frame=40 if visual.texture else 0
 			actor.rotation=-face*1.48*combat.death
 			actor.position.y=-visual.foot*visual.zoom+24*combat.death
@@ -583,6 +615,7 @@ func _physics_process(dt):
 		hud.queue_redraw()
 		return
 	time+=dt
+	visual.cast_time=maxf(0,visual.cast_time-dt)
 	combat.tick(self,dt)
 	emo.tick(self,dt)
 	cards.flare=maxf(0,cards.flare-dt)
@@ -638,8 +671,9 @@ func _physics_process(dt):
 	hero.position.x=clampf(hero.position.x,20,WIDTH-20)
 	if hero.is_on_floor() and falling:
 		landed=0.13
-		fx(2,hero.position)
-		play("land")
+		if combat.shock<=0:
+			effect("landing-dust",hero.position,1.0,2.2)
+			play("land")
 	for token in tokens.duplicate():
 		if (hero.position-Vector2(0,29)).distance_to(token)<31:
 			play("swap")

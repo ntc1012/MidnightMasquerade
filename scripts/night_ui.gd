@@ -69,6 +69,7 @@ func backdrop(title,sub):
 
 func card(i,count,tint,title,body,note):
 	var x=320-98*count+i*196+6
+	if g.book.panel=="weapon":x+=(-74 if i==0 else 74)
 	g.rect(x+3,100,184,190,"090814")
 	g.rect(x,96,184,190,"211932")
 	g.rect(x,96,184,3,tint)
@@ -85,6 +86,20 @@ func card(i,count,tint,title,body,note):
 	center(x,260,184,note,10,"c0b1ce")
 	return x+92
 
+func hero_preview():
+	var v=g.visual
+	var sheet=g.actor.texture
+	var cell=sheet.get_size()/Vector2(g.actor.hframes,g.actor.vframes)
+	var tick=int(Time.get_ticks_msec()/140)
+	var frame=tick%4 if v.adventurer else (10+tick%10 if v.texture else tick%8)
+	var src=Vector2(frame%g.actor.hframes,int(frame/g.actor.hframes))*cell
+	var scale_factor=3 if v.texture else 5
+	var origin=Vector2(320,226-v.foot*scale_factor)
+	g.hud.draw_circle(Vector2(320,181),61,Color("110f24cf"))
+	g.hud.draw_arc(Vector2(320,181),61,0,TAU,64,Color("cca676"),1)
+	g.hud.draw_texture_rect_region(sheet,Rect2((origin-cell*scale_factor/2).round(),cell*scale_factor),Rect2(src,cell))
+	center(245,264,150,v.credit().split("   /")[0],12,GOLD)
+
 func pick():
 	var b=g.book
 	var a=g.cards
@@ -93,13 +108,14 @@ func pick():
 		"weapon":
 			g.hud.draw_texture_rect(MIRROR,Rect2(0,0,640,360),false)
 			backdrop("Choose your weapon","MIDNIGHT MASQUERADE     /     NIGHT %05d"%g.run_id)
+			hero_preview()
 			for i in 2:
 				var x=card(i,2,[JADE,GOLD][i],b.NAMES[i],["Fast three-hit cuts","Finisher sweeps behind"][i],["Quick aerial chains","Double guard damage"][i])
 				g.hud.draw_set_transform(Vector2(x,155),-0.65,Vector2(2.3,2.3))
 				g.hud.draw_texture_rect_region(g.stage.weapons,Rect2(-28,-16,64,32),Rect2(i*64,0,64,32))
 				g.hud.draw_set_transform(Vector2.ZERO)
 			center(0,320,640,"Press 1 or 2     /     This weapon stays with you for the whole night",12)
-			if g.visual.texture:center(0,346,640,"Male Hero   /   Ozzbit Games",10,GOLD)
+			center(0,346,640,("V   Change hero      /      " if g.visual.outfits.size()>1 else "")+g.visual.credit(),10,GOLD)
 		"level":
 			backdrop("Choose an element","LEVEL %d     /     %d PICK%s LEFT"%[b.level,b.pending,"S" if b.pending>1 else ""])
 			for i in 3:
@@ -214,7 +230,7 @@ func overlay(game):
 		var el=a.slots[slot]
 		var x=[455,487,520,579][slot]
 		icon(Vector2(x,43),slot,el,24)
-		if el<0:center(x-12,47,24,["AT","PS","K","U"][slot],9,"a699bd")
+		if el<0:center(x-12,47,24,["AT","PS","–","–"][slot],9,"a699bd")
 		if slot<2:continue
 		var ready=g.skill_cd<=0 if slot==2 else a.energy==100
 		var value="%.1f"%g.skill_cd if slot==2 else str(a.energy)

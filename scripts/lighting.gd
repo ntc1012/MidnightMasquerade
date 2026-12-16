@@ -121,7 +121,7 @@ func refresh():
 		wave.material.set_shader_parameter("hue",g.cards.light_color)
 	if g.dash>0 and g.time-last_sample>0.028:
 		last_sample=g.time
-		trail.append([g.time,g.actor.global_transform,g.actor.texture,g.actor.frame,g.actor.flip_h,Color(g.emo.tone())])
+		trail.append([g.time,g.actor.global_transform,g.actor.texture,g.actor.frame,g.actor.flip_h,Color(g.emo.tone()),g.actor.hframes,g.actor.vframes])
 	while not trail.is_empty() and g.time-trail[0][0]>0.2:trail.pop_front()
 	queue_redraw()
 	front.queue_redraw()
@@ -144,8 +144,8 @@ func _draw():
 		if m.boss or m.a.position.y<230 or m.has("leap"):continue
 		shadow(Vector2(m.a.position.x,288),48 if m.mini else 28)
 	for echo in trail:
-		var size=Vector2(128,128) if g.visual.texture else Vector2(100,100)
-		var cols=int(echo[2].get_width()/size.x)
+		var cols=echo[6]
+		var size=echo[2].get_size()/Vector2(cols,echo[7])
 		var cell=Vector2(echo[3]%cols,int(echo[3]/cols))*size
 		draw_set_transform_matrix(echo[1])
 		draw_texture_rect_region(echo[2],Rect2(-size/2,Vector2(-size.x if echo[4] else size.x,size.y)),Rect2(cell,size),Color(echo[5],0.62*(1-(g.time-echo[0])/0.2)))

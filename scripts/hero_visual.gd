@@ -4,23 +4,81 @@ extends RefCounted
 const PATH="res://art/local_trial/male_hero.png"
 const SOLDIER_IDLE=preload("res://art/cast/soldier0.png")
 const SOLDIER_RUN=preload("res://art/cast/soldier1.png")
+const ADVENTURER="res://art/local_trial/combat/adventurer.png"
 var texture:Texture2D
 var zoom=2.0
 var foot=16.0
+var adventurer=false
+var outfits=[]
+var selected=0
+var cast_time=0.0
 
 func _init():
-	if ResourceLoader.exists(PATH):texture=load(PATH)
-	if not texture:
-		zoom=3.5
-		foot=10.0
+	if ResourceLoader.exists(ADVENTURER):
+		# The 385px source includes 35px of padding after seven 50px cells.
+		var sheet=AtlasTexture.new()
+		sheet.atlas=load(ADVENTURER)
+		sheet.region=Rect2(0,0,350,592)
+		outfits.append(sheet)
+	if ResourceLoader.exists(PATH):outfits.append(load(PATH))
 
 func configure(sprite):
+	texture=outfits[selected] if not outfits.is_empty() else null
+	adventurer=texture is AtlasTexture
+	zoom=2.0 if texture else 3.5
+	foot=17.5 if adventurer else (16.0 if texture else 10.0)
+	sprite.frame=0
 	sprite.texture=texture if texture else SOLDIER_IDLE
-	sprite.hframes=10 if texture else 8
-	sprite.vframes=8 if texture else 1
+	sprite.hframes=7 if adventurer else (10 if texture else 8)
+	sprite.vframes=16 if adventurer else (8 if texture else 1)
+	sprite.frame=0 if adventurer or not texture else 10
 	sprite.scale=Vector2.ONE*zoom
-	sprite.frame=10 if texture else 0
 	sprite.position.y=-foot*zoom
+
+func switch_actor(sprite):
+	if outfits.size()<2:return
+	selected=(selected+1)%outfits.size()
+	configure(sprite)
+
+func credit():
+	if adventurer:return "Adventurer   /   rvros"
+	return "Male Hero   /   Ozzbit Games" if texture else "Soldier"
+
+func baked(frame):
+	if adventurer:return frame in range(42,59) or frame>=96 or frame in range(85,93)
+	return texture!=null and frame>=60
+
+func adventurer_pose(g,row,step):
+	match row:
+		6:return 59+clampi(int((1-g.hurt/0.17)*3),0,2)
+		4:
+			if not g.hero.is_on_floor():return 18+clampi(int((1-g.dash/0.15)*4),0,3)
+			return 24+int(g.dash<0.08)
+		5,8,9:
+			if g.combat.diving:return 104+int(g.time*15)%2
+			if g.combat.holding:return 53+int(g.combat.charge>0.25)
+			# Step 5 is the damage event, regardless of attack speed.
+			var part=2 if g.combat.charged else g.combo
+			var start=[42,47,53][part]
+			var contact=[44,50,55][part]
+			var end=[46,52,58][part]
+			if g.combat.aerial:
+				start=[96,100,103][part]
+				contact=[97,100,104][part]
+				end=[99,102,105][part]
+			if step<5:return start+int((contact-start)*step/5.0)
+			return contact+int((end-contact+1)*(step-5)/10.0)
+	if cast_time>0:return 85+clampi(int((0.32-cast_time)*24),0,7)
+	match row:
+		1:return 8+int(g.stride*6)%6
+		2,3:
+			if g.hero.velocity.y>=0:return 22+int(g.time*10)%2
+			if row==3:return 18+clampi(int((g.hero.velocity.y+285)/72),0,3)
+			return 14+clampi(int((g.hero.velocity.y+313)/77),0,3)
+		7:
+			var step_down=clampi(int((1-g.landed/0.13)*3),0,2)
+			return 106+step_down if g.combat.dive_recovery>0 else 26+step_down
+	return int(g.time*7)%4
 
 func soldier(sprite,moving,cycle):
 	var sheet=SOLDIER_RUN if moving else SOLDIER_IDLE
@@ -30,11 +88,8 @@ func soldier(sprite,moving,cycle):
 		sprite.hframes=int(sheet.get_width()/100)
 	return int(cycle*sprite.hframes)%sprite.hframes
 
-func walk(sprite,moving,stride,clock):
-	if not texture:return soldier(sprite,moving,stride if moving else clock)
-	return 20+int(stride*10)%10 if moving else 10+int(clock*8)%10
-
 func pose(g,row,step):
+	if adventurer:return adventurer_pose(g,row,step)
 	var clock=g.time
 	if not texture:return soldier(g.actor,row!=0,g.stride if row==1 else clock)
 	match row:
@@ -55,6 +110,10 @@ func pose(g,row,step):
 	return 10+int(clock*8)%10
 
 func anchors(frame):
+	if adventurer:
+		if frame in [24,25,26,27,28]:return Vector4(4,6,3,10)
+		if frame>=8 and frame<=13:return Vector4(4,-6,4,3)
+		return Vector4(0,-7,4,4)
 	if not texture:return Vector4(1,-5,3,1)
 	# Face and hand, relative to the center of the 128 px cell.
 	var i=frame%10

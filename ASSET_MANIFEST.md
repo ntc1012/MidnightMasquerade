@@ -84,3 +84,11 @@ Giấy phép đi kèm nằm ở `art/cast/public-license.pdf` (Legacy Collection
 | PVFX Foundry, lit/grid | 18 additional sprite sheets in `fx/`. Frame counts, durations, pivots and sizes in `scripts/fxdata.gd` come from the corresponding manifests. See `fx/LICENSE.txt`. |
 | Quintino Pixels, Skill Icons | Optional local 24 × 24 PNGs. Attack, passive, skill and ultimate each use three icons in Ember, Frost, Storm order. IDs are in `scripts/cards.gd`. |
 | Fantasy RPG Magic Starter Kit | Nine optional local WAV files. See `tools/import_skills.py` for exact filenames. |
+
+## Nightfall v0.15.0
+
+| Source | Integration |
+|---|---|
+| Adventurer 1.5 by rvros | Optional local 385 × 592 sheet. The active region is 350 × 592 with seven 50 × 37 cells per row. |
+| PVFX Foundry, lit/grid | Nine combat and movement strips, including charge glint, landing dust, guard shatter and perfect dodge. See `fx/LICENSE.txt`. |
+| Fantasy RPG Magic Starter Kit | Four optional layers for charge, perfect dodge, guard break and ground slam. See `tools/import_combat.py`. |

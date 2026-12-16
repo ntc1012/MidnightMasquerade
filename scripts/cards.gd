@@ -121,6 +121,7 @@ func cast(g,ultimate):
 		g.skill_cd=4.0
 	var reach=900 if ultimate else [168,205,380][el]
 	var damage=[17,11,14][el] if ultimate else [7,4,5][el]
+	g.visual.cast_time=0.32
 	g.stage.splash=0.55
 	light_color=Color(COLORS[el])
 	sound(g,"ultimate" if ultimate else "skill",el)

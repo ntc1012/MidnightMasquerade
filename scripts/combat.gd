@@ -13,6 +13,22 @@ var shock=0.0
 var impact_at=Vector2.ZERO
 var bursts=[]
 var death=0.0
+var impact_at_tick=-1
+var break_at_tick=-1
+var dive_recovery=0.0
+
+# Overlapping enemies share the same impact and guard-break audio layers.
+func impact(g,melee,heavy,critical,cracked):
+	var tick=Engine.get_physics_frames()
+	if impact_at_tick!=tick:
+		impact_at_tick=tick
+		var pitch=PITCH[g.family()] if melee else 1.0
+		g.play("impact",-9 if heavy else -12,pitch*(1+0.035*g.combo))
+		if critical:g.play("ring0",-16,1.38)
+		elif heavy and melee:g.play("fall",-17,0.72)
+	if cracked and break_at_tick!=tick:
+		break_at_tick=tick
+		g.accent("break","land",-11,0.93)
 
 func cancel():
 	holding=false
@@ -25,6 +41,7 @@ func reset():
 	cancel()
 	air_hits=0
 	shock=0
+	dive_recovery=0
 	bursts.clear()
 
 func start_charge(g):
@@ -65,8 +82,9 @@ func land(g):
 	shock=0.28
 	impact_at=g.hero.position
 	g.shake=4.0
-	g.play("fall",-8,0.7)
-	for side in [-1,1]:g.fx(2,impact_at+Vector2(side*28,0),side,1.5)
+	dive_recovery=0.13
+	g.accent("slam","fall",-11,0.95)
+	g.effect("ground-slam",impact_at,1.6,2.1)
 	for m in g.mobs.duplicate():
 		var d=m.a.position-impact_at
 		if absf(d.x)<=96 and d.y>=-80 and d.y<=5:
@@ -77,7 +95,10 @@ func tick(g,dt):
 		if not g.hero.is_on_floor():cancel()
 		elif charge<CHARGE_TIME:
 			charge=minf(CHARGE_TIME,charge+dt)
-			if charge>=CHARGE_TIME:g.play("swap",-12,1.3)
+			if charge>=CHARGE_TIME:
+				g.accent("charge","swap",-16,1.15)
+				g.effect("weapon-charge-glint",g.hero.position+Vector2(-18*g.face,-48),1.0,1.9)
+	dive_recovery=maxf(0,dive_recovery-dt)
 	shock=maxf(0,shock-dt)
 	for burst in bursts:burst[1]+=dt
 	while not bursts.is_empty() and bursts[0][1]>0.62:bursts.pop_front()

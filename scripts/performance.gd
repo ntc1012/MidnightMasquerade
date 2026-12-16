@@ -71,7 +71,7 @@ func _draw():
 	var anchors=game.visual.anchors(a.frame)
 	var palm=origin+a.transform*Vector2(anchors.z*sign_x,anchors.w)
 	var tone=Color(game.emo.tone())
-	if a.frame>=60:return
+	if game.visual.baked(a.frame):return
 	var p=clampf(1.0-game.swing/game.duration,0,1)
 	var w=game.family()
 	var long=w in [3,4,5,7]

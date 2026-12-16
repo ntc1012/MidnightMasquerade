@@ -114,6 +114,7 @@ func handle(k):
 		return true
 	match panel:
 		"weapon":
+			if k==KEY_V:g.visual.switch_actor(g.actor)
 			if i in [0,1]:
 				g.gear=i
 				visit()

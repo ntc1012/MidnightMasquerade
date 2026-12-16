@@ -1,4 +1,4 @@
-# Midnight Masquerade v0.14.1 | Nightfall
+# Midnight Masquerade v0.15.0 | Nightfall
 
 Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godot`, bấm F5 và chọn một vũ khí dùng suốt lượt. Tên thư mục lưu cũ được giữ nguyên.
 
@@ -34,7 +34,11 @@ Chú ý manh mối dưới thanh máu. Nhật ký lưu những cảm xúc đã k
 
 ## Asset cục bộ
 
-Game chạy độc lập bằng Soldier và asset đi kèm. Nếu có `art/local_trial/male_hero.png`, game tự dùng Male Hero của Ozzbit Games (cá nhân phi thương mại). Chạy `python tools/import_emotion.py` trước khi mở Godot để nhập thêm sprite và âm thanh từ Downloads. Có thể truyền đường dẫn thư mục khác làm đối số.
+Game dùng Adventurer khi có gói cục bộ, sau đó ưu tiên Male Hero của Ozzbit Games (cá nhân phi thương mại). Khi có cả hai, nhấn V trước khi chọn vũ khí để đổi nhân vật. Nếu thiếu cả hai, game chạy độc lập bằng Soldier.
+
+Chạy `python tools/import_combat.py` để nhập `Adventurer-1.5.zip` và bốn lớp âm thanh từ `FREE_01_Fantasy_RPG_Magic_Starter_Kit_200_WAV.zip` nếu có. Thư mục nguồn mặc định là Downloads, có thể truyền thư mục khác làm đối số.
+
+Chạy `python tools/import_emotion.py` trước khi mở Godot để nhập thêm sprite và âm thanh từ Downloads. Có thể truyền đường dẫn thư mục khác làm đối số.
 
 - `Monsters_Creatures_Fantasy.zip` và `Monsters Creatures Fantasy 2.zip`
 - `Necromancer_creativekind-Sheet.png`

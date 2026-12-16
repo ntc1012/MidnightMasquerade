@@ -33,4 +33,13 @@ const CLIPS = [["air-dash-burst", [20, 28], 9, 60, [76, 56]], ["double-jump-ring
 ["chain-lightning", [10, 40], 14, 70, [180, 72]],
 ["level-up", [32, 88], 20, 70, [64, 96]],
 ["card-reveal-flash", [28, 36], 14, 60, [56, 72]],
-["incinerate", [22, 60], 19, 70, [64, 64]]]
+["incinerate", [22, 60], 19, 70, [64, 64]],
+["guard-crush-shatter", [40, 40], 11, 60, [80, 80]],
+["crit-hit", [48, 40], 11, 70, [96, 80]],
+["perfect-parry-flash", [40, 40], 12, 60, [80, 80]],
+["skid-dust", [44, 30], 12, 60, [58, 36]],
+["landing-dust", [44, 40], 12, 70, [88, 46]],
+["ground-slam", [64, 44], 19, 70, [128, 64]],
+["weapon-charge-glint", [32, 32], 12, 65, [64, 64]],
+["clash-sparks", [32, 32], 10, 60, [64, 64]],
+["hammer-smash", [44, 44], 15, 60, [84, 56]]]
