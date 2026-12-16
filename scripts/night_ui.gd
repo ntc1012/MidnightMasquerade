@@ -81,7 +81,7 @@ func card(i,count,tint,title,body,note):
 			g.hud.draw_polyline(PackedVector2Array([Vector2(corner-12*side,y),Vector2(corner,y),Vector2(corner,y-12*edge)]),Color(tint),1)
 	g.rect(x+15,113,21,21,tint)
 	center(x+15,128,21,str(i+1),12,"211533")
-	center(x,211,184,title,15,tint)
+	center(x,211,184,title,13 if g.book.panel=="level" else 15,tint)
 	center(x,235,184,body,11)
 	center(x,260,184,note,10,"c0b1ce")
 	return x+92
@@ -122,13 +122,24 @@ func pick():
 				var slot=b.choices[i][0]
 				var el=b.choices[i][1]
 				var old=a.slots[slot]
-				var x=card(i,3,a.COLORS[el],a.ELEMENT[el]+"   "+a.SLOT[slot],a.EFFECT[slot][el],"Empty slot" if old<0 else "Replaces "+a.ELEMENT[old])
+				var linked=a.links(b.choices[i])
+				var upgrade=not linked.is_empty()
+				var note="Empty slot" if old<0 else "Replaces "+a.ELEMENT[old]
+				if old>=0 and a.slots.count(old)==2:note="Breaks "+a.ELEMENT[old]+" pair"
+				elif upgrade and old<0:note="Pairs with "+a.SLOT[linked[0]]
+				var body=a.EVOLVED[slot][el] if upgrade else a.EFFECT[slot][el]
+				var x=card(i,3,a.COLORS[el],a.ELEMENT[el]+"   "+a.SLOT[slot],body,note)
+				center(x+21,123,64,"EVOLVE   II" if upgrade else "RANK   I",10,GOLD if upgrade else "c0b1ce")
 				var elapsed=(Time.get_ticks_msec()-a.revealed)/1000.0
-				var pos=Vector2(x,151)
-				preview(a.NOVA[el],pos,139.0,fmod(elapsed+i*0.3,1.5),0.62)
+				var pos=Vector2(x,155)
+				preview(a.NOVA[el],pos,92.0,fmod(elapsed+i*0.3,1.5),0.62)
 				icon(pos,slot,el,48)
-				preview("card-reveal-flash",pos,86.0,elapsed*1.3,0.7)
-			center(0,322,640,"1   /   2   /   3       Equip a card      ·      One element per slot",12)
+				preview("card-reveal-flash",pos,76.0,elapsed*1.3,0.7)
+			for slot in 4:
+				var el=a.slots[slot]
+				var label="Empty" if el<0 else a.ELEMENT[el]+(" II" if a.evolved(slot) else "")
+				center(12+slot*154,313,154,a.SLOT[slot]+"  /  "+label,10,"a699bd" if el<0 else a.COLORS[el])
+			center(0,342,640,"1   /   2   /   3      Choose      ·      Match two cards of one element to evolve both",11)
 		"route":
 			backdrop("Choose a passage","ROOM %02d  /  09     ·     %d COINS     ·     LV %d    %d / %d XP"%[b.depth+1,b.purse,b.level,b.xp,b.threshold()])
 			for i in num:
@@ -191,7 +202,7 @@ func route_map():
 		var el=g.cards.slots[i]
 		icon(Vector2(46+i*150,288),i,el,24)
 		text(68+i*150,284,g.cards.SLOT[i],11,GOLD)
-		text(68+i*150,301,"Empty" if el<0 else g.cards.ELEMENT[el],12)
+		text(68+i*150,301,"Empty" if el<0 else g.cards.ELEMENT[el]+(" II" if g.cards.evolved(i) else ""),12)
 	center(0,338,640,"Tab   /   Resume",11)
 
 func overlay(game):
@@ -223,6 +234,7 @@ func overlay(game):
 	g.rect(13,28,174,3,"49405e")
 	g.rect(13,28,174.0*b.xp/b.threshold(),3,JADE)
 	text(13,46,"%d / %d XP       %d COINS"%[b.xp,b.threshold(),b.purse],10)
+	if a.shields>0:text(154,46,"+"+str(a.shields),10,GOLD)
 	g.rect(435,5,199,21,"120e20ed")
 	text(444,21,"%02d / 09    "%(b.depth+1)+g.Routes.ZONES[g.zone].title.to_upper(),11,GOLD)
 	g.rect(435,26,199,39,"120e20")
@@ -231,6 +243,9 @@ func overlay(game):
 		var x=[455,487,520,579][slot]
 		icon(Vector2(x,43),slot,el,24)
 		if el<0:center(x-12,47,24,["AT","PS","–","–"][slot],9,"a699bd")
+		if a.evolved(slot):
+			g.rect(x+3,28,11,11,GOLD)
+			center(x+3,37,11,"II",9,"211533")
 		if slot<2:continue
 		var ready=g.skill_cd<=0 if slot==2 else a.energy==100
 		var value="%.1f"%g.skill_cd if slot==2 else str(a.energy)

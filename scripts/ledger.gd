@@ -121,6 +121,9 @@ func handle(k):
 		"level":
 			if i in [0,1,2]:
 				g.cards.equip(choices[i])
+				if g.cards.evolved(choices[i][0]):
+					g.message(g.cards.ELEMENT[choices[i][1]].to_upper()+"  II")
+					g.play("swap")
 				pending-=1
 				if pending>0:offer()
 				else:

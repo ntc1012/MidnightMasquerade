@@ -1,21 +1,26 @@
 extends RefCounted
-const ELEMENT=["Ember","Frost","Storm"]
-const COLORS=["ff895b","86e0ff","e1b2ff"]
+const ELEMENT=["Ember","Frost","Storm","Wind","Shadow","Holy","Venom","Tide"]
+const COLORS=["ff895b","86e0ff","e1b2ff","88ebc0","c89aff","ffe29c","b1eb65","67baff"]
 const SLOT=["Attack","Passive","Skill  K","Ultimate  U"]
 const EFFECT=[
-	["Hits deal +1 damage","Slow on contact","Every third hit arcs"],
-	["Heal 1 every 4 kills","Dash recovers faster","Move 18% faster"],
-	["Blast nearby foes","Freeze nearby foes","Lightning at range"],
-	["Inferno across room","Blizzard and shield","Thunder across room"]]
+	["Hits deal +1 damage","Slow on contact","Every third hit arcs","Push foes back","+2 vs low HP","Break adds 12 energy","Poison for 3 ticks","Pull enemies closer"],
+	["Heal 1 every 4 kills","Dash recovers faster","Move 18% faster","Jump speed +12%","Longer hurt immunity","Block first hit per room","Dodge poisons foes","Kills refund 1s on K"],
+	["Blast nearby foes","Freeze nearby foes","Lightning at range","Push and clear shots","Drain 1 HP on hit","Smite and gain guard","Poison nearby foes","Pull foes into range"],
+	["Inferno across room","Blizzard and shield","Thunder across room","Vortex clears shots","Execute wounded foes","Smite and heal 2 HP","Poison the room","Tidal wave resets K"]]
+const EVOLVED=[
+	["+2 damage per hit","Freeze every third hit","Arc every second hit","Push and slow","+4 vs low HP","Break adds 24 energy","Poison for 5 ticks","Pull and slow"],
+	["Heal 1 every 3 kills","Dash cooldown -45%","Move 30% faster","Jump speed +22%","2s immunity after hit","Block two hits per room","Dodge poisons longer","Kills refund 2s on K"],
+	["Wider blast, +3 damage","Freeze for 2.2s","Room-wide lightning","Clear shots, refill jumps","Drain up to 2 HP","Gain two guard charges","Longer venom + slow","Pull and freeze"],
+	["Inferno +6 damage","3 seconds of immunity","Thunder +6 damage","Vortex and slow","Stronger execution","Heal 3 HP and guard","Double poison damage","Reset K and heal 2 HP"]]
 const DIR="res://art/local_trial/skills/"
-const ICONS=[[18,19,27],[16,22,30],[3,23,34],[5,47,28]]
+const ICONS=[[18,19,27,9,14,39,8,45],[16,22,30,10,20,36,12,49],[3,23,34,24,15,6,11,46],[5,47,28,25,13,53,35,48]]
 const CLIPS=[
-	["incinerate","frozen-chill","static-burst"],
-	["healing-circle","frost-armor","volt-step-trail"],
-	["fire-pillar","ice-spike","lightning-strike"],
-	["meteor-strike","blizzard","thunderclap"]]
-const CAST=["fire-cast","ice-cast","lightning-cast"]
-const NOVA=["fire-nova","frost-nova","lightning-explosion"]
+	["incinerate","frozen-chill","static-burst","wind-blade","shadow-claw","holy-smite","acid-splash","water-splash"],
+	["healing-circle","frost-armor","volt-step-trail","angel-feathers","shadow-step","aegis-ward","poisoned","bubble-shield"],
+	["fire-pillar","ice-spike","lightning-strike","wind-gust","shadow-spikes","divine-beam","poison-cloud","water-geyser"],
+	["meteor-strike","blizzard","thunderclap","tornado","void-implosion","holy-sword-fall","toxic-explosion","tidal-wave"]]
+const CAST=["fire-cast","ice-cast","lightning-cast","air-burst","shadow-cast","holy-cast","acid-spit","water-cast"]
+const NOVA=["fire-nova","frost-nova","lightning-explosion","whirlwind","shadow-explosion","holy-explosion","toxic-explosion","whirlpool"]
 var textures={}
 var next_trail=0.0
 var next_sound=0.0
@@ -36,7 +41,7 @@ func load_assets(g):
 func sound(g,action,el):
 	var key=action+"-"+ELEMENT[el].to_lower()
 	if key in g.sounds:g.play(key,-19 if action=="attack" else -11)
-	elif action!="attack":g.play("bolt",-11,[0.8,1.2,1.5][el])
+	elif action!="attack":g.play("bolt",-11,[0.8,1.2,1.5,1.32,0.62,1.15,0.74,0.95][el])
 
 var slots=[-1,-1,-1,-1]
 var energy=0
@@ -46,90 +51,204 @@ var flare=0.0
 var span=0.55
 var source=Vector2.ZERO
 
-func deal(rng):
-	var options=[]
-	var missing=[]
+var shields=0
+var wind_jump=false
+
+func evolved(slot):
+	return slots[slot]>=0 and slots.count(slots[slot])>=2
+
+func links(choice):
+	var result=[]
 	for i in 4:
-		if slots[i]<0:missing.append(i)
-	var start=rng.randi_range(0,2)
+		if i!=choice[0] and slots[i]==choice[1]:result.append(i)
+	return result
+
+func deal(rng):
+	# Offer three distinct slots. Reserve the first for an empty slot if
+	# possible, and a second path to an equipped element whenever possible.
+	var free=[]
 	var available=[0,1,2,3]
-	for i in 3:
-		var pool=missing if i==0 and not missing.is_empty() else available
-		var slot=pool[rng.randi_range(0,pool.size()-1)]
-		available.erase(slot)
-		var el=(i+start)%3
-		if slots[slot]==el:el=(el+1)%3
-		options.append([slot,el])
-	return options
+	for i in available:
+		if slots[i]<0:free.append(i)
+	var first=(free if not free.is_empty() else available)
+	var initial=first[rng.randi_range(0,first.size()-1)]
+	available.erase(initial)
+	var pairs=[]
+	for slot in available:
+		for el in slots:
+			if el>=0 and el!=slots[slot] and [slot,el] not in pairs:pairs.append([slot,el])
+	var linked=[]
+	if not pairs.is_empty():
+		linked=pairs[rng.randi_range(0,pairs.size()-1)]
+		available.erase(linked[0])
+	var chosen=[initial]
+	for i in (2 if linked.is_empty() else 1):chosen.append(available.pop_at(rng.randi_range(0,available.size()-1)))
+	var used=[] if linked.is_empty() else [linked[1]]
+	var result=[]
+	for slot in chosen:
+		var candidates=[]
+		for el in ELEMENT.size():
+			if el!=slots[slot] and el not in used:candidates.append(el)
+		var el=candidates[rng.randi_range(0,candidates.size()-1)]
+		used.append(el)
+		result.append([slot,el])
+	if not linked.is_empty():result.insert(rng.randi_range(1,2),linked)
+	return result
 
 func equip(choice):
+	var old_guard=guard_limit()
 	slots[choice[0]]=choice[1]
 	if choice[0]==0:strikes=0
 	if choice[0]==1:feast=0
+	shields=clampi(shields+guard_limit()-old_guard,0,2)
+
+func guard_limit():
+	return (2 if evolved(1) else 1) if slots[1]==5 else 0
+
+func room_start():
+	wind_jump=false
+	shields=guard_limit()
 
 func passive_kill(g):
 	if slots[1]==0:
 		feast+=1
-		if feast%4==0 and g.hp<6:
-			g.hp=mini(g.hp+1,6)
+		if feast%(3 if evolved(1) else 4)==0 and g.hp<6:
+			g.hp+=1
 			g.effect(CLIPS[1][0],g.hero.position,1.3,1.7)
+	if slots[1]==7 and g.skill_cd>0:
+		g.skill_cd=maxf(0,g.skill_cd-(2 if evolved(1) else 1))
+		g.effect("healing-wave",g.hero.position,1.0,1.8)
+
+func perfect(g):
+	if slots[1]!=6:return
+	for m in g.mobs:
+		if m.a.position.distance_to(g.hero.position)<180:
+			poison(m,6 if evolved(1) else 3)
+			g.effect("poisoned",m.a.position+Vector2(0,24),0.85,1.7)
+
+func poison(m,ticks,power=1):
+	if m.get("venom",0)==0:m["venom_cd"]=0.5
+	m["venom"]=maxi(m.get("venom",0),ticks)
+	m["venom_power"]=maxi(m.get("venom_power",0),power)
+
+func tick(g,dt):
+	for m in g.mobs.duplicate():
+		if m.get("venom",0)<=0:continue
+		m.venom_cd-=dt
+		if m.venom_cd>0:continue
+		m.venom_cd+=0.5
+		m.venom-=1
+		g.harm(m,m.venom_power,0,false,false,false,true)
+		if m.venom==0:m.venom_power=0
+		if g.book.panel!="" or g.ended:return
 
 func gain(amount):
 	energy=mini(100,energy+amount)
+
+func displace(g,m,amount):
+	if m.boss or m.mini:return
+	var dx=m.a.position.x-g.hero.position.x
+	var distance=amount if amount>0 else -minf(-amount,maxf(absf(dx)-34,0))
+	m.a.position.x=clampf(m.a.position.x+signf(dx)*distance,25,g.WIDTH-25)
 
 func contact(g,m):
 	gain(9)
 	strikes+=1
 	var el=slots[0]
 	if el<0:return 0
-	if el!=2 or strikes%3==0:
-		var point=m.a.position+Vector2(0,25 if el!=2 else 0)
-		g.effect(CLIPS[0][el],point,0.85,2.4)
-		if g.time>=next_sound:
-			sound(g,"attack",el)
-			next_sound=g.time+0.24
+	var boosted=evolved(0)
+	if el==2 and strikes%(2 if boosted else 3)!=0:return 0
+	var point=m.a.position+Vector2(0,0 if el in [2,3,4] else 25)
+	var effect=g.effect(CLIPS[0][el],point,0.85,2.4)
+	if el==3:effect.scale.x*=g.face
+	if g.time>=next_sound:
+		sound(g,"attack",el)
+		next_sound=g.time+0.24
 	match el:
-		0:return 1
-		1:m["slow"]=1.1
+		0:return 2 if boosted else 1
+		1:
+			m["slow"]=1.1
+			if boosted and strikes%3==0:m["ice"]=0.25 if m.boss else 0.8
 		2:
-			if strikes%3==0:
-				for other in g.mobs:
-					if not is_same(m,other):
-						var delta=other.a.position-m.a.position
-						var arc=g.effect("chain-lightning",m.a.position,1.0,2.0)
-						arc.rotation=delta.angle()
-						arc.scale.x=delta.length()/160.0
-						g.harm(other,3,0,false)
-						break
-				return 2
+			for other in g.mobs:
+				if not is_same(m,other):
+					var delta=other.a.position-m.a.position
+					var arc=g.effect("chain-lightning",m.a.position,1.0,2.0)
+					arc.rotation=delta.angle()
+					arc.scale.x=delta.length()/160.0
+					g.harm(other,3,0,false)
+					break
+			return 2
+		3,7:
+			displace(g,m,20 if el==3 else -55)
+			if boosted:m["slow"]=1.2
+		4:
+			if m.hp*2<=m.maxhp:return 4 if boosted else 2
+		6:poison(m,5 if boosted else 3)
 	return 0
 
 func cast(g,ultimate):
-	var el=slots[3 if ultimate else 2]
+	var slot=3 if ultimate else 2
+	var el=slots[slot]
 	if el<0:
 		g.message("NO CARD EQUIPPED")
 		return
 	if g.hurt>0 or g.combat.diving or g.combat.holding or g.mobs.is_empty():return
+	var boosted=evolved(slot)
 	if ultimate:
 		if energy<100:return
 		energy=0
 		flare=span
 		source=g.hero.position
-		g.inv=maxf(g.inv,1.5 if el==1 else 0.45)
+		g.inv=maxf(g.inv,(3.0 if boosted else 1.5) if el==1 else 0.45)
 	else:
 		if g.skill_cd>0:return
 		g.skill_cd=4.0
-	var reach=900 if ultimate else [168,205,380][el]
-	var damage=[17,11,14][el] if ultimate else [7,4,5][el]
+	var reach=900 if ultimate else [240 if boosted else 168,205,900 if boosted else 380,235,190,260,210,310][el]
+	var damage=[17,11,14,12,11,10,9,12][el] if ultimate else [7,4,5,5,5,4,3,5][el]
+	if boosted and el==0:damage+=6 if ultimate else 3
+	if boosted and ultimate and el==2:damage+=6
 	g.visual.cast_time=0.32
 	g.stage.splash=0.55
 	light_color=Color(COLORS[el])
 	sound(g,"ultimate" if ultimate else "skill",el)
-	g.effect(CAST[el],g.hero.position+Vector2(23*g.face,-32),1.1,1.65)
-	if ultimate:g.effect(NOVA[el],g.hero.position-Vector2(0,22),1.9,1.3)
+	var flash=g.effect(CAST[el],g.hero.position+Vector2(23*g.face,-32),1.1,1.65)
+	flash.scale.x*=g.face
+	if ultimate or boosted:g.effect(NOVA[el],g.hero.position-Vector2(0,22),1.9 if ultimate else 1.1,1.3)
+	match el:
+		3:
+			g.bolts.clear()
+			if boosted and not ultimate:
+				g.air=2
+				wind_jump=true
+		5:
+			if ultimate:g.hp=mini(6,g.hp+(3 if boosted else 2))
+			if not ultimate or boosted:shields=maxi(shields,2 if boosted and not ultimate else 1)
+		7:
+			if ultimate:
+				g.skill_cd=0
+				if boosted:g.hp=mini(6,g.hp+2)
+	var drained=false
 	for m in g.mobs.duplicate():
 		if m.a.position.distance_to(g.hero.position)>reach:continue
+		var power=damage+g.book.magic
 		var point=m.a.position+Vector2(0,24)
-		g.effect(CLIPS[3 if ultimate else 2][el],point,2.0 if ultimate else 1.35,1.0 if ultimate and el==2 else 1.6)
-		if el==1:m["ice"]=1.4 if not m.boss else 0.35
-		g.harm(m,damage+g.book.magic,0,true)
+		g.effect(CLIPS[slot][el],point,2.0 if ultimate else 1.35,1.0 if ultimate and el==2 else 1.6)
+		match el:
+			1:m["ice"]=0.35 if m.boss else (2.2 if boosted and not ultimate else 1.4)
+			3:
+				displace(g,m,-190 if ultimate else 90)
+				if ultimate and boosted:m["slow"]=3.0
+			4:
+				if ultimate and m.hp*2<=m.maxhp:power+=12 if boosted else 6
+				if not ultimate and not drained:
+					g.hp=mini(6,g.hp+(2 if boosted else 1))
+					drained=true
+			6:
+				poison(m,6 if ultimate or boosted else 4,2 if ultimate and boosted else 1)
+				if boosted and not ultimate:m["slow"]=2.0
+			7:
+				if not ultimate:
+					displace(g,m,-230)
+					if boosted:m["ice"]=0.25 if m.boss else 0.9
+		g.harm(m,power,0,true)

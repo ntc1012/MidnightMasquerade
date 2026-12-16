@@ -13,14 +13,14 @@ func run():
 	var ids={}
 	for row in g.cards.ICONS:
 		for id in row:ids[id]=true
-	assert(ids.size()==12)
+	assert(ids.size()==32)
 	if "local-skills" in OS.get_cmdline_user_args():
-		assert(g.cards.textures.size()==12)
+		assert(g.cards.textures.size()==32)
 		for tex in g.cards.textures.values():assert(tex.get_size()==Vector2(24,24))
 		for action in ["attack","skill","ultimate"]:
-			for el in ["ember","frost","storm"]:
-				assert(g.sounds[action+"-"+el].get_length()>0)
-		print("PASS 12 Quintino icons and 9 sounds")
+			for el in g.cards.ELEMENT:
+				assert(g.sounds[action+"-"+el.to_lower()].get_length()>0)
+		print("PASS 32 Quintino icons and 24 sounds")
 	assert(b.panel=="weapon")
 	b.handle(KEY_2)
 	b.gain(107)
@@ -37,7 +37,7 @@ func run():
 		assert(g.cards.slots[first[0]]==first[1])
 	assert(b.panel=="" and b.pending==0 and g.gear==1)
 	print("PASS frozen level queue and three consecutive picks")
-	for i in 3:
+	for i in g.cards.ELEMENT.size():
 		for j in 4:
 			g.cards.equip([j,i])
 			assert(g.cards.slots[j]==i)
@@ -46,7 +46,7 @@ func run():
 		t.hp=999
 		g.skill_cd=0
 		g.cards.cast(g,false)
-		assert(has_effect(g,["fire-pillar","ice-spike","lightning-strike"][i]))
+		assert(has_effect(g,g.cards.CLIPS[2][i]))
 		var hp=t.hp
 		assert(hp<999 and g.skill_cd==4.0)
 		g.cards.cast(g,false)
@@ -54,9 +54,9 @@ func run():
 		g.cards.energy=100
 		g.cards.cast(g,true)
 		assert(t.hp<hp and g.cards.energy==0)
-		assert(has_effect(g,["fire-nova","frost-nova","lightning-explosion"][i]))
-		assert(has_effect(g,["meteor-strike","blizzard","thunderclap"][i]))
-	print("PASS 12 card bindings, cooldown and ultimate charge")
+		assert(has_effect(g,g.cards.NOVA[i]))
+		assert(has_effect(g,g.cards.CLIPS[3][i]))
+	print("PASS 32 card bindings, cooldown and ultimate charge")
 	b.xp=b.threshold()-1
 	for m in g.mobs.duplicate():g.harm(m,2000,0,true)
 	assert(b.cleared and b.panel=="level")

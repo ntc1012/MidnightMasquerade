@@ -1,4 +1,4 @@
-# Midnight Masquerade v0.15.0 | Nightfall
+# Midnight Masquerade v0.16.0 | Elemental Evolution
 
 Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godot`, bấm F5 và chọn một vũ khí dùng suốt lượt. Tên thư mục lưu cũ được giữ nguyên.
 
@@ -11,12 +11,18 @@ Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godo
 
 Cần 30 EXP cho lần lên cấp đầu tiên, sau đó mỗi mốc tăng 5 EXP. Khi lên cấp, thời gian dừng để chọn một trong ba thẻ. Thẻ cùng ô thay thế thẻ cũ. Nếu đủ EXP cho nhiều cấp, chọn lần lượt trước khi đi tiếp.
 
-| Ô | Ember | Frost | Storm |
-|---|---|---|---|
-| Đòn đánh | +1 sát thương | Làm chậm | Đòn thứ ba lan điện |
-| Nội tại | Hồi 1 HP sau 4 mạng | Hồi lướt nhanh | Chạy nhanh hơn 18% |
-| K | Nổ cự ly gần | Đóng băng | Sét tầm xa |
-| U | Lửa toàn phòng | Bão tuyết và khiên | Sấm toàn phòng |
+Có 32 thẻ thuộc 8 nguyên tố. Khi hai ô trở lên cùng nguyên tố, tất cả thẻ đó tự lên cấp II. Nếu chỉ còn một thẻ thuộc nguyên tố đó, thẻ trở về cấp I. Mỗi lần lên cấp có ba ô và ba nguyên tố khác nhau để chọn. Từ lần thứ hai luôn có lựa chọn ghép cặp nếu chưa đủ bốn thẻ cùng nguyên tố. Xem trang bị bằng Tab.
+
+| Nguyên tố | Đòn đánh | Nội tại | K | U |
+|---|---|---|---|---|
+| Ember | +1 sát thương | Hồi 1 HP sau 4 mạng | Nổ gần | Lửa toàn phòng |
+| Frost | Làm chậm | Hồi lướt nhanh | Đóng băng | Bão tuyết và miễn thương |
+| Storm | Đòn thứ ba lan điện | Chạy nhanh hơn 18% | Sét tầm xa | Sấm toàn phòng |
+| Wind | Đẩy lùi | Tăng tốc nhảy | Đẩy và xóa đạn | Lốc hút và xóa đạn |
+| Shadow | +2 khi địch còn tối đa nửa máu | Miễn thương lâu hơn sau khi trúng đòn | Hút máu | Kết liễu địch yếu |
+| Holy | Phá giáp thêm 12 năng lượng | Chặn 1 đòn mỗi phòng | Nhận khiên | Hồi 2 HP |
+| Venom | Độc 3 nhịp | Né hoàn hảo gây độc | Mây độc | Độc toàn phòng |
+| Tide | Kéo gần | Hạ quái giảm 1 giây hồi K | Hút địch | Sóng hồi ngay K |
 
 K cần thẻ kỹ năng và hồi sau 4 giây. U cần thẻ chiêu cuối và 100 năng lượng. Đánh trúng hồi 9, phá giáp cận chiến thêm 10, né hoàn hảo hồi 15. Không còn ID.
 
@@ -44,7 +50,7 @@ Chạy `python tools/import_emotion.py` trước khi mở Godot để nhập th�
 - `Necromancer_creativekind-Sheet.png`
 - `FREE_01_Fantasy_RPG_Magic_Starter_Kit_200_WAV.zip`
 
-Bộ hiệu ứng nguyên tố PVFX Foundry đã đi kèm game. Để dùng thêm 12 icon Quintino Pixels và 9 âm thanh Fantasy RPG Magic, chạy `python tools/import_skills.py` trước khi mở Godot. Công cụ dùng 7-Zip và nhận hai đối số tùy chọn theo thứ tự `skill_icons_by_quintino_pixels.rar` và `FREE_01_Fantasy_RPG_Magic_Starter_Kit_200_WAV.zip`. Mặc định công cụ tìm cả hai ở Downloads. Nếu thiếu gói cục bộ, game dùng hình trích từ hiệu ứng và âm thanh có sẵn.
+Bộ hiệu ứng nguyên tố PVFX Foundry đã đi kèm game. Để dùng thêm 32 icon Quintino Pixels và 24 âm thanh Fantasy RPG Magic, chạy `python tools/import_skills.py` trước khi mở Godot. Công cụ dùng 7-Zip và nhận hai đối số tùy chọn theo thứ tự `skill_icons_by_quintino_pixels.rar` và `FREE_01_Fantasy_RPG_Magic_Starter_Kit_200_WAV.zip`. Mặc định công cụ tìm cả hai ở Downloads. Nếu thiếu gói cục bộ, game dùng hình trích từ hiệu ứng và âm thanh có sẵn.
 
 Xem nguồn asset trong [ASSET_MANIFEST.md](ASSET_MANIFEST.md) và điều khoản PVFX trong [fx/LICENSE.txt](fx/LICENSE.txt).
 

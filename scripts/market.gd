@@ -265,7 +265,7 @@ func _input(e):
 				combat.cancel()
 				dash=0.15
 				perfect=false
-				lock=0.46*(0.72 if cards.slots[1]==1 else 1.0)*(1.6 if emo.active==1 else 1.0)
+				lock=0.46*((0.55 if cards.evolved(1) else 0.72) if cards.slots[1]==1 else 1.0)*(1.6 if emo.active==1 else 1.0)
 				swing=0
 				queued=0
 				play("dash")
@@ -324,6 +324,7 @@ func damage(fall=false):
 		if not perfect and dash>=0.045:
 			perfect=true
 			cards.gain(15)
+			cards.perfect(self)
 			lock=0.0
 			empowered=true
 			inv=0.28
@@ -333,10 +334,20 @@ func damage(fall=false):
 			emo.event(self,1)
 		return
 	if inv>0 and not fall:return
+	if cards.shields>0 and not fall:
+		cards.shields-=1
+		inv=0.55
+		effect("aegis-ward",hero.position-Vector2(0,30),1.5,1.6)
+		play("swap")
+		message("WARD")
+		return
 	hp=maxi(0,hp-(2 if not fall and emo.active==0 else 1))
 	if not fall and hp>0:emo.event(self,0)
 	if hp>0 and not fall:hit_stop(3)
 	inv=1.05
+	if cards.slots[1]==4 and not fall:
+		inv=2.0 if cards.evolved(1) else 1.5
+		effect("shadow-step",hero.position-Vector2(0,25),1.1,1.65)
 	hurt=0.17
 	flash=0.19
 	shake=4
@@ -382,12 +393,14 @@ func strike():
 		harm(m,power,knock,combo==2 or w==1 or combat.charged,critical,true)
 
 
-func harm(m,power,push,heavy,critical=false,melee=false):
+func harm(m,power,push,heavy,critical=false,melee=false,poison=false):
 	if not (m in mobs):return
-	if melee:power+=cards.contact(self,m)
+	if melee:
+		power+=cards.contact(self,m)
+		if cards.slots[0]==7:push=0
 	var contact_point=m.a.position
 	var cracked=false
-	if m.immune<=0:
+	if not poison and m.immune<=0:
 		m.guard-=2 if heavy else 1
 		if m.guard<=0:
 			cracked=true
@@ -411,6 +424,10 @@ func harm(m,power,push,heavy,critical=false,melee=false):
 		cracked=false
 		message("ACT II" if m.hp==80 else "ACT III")
 		play("warn")
+	if poison:
+		combat.register_hit(contact_point,before-m.hp,false,m.hp<=0,face)
+		if m.hp<=0:defeat(m)
+		return
 	if (not m.boss and not m.mini) or cracked:
 		var stagger=m.wait if m.state==3 else 0.0
 		m.state=3
@@ -426,24 +443,29 @@ func harm(m,power,push,heavy,critical=false,melee=false):
 	if not m.has("base_light"):m["base_light"]=m.a.self_modulate
 	m["hit_flash"]=0.065
 	m.a.self_modulate=m.base_light*2.0
-	if cracked and melee:cards.gain(10)
+	if cracked and melee:
+		cards.gain(10)
+		if cards.slots[0]==5:cards.gain(24 if cards.evolved(0) else 12)
 	combat.register_hit(m.a.position,before-maxi(0,m.hp),critical,m.hp<=0,face)
 	var force=clampf(power*0.005+(0.032 if heavy else 0.012)+(0.018 if critical else 0.0),0.017,0.09)
 	hit_stop(6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
 	shake=maxf(shake,force*66)
 	combat.impact(self,melee,heavy,critical,cracked)
-	if m.hp<=0:
-		fx(4,m.a.position,1,1.7)
-		play("fall")
-		m.a.queue_free()
-		mobs.erase(m)
-		kills+=1
-		book.defeat(m)
-		if not m.boss:message("+%d XP    +%d COINS"%[20 if m.mini else 10,5 if m.mini else 3])
+	if m.hp<=0:defeat(m)
+
+func defeat(m):
+	fx(4,m.a.position,1,1.7)
+	play("fall")
+	m.a.queue_free()
+	mobs.erase(m)
+	kills+=1
+	book.defeat(m)
+	if not m.boss:message("+%d XP    +%d COINS"%[20 if m.mini else 10,5 if m.mini else 3])
 
 func enter(id):
 	reset_timing()
 	cards.flare=0
+	cards.room_start()
 	combat.reset()
 	visual.cast_time=0
 	for m in mobs:m.a.queue_free()
@@ -619,6 +641,8 @@ func _physics_process(dt):
 	combat.tick(self,dt)
 	emo.tick(self,dt)
 	cards.flare=maxf(0,cards.flare-dt)
+	cards.tick(self,dt)
+	if ended or book.panel!="":return
 	shake=move_toward(shake,0,dt*29)
 	cam.offset=Vector2(round(sin(time*126)*shake),round(cos(time*193)*shake))
 	var axis=int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A))+demo_axis
@@ -627,8 +651,9 @@ func _physics_process(dt):
 	try_attack()
 	if hero.is_on_floor():
 		air=2
+		cards.wind_jump=false
 		grace=COYOTE_TIME
-	elif grace<=0:air=mini(1,air)
+	elif grace<=0 and not cards.wind_jump:air=mini(1,air)
 	if Input.is_physical_key_pressed(KEY_S) and buffer>0 and hero.is_on_floor() and hero.position.y<280:
 		hero.position.y+=13
 		hero.velocity.y=100
@@ -639,13 +664,20 @@ func _physics_process(dt):
 	elif dash>0:hero.velocity=Vector2(510*face,0)
 	else:
 		if axis and swing<=0:face=signi(axis)
-		hero.velocity.x=move_toward(clampf(hero.velocity.x,-180,180),axis*(45 if combat.holding else (85 if swing>0 else 180*(1.18 if cards.slots[1]==2 else 1.0)*(0.78 if emo.active==2 else 1.0))),1700*dt)
+		var speed=180.0
+		if cards.slots[1]==2:speed*=1.30 if cards.evolved(1) else 1.18
+		if emo.active==2:speed*=0.78
+		hero.velocity.x=move_toward(clampf(hero.velocity.x,-speed,speed),axis*(45 if combat.holding else (85 if swing>0 else speed)),1700*dt)
 		var gravity=450 if combat.aerial and swing>0 and hero.velocity.y>=-80 else 830
 		hero.velocity.y=minf(475,hero.velocity.y+gravity*dt)
 		if buffer>0 and air>0:
 			hero.velocity.y=(-313 if air==2 else -285)
+			if cards.slots[1]==3:
+				hero.velocity.y*=1.22 if cards.evolved(1) else 1.12
+				effect("angel-feathers",hero.position,0.9,2.0)
 			if air==1:fx(1,hero.position)
 			play("jump",-15)
+			cards.wind_jump=false
 			air-=1
 			grace=0
 			buffer=0
@@ -750,6 +782,7 @@ func _draw():
 		draw_circle(b[0],4,Color("fff6c0"))
 	for m in mobs:
 		draw_guard(m)
+		if m.get("venom",0)>0:world_text(m.a.position+Vector2(20,-48),"• %d"%m.venom,11,Color("bbff67"))
 		var at=m.a.position
 		if m.boss:continue
 		if m.hp<m.maxhp or m.state==1:

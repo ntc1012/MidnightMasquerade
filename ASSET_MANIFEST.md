@@ -92,3 +92,8 @@ Giấy phép đi kèm nằm ở `art/cast/public-license.pdf` (Legacy Collection
 | Adventurer 1.5 by rvros | Optional local 385 × 592 sheet. The active region is 350 × 592 with seven 50 × 37 cells per row. |
 | PVFX Foundry, lit/grid | Nine combat and movement strips, including charge glint, landing dust, guard shatter and perfect dodge. See `fx/LICENSE.txt`. |
 | Fantasy RPG Magic Starter Kit | Four optional layers for charge, perfect dodge, guard break and ground slam. See `tools/import_combat.py`. |
+
+## Elemental Evolution v0.16.0
+
+- Added 29 PVFX Foundry strips for Wind, Shadow, Holy, Venom and Tide. See `fx/LICENSE.txt` and `scripts/fxdata.gd`.
+- Optional local set now totals 32 Quintino Pixels icons and 24 Fantasy RPG Magic clips. Re-run `tools/import_skills.py` to refresh `art/local_trial/skills/`. Each element has four icons and three sounds. The portable build uses PVFX frames and built-in sounds.
