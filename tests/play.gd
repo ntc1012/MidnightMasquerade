@@ -1,7 +1,7 @@
 extends SceneTree
 func _initialize():run.call_deferred()
 func run():
-	for weapon in 2:
+	for weapon in 5:
 		change_scene_to_file("res://main.tscn")
 		await scene_changed
 		var g=current_scene
@@ -21,7 +21,7 @@ func run():
 				for i in b.exits().size():
 					var room=b.exits()[i]
 					if room.kind=="shop" and weapon==0:target=i
-					if room.reward=="xp" and weapon==1:target=i
+					if room.reward=="xp" and weapon!=0:target=i
 				b.handle(KEY_1+target)
 			else:
 				var m=g.mobs.front()
@@ -29,6 +29,7 @@ func run():
 				g.face=1
 				g.combo=step%3
 				g.strike()
+				if weapon==3:g.combat.advance_arrows(g,0.07)
 			g.emo.banner=0
 			await physics_frame
 		assert(g.ended and g.hp>0 and b.history.size()==9 and b.level in [5,6,7])

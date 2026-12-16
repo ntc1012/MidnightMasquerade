@@ -9,6 +9,15 @@ out.mkdir(parents=True, exist_ok=True)
 with ZipFile(source / "Adventurer-1.5.zip") as archive:
     (out / "adventurer.png").write_bytes(archive.read("adventurer-v1.5-Sheet.png"))
 
+for pack, sheet in [("Bow", "bow"), ("Hand-Combat", "hand-combat")]:
+    path = source / f"Adventurer-{pack}.zip"
+    if path.exists():
+        with ZipFile(path) as archive:
+            (out / f"{sheet}.png").write_bytes(archive.read(f"adventurer-{sheet}-Sheet.png"))
+for i, name in enumerate(["File.png", "File (1).png", "File 2022.png"]):
+    if (source / name).exists():
+        (out / f"steel{i}.png").write_bytes((source / name).read_bytes())
+
 audio = source / "FREE_01_Fantasy_RPG_Magic_Starter_Kit_200_WAV.zip"
 if audio.exists():
     with ZipFile(audio) as archive:

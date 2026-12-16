@@ -1,11 +1,11 @@
 extends Node
 const Paper=preload("res://scripts/paper.gd")
-const SPEED=[1.0,1.48]
-const REACH=[83,111]
-const ATK=[[1,1,3],[3,3,5]]
-const NAMES=["Short Sword","Greatsword"]
+const SPEED=[1.0,1.48,0.72,1.32,0.86]
+const REACH=[83,111,62,440,54]
+const ATK=[[1,1,3],[3,3,5],[1,1,2],[2,2,4],[1,2,3]]
+const NAMES=["Short Sword","Greatsword","Twin Blades","Longbow","Iron Fists"]
 const STOCK=["Hot noodles","Honing stone","Star ink"]
-const BENEFIT=["Restore 3 HP","+1 melee damage","+3 skill damage"]
+const BENEFIT=["Restore 3 HP","+1 weapon damage","+3 skill damage"]
 const COST=[10,18,14]
 var g
 var graph=[]
@@ -115,7 +115,7 @@ func handle(k):
 	match panel:
 		"weapon":
 			if k==KEY_V:g.visual.switch_actor(g.actor)
-			if i in [0,1]:
+			if i>=0 and i<NAMES.size():
 				g.gear=i
 				visit()
 		"level":

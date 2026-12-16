@@ -97,3 +97,9 @@ Giấy phép đi kèm nằm ở `art/cast/public-license.pdf` (Legacy Collection
 
 - Added 29 PVFX Foundry strips for Wind, Shadow, Holy, Venom and Tide. See `fx/LICENSE.txt` and `scripts/fxdata.gd`.
 - Optional local set now totals 32 Quintino Pixels icons and 24 Fantasy RPG Magic clips. Re-run `tools/import_skills.py` to refresh `art/local_trial/skills/`. Each element has four icons and three sounds. The portable build uses PVFX frames and built-in sounds.
+
+## Weapon Overhaul v0.17.0
+
+- Optional Adventurer Bow and Hand Combat by rvros. The local importer copies the original sheets to `art/local_trial/combat/`. The game uses unarmed poses under a separate blade layer.
+- User-supplied `File.png`, `File (1).png` and `File 2022.png` provide three local 6 by 5 sheets of 32 px weapon sprites. The base and eight elemental variants per blade family are mapped in `scripts/performance.gd`. Source sheets remain local.
+- The game draws fallback weapons, arrows, bow and fist emblems in code.

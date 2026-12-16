@@ -375,25 +375,37 @@ func strike():
 		message("ONE MORE!")
 	var reach=book.REACH[w] + (15 if combo==2 else 0)
 	play("ring%d"%w,-13 if critical else -18)
+	if w==3:
+		combat.shoot(self,origin,power,critical)
+		return
 	var sweep=w==1 and (combo==2 or combat.charged)
 	var anchor=reach*0.48
 	if sweep:
 		combat.shock=0.28
 		combat.impact_at=hero.position
 		effect("hammer-smash",hero.position+Vector2(face*54,0),1.35,1.85).scale.x*=face
-	var slash=fx(DATA.WEAPON_START+w,origin+Vector2(face*anchor,0),face,2.8 if w==0 else 2.1)
+	var slash=effect("clash-sparks",origin+Vector2(face*anchor,0),1.0,2.2) if w==4 else fx(DATA.WEAPON_START+w,origin+Vector2(face*anchor,0),face,2.8 if w==0 else 2.1)
 	if combo==1:slash.scale.y*=-1
 	if visual.adventurer:
 		slash.z_index=2
 		slash.self_modulate=Color(1.25,1.2,1.1,0.65)
+	if cards.slots[0]>=0:slash.self_modulate=stage.weapon_color()*1.4
 	for m in mobs.duplicate():
 		var diff=m.a.position-origin
 		if diff.x*face < (-reach if sweep else -18) or diff.x*face>reach or abs(diff.y)>(76 if sweep else 50):continue
 		var knock=(signf(diff.x) if sweep else face)*(27 if combo==2 else 7)
-		harm(m,power,knock,combo==2 or w==1 or combat.charged,critical,true)
+		if w==2:
+			knock=0
+			if combo==2 or combat.charged:
+				harm(m,1,0,false,false,true)
+				if not m in mobs:continue
+		if w==4:
+			knock=face*55 if combo==2 or combat.charged else 0
+		var extra=2 if w==4 and m.guard<=0 else 0
+		harm(m,power+extra,knock,combo==2 or w==1 or combat.charged,critical,true)
 
 
-func harm(m,power,push,heavy,critical=false,melee=false,poison=false):
+func harm(m,power,push,heavy,critical=false,melee=false,poison=false,direction=0):
 	if not (m in mobs):return
 	if melee:
 		power+=cards.contact(self,m)
@@ -446,7 +458,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,poison=false):
 	if cracked and melee:
 		cards.gain(10)
 		if cards.slots[0]==5:cards.gain(24 if cards.evolved(0) else 12)
-	combat.register_hit(m.a.position,before-maxi(0,m.hp),critical,m.hp<=0,face)
+	combat.register_hit(m.a.position,before-maxi(0,m.hp),critical,m.hp<=0,direction if direction else face)
 	var force=clampf(power*0.005+(0.032 if heavy else 0.012)+(0.018 if critical else 0.0),0.017,0.09)
 	hit_stop(6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
 	shake=maxf(shake,force*66)
@@ -623,6 +635,7 @@ func _physics_process(dt):
 		if hp<=0:
 			combat.death=minf(1,combat.death+dt*2)
 			if visual.adventurer:
+				visual.restore(actor)
 				actor.frame=62+mini(6,int(7*combat.death))
 				actor.rotation=0
 				actor.scale=Vector2.ONE*visual.zoom
@@ -641,6 +654,8 @@ func _physics_process(dt):
 	combat.tick(self,dt)
 	emo.tick(self,dt)
 	cards.flare=maxf(0,cards.flare-dt)
+	combat.advance_arrows(self,dt)
+	if ended or book.panel!="":return
 	cards.tick(self,dt)
 	if ended or book.panel!="":return
 	shake=move_toward(shake,0,dt*29)
@@ -749,7 +764,7 @@ func _physics_process(dt):
 		if int(stride*2)>old:play("step",-20)
 		frame=int(stride*15)%15
 	frame=clampi(frame,0,14)
-	actor.frame=visual.pose(self,row,frame)
+	visual.display(self,row,frame)
 	actor.flip_h=face<0
 	combat.pose(self)
 	actor.scale*=visual.zoom

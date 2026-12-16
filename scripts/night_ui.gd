@@ -93,28 +93,43 @@ func hero_preview():
 	var tick=int(Time.get_ticks_msec()/140)
 	var frame=tick%4 if v.adventurer else (10+tick%10 if v.texture else tick%8)
 	var src=Vector2(frame%g.actor.hframes,int(frame/g.actor.hframes))*cell
-	var scale_factor=3 if v.texture else 5
-	var origin=Vector2(320,226-v.foot*scale_factor)
-	g.hud.draw_circle(Vector2(320,181),61,Color("110f24cf"))
-	g.hud.draw_arc(Vector2(320,181),61,0,TAU,64,Color("cca676"),1)
+	var scale_factor=2 if v.texture else 3
+	var origin=Vector2(58,75-v.foot*scale_factor)
+	g.hud.draw_circle(Vector2(58,48),37,Color("110f24cf"))
+	g.hud.draw_arc(Vector2(58,48),37,0,TAU,48,Color("cca676"),1)
 	g.hud.draw_texture_rect_region(sheet,Rect2((origin-cell*scale_factor/2).round(),cell*scale_factor),Rect2(src,cell))
-	center(245,264,150,v.credit().split("   /")[0],12,GOLD)
+
+func arsenal(b):
+	var hues=[JADE,GOLD,"ff8b9b","90cafe","deacff"]
+	var traits=["Air combos","Rear sweep","Double hit","Piercing shot","Guard punish"]
+	var cues=["Fast cuts","Heavy blows","Rapid cuts","Long range","Knockback"]
+	for i in b.NAMES.size():
+		var x=12+124*i
+		var tint=hues[i]
+		g.rect(x,99,116,185,"211932")
+		g.rect(x+4,103,108,177,"171327")
+		g.rect(x,99,116,3,tint)
+		g.rect(x+9,110,20,19,tint)
+		center(x+9,124,20,str(i+1),12,"211533")
+		g.hud.draw_circle(Vector2(x+58,162),36,Color("0c0c1e"))
+		g.hud.draw_arc(Vector2(x+58,162),36,0,TAU,48,Color(tint,0.32),1)
+		var offset=[Vector2(-17,16),Vector2(-18,18),Vector2(-9,23),Vector2(4,0),Vector2.ZERO][i]
+		g.stage.emblem(g.hud,i,Vector2(x+58,162)+offset,[-0.8,-0.8,-0.26,0.28,0.18][i],[1.6,1.9,1.47,1.16,1.55][i],-1,Color(tint))
+		center(x,219,116,b.NAMES[i],13,tint)
+		center(x,243,116,traits[i],11)
+		center(x,262,116,cues[i],10,"b7aaca")
 
 func pick():
 	var b=g.book
 	var a=g.cards
-	var num=b.exits().size() if b.panel=="route" else (2 if b.panel=="weapon" else 3)
+	var num=b.exits().size() if b.panel=="route" else (b.NAMES.size() if b.panel=="weapon" else 3)
 	match b.panel:
 		"weapon":
 			g.hud.draw_texture_rect(MIRROR,Rect2(0,0,640,360),false)
 			backdrop("Choose your weapon","MIDNIGHT MASQUERADE     /     NIGHT %05d"%g.run_id)
 			hero_preview()
-			for i in 2:
-				var x=card(i,2,[JADE,GOLD][i],b.NAMES[i],["Fast three-hit cuts","Finisher sweeps behind"][i],["Quick aerial chains","Double guard damage"][i])
-				g.hud.draw_set_transform(Vector2(x,155),-0.65,Vector2(2.3,2.3))
-				g.hud.draw_texture_rect_region(g.stage.weapons,Rect2(-28,-16,64,32),Rect2(i*64,0,64,32))
-				g.hud.draw_set_transform(Vector2.ZERO)
-			center(0,320,640,"Press 1 or 2     /     This weapon stays with you for the whole night",12)
+			arsenal(b)
+			center(0,320,640,"Press 1 to 5     /     This weapon stays with you for the whole night",12)
 			center(0,346,640,("V   Change hero      /      " if g.visual.outfits.size()>1 else "")+g.visual.credit(),10,GOLD)
 		"level":
 			backdrop("Choose an element","LEVEL %d     /     %d PICK%s LEFT"%[b.level,b.pending,"S" if b.pending>1 else ""])

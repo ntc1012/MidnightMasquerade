@@ -12,6 +12,10 @@ var adventurer=false
 var outfits=[]
 var selected=0
 var cast_time=0.0
+var hands:Texture2D
+var bow:Texture2D
+var action=false
+var palm=Vector2.ZERO
 
 func _init():
 	if ResourceLoader.exists(ADVENTURER):
@@ -20,6 +24,12 @@ func _init():
 		sheet.atlas=load(ADVENTURER)
 		sheet.region=Rect2(0,0,350,592)
 		outfits.append(sheet)
+		var dir=ADVENTURER.get_base_dir()+"/"
+		if ResourceLoader.exists(dir+"hand-combat.png"):
+			hands=AtlasTexture.new()
+			hands.atlas=load(dir+"hand-combat.png")
+			hands.region=Rect2(0,0,350,370)
+		if ResourceLoader.exists(dir+"bow.png"):bow=load(dir+"bow.png")
 	if ResourceLoader.exists(PATH):outfits.append(load(PATH))
 
 func configure(sprite):
@@ -43,6 +53,43 @@ func switch_actor(sprite):
 func credit():
 	if adventurer:return "Adventurer   /   rvros"
 	return "Male Hero   /   Ozzbit Games" if texture else "Soldier"
+
+func restore(sprite):
+	if not action:return
+	action=false
+	configure(sprite)
+
+func display(g,row,step):
+	var s=g.actor
+	var shooting=g.gear==3
+	var source=bow if shooting else hands
+	if not adventurer or not source or row not in [5,8,9] or g.combat.diving:
+		restore(s)
+		if adventurer and g.combat.diving:s.frame=20
+		elif adventurer and row==7:s.frame=26+mini(2,int(step/5))
+		elif adventurer and row in [5,8,9] and (g.gear>=2 or g.stage.has_steel()):s.frame=8+int(step*6/15)
+		else:s.frame=pose(g,row,step)
+		return
+	if not action or s.texture!=source:
+		action=true
+		s.frame=0
+		s.texture=source
+		s.hframes=4 if shooting else 7
+		s.vframes=4 if shooting else 10
+	if shooting:
+		var start=9 if g.combat.aerial else 0
+		var end=14 if g.combat.aerial else 8
+		var release=12 if g.combat.aerial else 5
+		s.frame=start+int((release-start)*step/5.0) if step<5 else release+int((end-release+1)*(step-5)/10.0)
+		if g.combat.holding:s.frame=3
+		palm=Vector2(9,0)
+	else:
+		var part=2 if g.combat.charged else g.combo
+		var sequence=[[0,1,2,3],[4,5,6,7],[8,9,10,11,12]][part]
+		if g.gear==4 and part==2:sequence=[15,16,17,18,19,20]
+		var index=int(step*0.4) if step<5 else 2+int((step-5)*(sequence.size()-2)/10.0)
+		s.frame=sequence[index]
+		palm=Vector2([3,6,15,7,3,6,16,7,2,5,12,8,5][s.frame] if s.frame<13 else 6,3 if index!=2 else 1)
 
 func baked(frame):
 	if adventurer:return frame in range(42,59) or frame>=96 or frame in range(85,93)
@@ -103,13 +150,14 @@ func pose(g,row,step):
 			if g.combat.holding:return 40
 			# The free sheet has one baked sword arc. Other gear uses
 			# the game's separate overlay so it never shows two weapons.
-			if g.family()!=0:return 30+int(step*9/14)
+			if g.family()!=0 or g.stage.has_steel():return 30+int(step*9/14)
 			if step<5:return 40
 			return [60,61,61,62,70,70,71,71,72,73][step-5]
 		6,7:return 40
 	return 10+int(clock*8)%10
 
 func anchors(frame):
+	if action:return Vector4(0,-7,palm.x,palm.y)
 	if adventurer:
 		if frame in [24,25,26,27,28]:return Vector4(4,6,3,10)
 		if frame>=8 and frame<=13:return Vector4(4,-6,4,3)

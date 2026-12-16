@@ -1,6 +1,11 @@
 extends Node2D
 var ui=preload("res://scripts/night_ui.gd").new()
-const weapons=preload("res://art/weapons_8.png")
+var steel=[]
+# Columns are base, Ember, Frost, Storm, Wind, Shadow, Holy, Venom and Tide.
+const SKINS=[
+	[7,0,1,9,18,11,22,2,5],
+	[7,3,9,17,14,11,4,2,20],
+	[12,28,20,22,6,13,10,19,5]]
 var game
 var music=AudioStreamPlayer.new()
 var track=""
@@ -10,6 +15,9 @@ var splash=0.0
 
 func initialize(g):
 	game=g
+	for i in 3:
+		var path="res://art/local_trial/combat/steel%d.png"%i
+		steel.append(load(path) if ResourceLoader.exists(path) else null)
 	z_index=6
 	g.add_child(self)
 	add_child(music)
@@ -66,49 +74,79 @@ func _draw():
 	if game.ended and game.hp<=0:return
 	game.emo.costume(self,game)
 	var a=game.actor
-	var origin=game.hero.position
-	var sign_x=game.face
-	var anchors=game.visual.anchors(a.frame)
-	var palm=origin+a.transform*Vector2(anchors.z*sign_x,anchors.w)
-	var tone=Color(game.emo.tone())
-	if game.visual.baked(a.frame):return
-	var p=clampf(1.0-game.swing/game.duration,0,1)
 	var w=game.family()
-	var long=w in [3,4,5,7]
-	var angle=-0.83 if long else 0.7
+	if not game.visual.action and game.visual.baked(a.frame):return
+	var anchors=game.visual.anchors(a.frame)
+	var palm=game.hero.position+a.transform*Vector2(anchors.z*game.face,anchors.w)
+	var active=game.swing>0
+	var p=clampf(1.0-game.swing/game.duration,0,1)
+	var angle=0.64+0.04*sin(game.time*5)
 	if game.combat.diving:angle=1.52
 	elif game.combat.holding:angle=-2.15+0.05*sin(game.time*26)
-	elif game.swing>0:
-		angle=game.combat.angle(w,p,game.combo)
+	elif active:angle=game.combat.angle(w,p,game.combo)
 	elif game.dash>0:angle=2.96
-	elif not game.hero.is_on_floor():angle=-1.8 if long else 0.85
-	else:angle+=0.055*sin(game.time*5)
-	var v=Vector2(cos(angle)*sign_x,sin(angle))
-	var n=v.orthogonal()
-	var length=[39,55,26,51,62,73,46,56][w]
-	var active=game.swing>0 and p>0.16 and p<0.62
-	if active:
-		if game.combat.charged:tone=Color("ffce69")
-		if w in [3,5]:length+=int((32 if w==3 else 55)*sin(PI*clampf((p-0.16)/0.46,0,1)))
-		if w==6:draw_arc(origin-Vector2(0,32),74,0,TAU,32,Color(tone,0.5),2)
-		if w==2:
-			draw_arc(palm-Vector2(sign_x*13,0),32,-1.6 if sign_x>0 else 1.6,1.5 if sign_x>0 else 4.7,16,tone,2)
-	var span=[24,36,15,31,39,36,33,27][w] if not active else [22,36,18,28,35,35,29,31][w]
-	var end=palm+v*length
-	draw_set_transform(palm,angle*sign_x,Vector2(sign_x*length/float(span),1.0))
-	draw_texture_rect_region(weapons,Rect2(-13,-16,64,32),Rect2(w*64,32 if active else 0,64,32))
-	if w==2:draw_texture_rect_region(weapons,Rect2(-19,-9,64,32),Rect2(128,0,64,32))
+	elif not game.hero.is_on_floor():angle=-1.8
+	var color=weapon_color()
+	var rank=game.cards.evolved(0)
+	var el=game.cards.slots[0]
+	var base=Transform2D(0,Vector2(game.face,1),0,palm)
+	draw_set_transform_matrix(base)
+	if w==3 and game.visual.action:
+		if el>=0:draw_circle(Vector2.ZERO,5 if rank else 3,color)
+	elif w==4:
+		if not game.visual.action and not game.visual.adventurer:emblem(self,w,Vector2.ZERO,0,0.45,el,color,base)
+		if el>=0 or active:draw_arc(Vector2.ZERO,9 if rank else 6,0,TAU,12,color,2)
+	else:
+		var size=[1.12,1.55,0.85,0.74,1.0][w]
+		emblem(self,w,Vector2.ZERO,0 if w==3 else angle,size,el,color,base)
+		if active and w<3:
+			draw_arc(Vector2.ZERO,34*size,angle-1.0,angle,18,Color(color,0.65),4 if rank else 2)
+	if rank:
+		for i in 4:
+			var phase=game.time*3+i*PI/2
+			draw_rect(Rect2(Vector2(cos(phase)*14,sin(phase)*8),Vector2(3,3)),color)
 	draw_set_transform(Vector2.ZERO)
-	if active and w==7:
-		var target=origin+Vector2(202*sign_x,-32)
-		draw_line(end,target,Color(tone,0.64),3)
-		draw_circle(target,4,tone)
-	if active:
-		var trail=Color(tone,0.55)
-		if long:draw_line(end-v*38+n*5,end+n*5,trail,2)
-		else:
-			var center=angle if sign_x==1 else PI-angle
-			draw_arc(palm,length-3,center-1.15*sign_x,center,18,trail,3)
+
+func has_steel():
+	return game.gear<3 and steel[game.gear]!=null
+
+func weapon_color():
+	var el=game.cards.slots[0]
+	return Color(game.cards.COLORS[el]) if el>=0 else Color(game.emo.tone())
+
+# A shared local coordinate system keeps the grip fixed as a blade rotates.
+func emblem(c,w,at,angle,size,el,color,base=Transform2D.IDENTITY):
+	var local=base*Transform2D(angle,Vector2.ONE*size,0,at)
+	c.draw_set_transform_matrix(local)
+	if w<3:
+		for i in (2 if w==2 else 1):
+			var grip=local*Transform2D(-0.92*i,Vector2(-6*i,-7*i))
+			if steel[w]:
+				c.draw_set_transform_matrix(grip*Transform2D(3*PI/4,Vector2.ZERO))
+				var id=SKINS[w][el+1]
+				c.draw_texture_rect_region(steel[w],Rect2(-26,-26,32,32),Rect2(id%6*32,int(id/6)*32,32,32))
+			else:
+				c.draw_set_transform_matrix(grip)
+				c.draw_line(Vector2(-7,0),Vector2(5,0),Color("ae6b46"),4)
+				c.draw_line(Vector2(4,-7),Vector2(4,7),Color("ffd481"),3)
+				c.draw_colored_polygon(PackedVector2Array([Vector2(6,-3),Vector2(29,-3),Vector2(37,0),Vector2(29,3),Vector2(6,3)]),color)
+				c.draw_line(Vector2(6,-1),Vector2(31,-1),Color.WHITE,1)
+			c.draw_set_transform_matrix(grip)
+			if el>=0:c.draw_line(Vector2(6,0),Vector2(32,0),Color(color,0.42),2)
+	elif w==3:
+		c.draw_arc(Vector2(-24,0),30,-1.12,1.12,12,Color("d99658"),4)
+		for side in [-1,1]:
+			c.draw_line(Vector2(-11,side*27),Vector2(-20,0),Color.WHITE,1)
+			c.draw_line(Vector2(19,0),Vector2(12,5*side),color,3)
+		c.draw_line(Vector2(-20,0),Vector2(18,0),color,2)
+	else:
+		c.draw_rect(Rect2(-16,-11,29,25),Color("944b41"))
+		c.draw_rect(Rect2(-15,3,26,8),color)
+		for i in 4:
+			c.draw_rect(Rect2(-16+i*8,-15+abs(i-1)*2,7,15),color)
+			c.draw_rect(Rect2(-15+i*8,-14+abs(i-1)*2,5,3),Color.WHITE)
+		c.draw_rect(Rect2(-20,-3,11,10),color)
+	c.draw_set_transform_matrix(base)
 
 func overlay():ui.overlay(game)
 

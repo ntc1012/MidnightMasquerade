@@ -2,7 +2,7 @@ extends RefCounted
 
 const CHARGE_TIME=0.72
 const PITCH=[1.0,0.68,1.48,1.26,0.82,1.13,0.75,1.33]
-const TIMING=[0.26,0.39,0.22,0.25,0.34,0.31,0.36,0.29]
+const TIMING=[0.26,0.39,0.22,0.45,0.27,0.31,0.36,0.29]
 var holding=false
 var charge=0.0
 var charged=false
@@ -12,6 +12,7 @@ var aerial=false
 var shock=0.0
 var impact_at=Vector2.ZERO
 var bursts=[]
+var arrows=[]
 var death=0.0
 var impact_at_tick=-1
 var break_at_tick=-1
@@ -43,6 +44,7 @@ func reset():
 	shock=0
 	dive_recovery=0
 	bursts.clear()
+	arrows.clear()
 
 func start_charge(g):
 	if g.swing>0 or diving or g.hurt>0 or g.dash>0 or not g.hero.is_on_floor():return
@@ -90,6 +92,31 @@ func land(g):
 		if absf(d.x)<=96 and d.y>=-80 and d.y<=5:
 			g.harm(m,3+g.book.bonus,signf(d.x)*32,true,false,true)
 
+func shoot(g,origin,power,crit):
+	var pierce=charged or g.combo==2
+	arrows.append({"at":origin,"dir":g.face,"left":g.book.REACH[3],"power":power,
+		"crit":crit,"pierce":pierce,"seen":[],"tone":g.stage.weapon_color()})
+
+func advance_arrows(g,dt):
+	for arrow in arrows.duplicate():
+		var travel=minf(arrow.left,dt*580)
+		var start=arrow.at
+		arrow.at.x+=arrow.dir*travel
+		arrow.left-=travel
+		var contacts=[]
+		for m in g.mobs:
+			var gap=m.a.position-start
+			if absf(gap.y-14)>34 or gap.x*arrow.dir < -14 or gap.x*arrow.dir>travel+14:continue
+			if m.a.get_instance_id() not in arrow.seen:contacts.append(m)
+		contacts.sort_custom(func(a,b):return (a.a.position.x-b.a.position.x)*arrow.dir<0)
+		for m in contacts:
+			if not arrow.pierce:arrows.erase(arrow)
+			arrow.seen.append(m.a.get_instance_id())
+			g.harm(m,arrow.power,arrow.dir*9,arrow.pierce,arrow.crit,true,false,arrow.dir)
+			if g.ended or g.book.panel!="":return
+			if not arrow.pierce:break
+		if arrow.left<=0:arrows.erase(arrow)
+
 func tick(g,dt):
 	if holding:
 		if not g.hero.is_on_floor():cancel()
@@ -108,6 +135,13 @@ func register_hit(at,amount,crit,dead,direction):
 	if bursts.size()>32:bursts.pop_front()
 
 func draw(c,g):
+	for arrow in arrows:
+		var v=Vector2(arrow.dir,0)
+		var tip=arrow.at
+		c.draw_line(tip-v*38,tip,Color(arrow.tone,0.45),4 if arrow.pierce else 2)
+		c.draw_line(tip-v*22,tip,Color.WHITE,1)
+		for side in [-1,1]:
+			c.draw_line(tip-v*6+Vector2(0,side*4),tip,arrow.tone,2)
 	var mid=g.hero.position-Vector2(0,32)
 	var gold=Color("ffce69")
 	var tone=Color(g.emo.tone())

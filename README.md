@@ -1,9 +1,14 @@
-# Midnight Masquerade v0.16.0 | Elemental Evolution
+# Midnight Masquerade v0.17.0 | Weapon Overhaul
 
 Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godot`, bấm F5 và chọn một vũ khí dùng suốt lượt. Tên thư mục lưu cũ được giữ nguyên.
 
 - **1 · Short Sword** đánh nhanh và dễ nối combo trên không.
 - **2 · Greatsword** chậm hơn, tầm xa hơn, trừ hai điểm guard. Đòn thứ ba và đòn tích lực quét cả phía sau.
+- **3 · Twin Blades** đánh nhanh nhất. Đòn thứ ba và đòn tích lực chạm hai lần, mỗi lần kích hoạt hiệu ứng thẻ đòn đánh.
+- **4 · Longbow** bắn tên ngang theo hướng nhìn. Đòn thứ ba và đòn tích lực xuyên nhiều mục tiêu.
+- **5 · Iron Fists** tầm ngắn, cộng 2 sát thương lên địch vỡ giáp. Đòn cuối đẩy lùi mạnh.
+
+Thẻ đòn đánh đổi màu hiệu ứng và chọn mẫu kiếm theo nguyên tố khi có bộ ảnh cục bộ. Cấp II thêm các hạt sáng quanh tay.
 
 ## Một đêm ở chợ
 
@@ -43,6 +48,8 @@ Chú ý manh mối dưới thanh máu. Nhật ký lưu những cảm xúc đã k
 Game dùng Adventurer khi có gói cục bộ, sau đó ưu tiên Male Hero của Ozzbit Games (cá nhân phi thương mại). Khi có cả hai, nhấn V trước khi chọn vũ khí để đổi nhân vật. Nếu thiếu cả hai, game chạy độc lập bằng Soldier.
 
 Chạy `python tools/import_combat.py` để nhập `Adventurer-1.5.zip` và bốn lớp âm thanh từ `FREE_01_Fantasy_RPG_Magic_Starter_Kit_200_WAV.zip` nếu có. Thư mục nguồn mặc định là Downloads, có thể truyền thư mục khác làm đối số.
+
+Cùng công cụ nhập thêm `Adventurer-Bow.zip`, `Adventurer-Hand-Combat.zip`, `File.png`, `File (1).png` và `File 2022.png` nếu có trong thư mục nguồn. Thiếu bộ hình cục bộ vẫn chơi được cả năm vũ khí.
 
 Chạy `python tools/import_emotion.py` trước khi mở Godot để nhập thêm sprite và âm thanh từ Downloads. Có thể truyền đường dẫn thư mục khác làm đối số.
 
