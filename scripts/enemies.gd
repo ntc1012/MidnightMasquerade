@@ -235,8 +235,8 @@ func mark(c,m):
 
 func guide(g):
 	var b=g.book
-	var zone=b.dest if b.stop else g.zone
-	Paper.page(b,"FIELD NOTES",("NEXT  /  " if b.stop else "")+g.Routes.ZONES[zone].title.to_upper(),"1 ELITE PER FLOOR")
+	var zone=g.zone
+	Paper.page(b,"FIELD NOTES",("NEXT  /  " if b.stop else "")+g.Routes.ZONES[zone].title.to_upper(),"FOE PATTERNS")
 	var roster=ROSTER[zone]
 	for i in 4:
 		var y=58+i*47

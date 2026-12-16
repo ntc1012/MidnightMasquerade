@@ -11,6 +11,7 @@ func run():
 	change_scene_to_file("res://main.tscn")
 	await scene_changed
 	var g=current_scene
+	g.book.handle(KEY_1)
 	var ai=g.enemies
 	g.inv=100
 	g.book.handle(KEY_T)
@@ -22,8 +23,7 @@ func run():
 	for zone in ai.ROSTER:
 		clear_room(g)
 		g.enter(zone)
-		assert(g.mobs.filter(func(m):return m.mini).size()==1)
-		assert(g.mobs.filter(func(m):return m.trait>=0).size()==1)
+		assert(g.mobs.size()==g.layout.foes.size())
 		clear_room(g)
 		for i in 3:g.spawn_enemy(i,140+i*8)
 		g.spawn_enemy(0,180,true)
@@ -40,7 +40,8 @@ func run():
 				assert(m.pattern==ai.SECOND[zone] and m.wind<m.profile[4])
 				g.harm(m,1,0,false)
 				assert(m.state==1)
-				g.harm(m,1,0,true,m.weak)
+				m.guard=2
+				g.harm(m,1,0,true)
 				assert(m.state==3 and m.guard==0)
 		if zone in ["roofs","court"]:
 			var ally=g.mobs[0]

@@ -1,0 +1,231 @@
+extends RefCounted
+const Paper=preload("res://scripts/paper.gd")
+const SIGIL=preload("res://art/icons_gdd.png")
+const PORTRAITS=preload("res://art/portraits_sheet.png")
+const FLASH=preload("res://art/onemore_cutin.png")
+const MIRROR=preload("res://art/mirror.png")
+const GOLD="ffd58a"
+const JADE="79f5d5"
+const REWARDS={"coin":["Coin cache","+9 coins",5,GOLD],"xp":["Insight","+8 XP",1,JADE],"hunt":["Hunt","Restore 1 HP",3,"ff8f90"],"shop":["Auntie Ba","Spend coins",0,GOLD],"boss":["Madam Market","Final encounter",4,"ff819b"]}
+var g
+
+func text(x,y,s,size=11,c="fff0d5",width=-1,align=HORIZONTAL_ALIGNMENT_LEFT):
+	g.hud.draw_string(ThemeDB.fallback_font,Vector2(x,y),s,align,width,size,Color(c))
+
+func center(x,y,w,s,size=11,c="fff0d5"):
+	text(x,y,s,size,c,w,HORIZONTAL_ALIGNMENT_CENTER)
+
+func icon(x,y,id,size=32,row=2):
+	g.hud.draw_texture_rect_region(SIGIL,Rect2(x,y,size,size),Rect2(id*24,row*24,24,24))
+
+func reward_mark(kind,p,r):
+	var c=Color(REWARDS[kind][3])
+	var h=g.hud
+	h.draw_circle(p,r,Color("231b34"))
+	h.draw_arc(p,r,0,TAU,32,c,1.3)
+	match kind:
+		"coin":
+			h.draw_circle(p,r*0.69,c)
+			h.draw_circle(p,r*0.54,Color("b36233"))
+			h.draw_rect(Rect2(p-Vector2(0.11,0.32)*r,Vector2(0.22,0.64)*r),c)
+		"xp":
+			for dy in [0.15,0.62]:
+				h.draw_polyline(PackedVector2Array([p+Vector2(-0.5,dy)*r,p+Vector2(0,dy-0.52)*r,p+Vector2(0.5,dy)*r]),c,r*0.17)
+			h.draw_circle(p+Vector2(0,-0.68)*r,0.09*r,c)
+		"hunt":
+			for s in [-1,1]:
+				h.draw_line(p+Vector2(-0.57*s,-0.61)*r,p+Vector2(0.53*s,0.55)*r,c,r*0.16)
+				h.draw_line(p+Vector2(0.12*s,0.53)*r,p+Vector2(0.55*s,0.1)*r,c,r*0.12)
+		"shop":
+			h.draw_rect(Rect2(p-Vector2(0.55,0.1)*r,Vector2(1.1,0.68)*r),c)
+			h.draw_line(p+Vector2(-0.7,-0.34)*r,p+Vector2(0.7,-0.34)*r,c,r*0.32)
+		"boss":
+			h.draw_colored_polygon(PackedVector2Array([p+Vector2(-0.7,-0.5)*r,p+Vector2(-0.28,-0.1)*r,p+Vector2(0,-0.75)*r,p+Vector2(0.28,-0.1)*r,p+Vector2(0.7,-0.5)*r,p+Vector2(0.5,0.46)*r,p+Vector2(-0.5,0.46)*r]),c)
+
+func backdrop(title,sub):
+	g.rect(0,0,640,360,"0a0819c9")
+	center(0,34,640,sub,10,GOLD)
+	center(0,66,640,title,23)
+	g.rect(256,78,128,1,"c0836c")
+
+func card(i,count,tint,title,body,note):
+	var x=320-98*count+i*196+6
+	g.rect(x+3,100,184,190,"090814")
+	g.rect(x,96,184,190,"211932")
+	g.rect(x,96,184,3,tint)
+	g.rect(x+8,106,168,171,"19152a")
+	for side in [-1,1]:
+		var corner=x+(11 if side<0 else 173)
+		for edge in [-1,1]:
+			var y=109 if edge<0 else 274
+			g.hud.draw_polyline(PackedVector2Array([Vector2(corner-12*side,y),Vector2(corner,y),Vector2(corner,y-12*edge)]),Color(tint),1)
+	g.rect(x+15,113,21,21,tint)
+	center(x+15,128,21,str(i+1),12,"211533")
+	center(x,211,184,title,15,tint)
+	center(x,235,184,body,11)
+	center(x,260,184,note,10,"c0b1ce")
+	return x+92
+
+func pick():
+	var b=g.book
+	var a=g.cards
+	var num=b.exits().size() if b.panel=="route" else (2 if b.panel=="weapon" else 3)
+	match b.panel:
+		"weapon":
+			g.hud.draw_texture_rect(MIRROR,Rect2(0,0,640,360),false)
+			backdrop("Choose your weapon","MIDNIGHT MASQUERADE     /     NIGHT %05d"%g.run_id)
+			for i in 2:
+				var x=card(i,2,[JADE,GOLD][i],b.NAMES[i],["Fast three-hit cuts","Finisher sweeps behind"][i],["Quick aerial chains","Double guard damage"][i])
+				g.hud.draw_set_transform(Vector2(x,155),-0.65,Vector2(2.3,2.3))
+				g.hud.draw_texture_rect_region(g.stage.weapons,Rect2(-28,-16,64,32),Rect2(i*64,0,64,32))
+				g.hud.draw_set_transform(Vector2.ZERO)
+			center(0,320,640,"Press 1 or 2     /     This weapon stays with you for the whole night",12)
+			if g.visual.texture:center(0,346,640,"Male Hero   /   Ozzbit Games",10,GOLD)
+		"level":
+			backdrop("Choose an element","LEVEL %d     /     %d PICK%s LEFT"%[b.level,b.pending,"S" if b.pending>1 else ""])
+			for i in 3:
+				var slot=b.choices[i][0]
+				var el=b.choices[i][1]
+				var old=a.slots[slot]
+				var x=card(i,3,a.COLORS[el],a.ELEMENT[el]+"   "+a.SLOT[slot],a.EFFECT[slot][el],"Empty slot" if old<0 else "Replaces "+a.ELEMENT[old])
+				icon(x-24,130,[3,1,2][el],48)
+			center(0,322,640,"1   /   2   /   3       Equip a card      ·      One element per slot",12)
+		"route":
+			backdrop("Choose a passage","ROOM %02d  /  09     ·     %d COINS     ·     LV %d    %d / %d XP"%[b.depth+1,b.purse,b.level,b.xp,b.threshold()])
+			for i in num:
+				var room=b.exits()[i]
+				var info=REWARDS[room.reward]
+				var mini=room.kind=="mini"
+				var x=card(i,num,info[3],info[0],info[1],("Mini-boss   /   " if mini else "")+g.Routes.ZONES[room.zone].title)
+				if room.kind in ["shop","boss"]:
+					g.hud.draw_texture_rect_region(PORTRAITS,Rect2(x-32,114,64,80),Rect2(128 if room.kind=="shop" else 384,0,128,160))
+				else:reward_mark(room.reward,Vector2(x,152),25.0)
+			center(0,320,640,"Press 1 to face Madam Market" if num==1 else "Press the number of a passage to enter",12)
+
+func shop():
+	var b=g.book
+	Paper.page(b,"AUNTIE BA","NIGHT MARKET","%d COINS"%b.purse)
+	g.hud.draw_texture_rect_region(PORTRAITS,Rect2(48,81,128,160),Rect2(128,0,128,160))
+	for i in 3:
+		var y=73+58*i
+		var sold=i in b.bought
+		g.rect(191,y,393,51,"c9b18b" if sold else "f6dfb5")
+		Paper.text(b,204,y+20,str(i+1)+"     "+b.STOCK[i],13,Paper.RED)
+		Paper.text(b,232,y+39,b.BENEFIT[i],11)
+		Paper.text(b,501,y+28,"Sold" if sold else "%d coins"%b.COST[i],12,Paper.TEAL)
+	Paper.text(b,54,274,"HP   %d / 6      ·      "%g.hp+b.status,12)
+	Paper.keys(b,[["1 2 3","Buy"],["Enter","Next passage"]])
+
+func journal():
+	var b=g.book
+	var e=g.emo
+	Paper.page(b,"NIGHT JOURNAL","DISCOVERIES","%d / 3"%e.known.size())
+	for i in 3:
+		var y=63+i*78
+		var seen=i in e.known
+		g.rect(48,y,5,63,e.TONES[i] if seen else Paper.RULE)
+		Paper.text(b,69,y+17,e.NAMES[i] if seen else "Unknown",14,Paper.RED)
+		Paper.text(b,69,y+37,e.TRIGGERS[i] if seen else e.SIGNS[i],11,Paper.TEAL)
+		if seen:Paper.text(b,69,y+56,e.DEAL[i],12)
+	Paper.keys(b,[["I / Esc","Resume"]])
+
+func route_map():
+	var b=g.book
+	backdrop("The night market","YOUR PATH     /     #%05d"%g.run_id)
+	for depth in b.graph.size():
+		var layer=b.graph[depth]
+		for i in layer.size():
+			var p=Vector2(56+depth*66,163+(i-(layer.size()-1)*0.5)*56)
+			for link in layer[i].next:
+				var q=Vector2(p.x+66,163+(link-(b.graph[depth+1].size()-1)*0.5)*56)
+				g.hud.draw_line(p,q,Color(GOLD if b.history.size()>depth+1 and b.history[depth]==i and b.history[depth+1]==link else "59455e"),2)
+	for depth in b.graph.size():
+		var layer=b.graph[depth]
+		for i in layer.size():
+			var x=56+depth*66
+			var y=163+(i-(layer.size()-1)*0.5)*56
+			var here=depth==b.depth and i==b.index
+			g.rect(x-17,y-17,34,34,JADE if here else "3a2947")
+			reward_mark(layer[i].reward,Vector2(x,y),13.0)
+			if here:center(x-30,y+29,60,"YOU",9,JADE)
+	for i in 4:
+		var el=g.cards.slots[i]
+		center(20+i*150,280,150,g.cards.SLOT[i],11,GOLD)
+		center(20+i*150,298,150,"Empty" if el<0 else g.cards.ELEMENT[el],12)
+	center(0,338,640,"Tab   /   Resume",11)
+
+func overlay(game):
+	g=game
+	var b=g.book
+	var e=g.emo
+	var a=g.cards
+	if not e.full or e.banner<=0:
+		match b.panel:
+			"weapon","level","route":
+				pick()
+				return
+			"shop":
+				shop()
+				return
+			"journal":
+				journal()
+				return
+			"guide":
+				g.enemies.guide(g)
+				return
+			"map":
+				route_map()
+				return
+	if g.flash>0:g.rect(0,0,640,360,Color(1,0.1,0.15,g.flash))
+	g.rect(6,5,189,50,"120e20ed")
+	for i in 6:g.rect(13+i*23,14,20,7,"ff5466" if i<g.hp else "48344a")
+	text(155,22,"LV %d"%b.level,10,GOLD)
+	g.rect(13,28,174,3,"49405e")
+	g.rect(13,28,174.0*b.xp/b.threshold(),3,JADE)
+	text(13,46,"%d / %d XP       %d COINS"%[b.xp,b.threshold(),b.purse],10)
+	g.rect(435,5,199,50,"120e20ed")
+	text(444,21,"%02d / 09    "%(b.depth+1)+g.Routes.ZONES[g.zone].title.to_upper(),11,GOLD)
+	text(444,42,"K  "+("Empty" if a.slots[2]<0 else "%.1fs"%g.skill_cd if g.skill_cd>0 else a.ELEMENT[a.slots[2]])+"      U  "+("Empty" if a.slots[3]<0 else a.ELEMENT[a.slots[3]]+" %d%%"%a.energy),10)
+	if not g.mobs.is_empty() and g.mobs[0].boss:
+		g.rect(218,5,202,34,"110e21ed")
+		center(218,20,202,"MADAM MARKET",11,GOLD)
+		g.rect(227,27,184*g.mobs[0].hp/120.0,5,"ff5d7b")
+	elif g.notice_t>0:center(196,29,238,g.notice,12,GOLD)
+	if e.active>=0:
+		g.rect(6,58,140,20,"120e20ed")
+		text(13,72,e.NAMES[e.active].to_upper()+"    %.1fs"%e.remaining,11,e.tone())
+	else:
+		for i in 3:
+			if e.windows[i]>0:
+				g.rect(6,58,234,20,"120e20ed")
+				text(13,72,e.HINTS[i],10,e.TONES[i])
+				break
+	g.rect(0,326,640,34,"0d0a19ef")
+	center(0,339,640,"A D   Move      Space   Jump ×2      Shift   Dodge      J   Combo      L   Charge      S + J   Slam      K   Skill      U   Ultimate",10)
+	center(0,353,640,b.NAMES[g.gear]+"      /      Tab   Route & cards      I   Journal      T   Foes      M   Audio      R   Retry      N   New",10,JADE)
+	if e.banner>0 and e.active>=0:
+		var i=e.active
+		if e.full:
+			g.rect(0,0,640,360,"090718a9")
+			var slide=maxf(0,e.banner-1)*92
+			g.hud.draw_texture_rect(FLASH,Rect2(-slide,106,674,120),false,Color(e.tone()))
+			for side in [-1,1]:
+				for j in 4:
+					var p=Vector2(320+side*(212+j*38+slide),225)
+					var v=Vector2(side*48,-119)
+					var color=Color(e.tone(),0.6)
+					match i:
+						0:g.hud.draw_colored_polygon(PackedVector2Array([p,p+v,p+Vector2(side*18,-5)]),color)
+						1:g.hud.draw_arc(p+v/2,22+sin(e.banner*7)*9,0,TAU,24,color,2)
+						2:g.hud.draw_polyline(PackedVector2Array([p,p+v/2-Vector2(side*22,0),p+v]),color,4)
+			g.rect(0,224,640,50,"100c22")
+			g.rect(0,224,640,2,e.tone())
+			center(0,245,640,e.NAMES[i].to_upper()+"   /   DISCOVERED",16,e.tone())
+			center(0,264,640,e.DEAL[i],12)
+		else:
+			g.rect(200,68,240,25,"120e20ef")
+			center(200,86,240,e.NAMES[i].to_upper()+"   /   9s",13,e.tone())
+	if g.ended and (g.hp>0 or g.combat.death>=1):
+		backdrop("Night cleared" if g.hp>0 else "Night fallen","MIDNIGHT MASQUERADE")
+		center(0,173,640,"%d foes    /    Level %d    /    %d coins"%[g.kills,b.level,b.purse],18,GOLD)
+		center(0,223,640,"R   Replay this seed       N   New night",13,JADE)

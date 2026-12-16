@@ -38,7 +38,7 @@ func release(g):
 	if not holding:return
 	var full=charge>=CHARGE_TIME
 	cancel()
-	if g.ended or g.map_open or g.book.panel!="" or g.book.stop:return
+	if g.ended or g.book.panel!="" or g.book.stop:return
 	g.queued=0.18
 	g.try_attack()
 	if full and g.swing>0:
@@ -70,7 +70,7 @@ func land(g):
 	for m in g.mobs.duplicate():
 		var d=m.a.position-impact_at
 		if absf(d.x)<=96 and d.y>=-80 and d.y<=5:
-			g.harm(m,3+g.book.item()[1],signf(d.x)*32,true)
+			g.harm(m,3+g.book.bonus,signf(d.x)*32,true,false,true)
 
 func tick(g,dt):
 	if holding:
@@ -89,7 +89,7 @@ func register_hit(at,amount,crit,dead,direction):
 func draw(c,g):
 	var mid=g.hero.position-Vector2(0,32)
 	var gold=Color("ffce69")
-	var tone=Color(g.stage.TONES[g.mask])
+	var tone=Color(g.emo.tone())
 	if holding:
 		var ratio=charge/CHARGE_TIME
 		c.draw_arc(mid,32,-PI/2,TAU*ratio-PI/2,36,gold if ratio>=1 else tone,2)

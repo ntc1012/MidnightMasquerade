@@ -27,6 +27,7 @@ func run():
 	change_scene_to_file("res://main.tscn")
 	await scene_changed
 	var g=current_scene
+	g.book.handle(KEY_1)
 	for m in g.mobs:
 		m.home=1650
 		m.a.position.x=1650
@@ -63,7 +64,7 @@ func run():
 	assert(is_equal_approx(g.frozen,5.0/60))
 	g.harm(target,200,0,true)
 	assert(is_equal_approx(g.frozen,6.0/60))
-	g.book.refuge("court")
+	g.enter("court")
 	assert(g.frozen==0 and g.grace==0 and g.buffer==0)
 	print("PASS hit-stop tiers, non-stacking hits, buffered jump, coyote expiry and double jump")
 	g.queue_free()

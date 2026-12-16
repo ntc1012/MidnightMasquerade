@@ -14,6 +14,7 @@ func run():
 	change_scene_to_file("res://main.tscn")
 	await scene_changed
 	var g=current_scene
+	key(KEY_1)
 	var c=g.combat
 	for m in g.mobs:
 		m.a.position.x=1500
@@ -70,6 +71,13 @@ func run():
 	target.home=1500
 	await wait_frames(8)
 	key(KEY_X)
+	assert(g.family()==0)
+	key(KEY_N)
+	await scene_changed
+	g=current_scene
+	c=g.combat
+	key(KEY_2)
+	await wait_frames(8)
 	assert(g.family()==1)
 	key(KEY_SPACE)
 	await wait_frames(9)

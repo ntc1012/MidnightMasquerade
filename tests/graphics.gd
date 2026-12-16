@@ -6,7 +6,7 @@ func run():
 	change_scene_to_file("res://main.tscn")
 	await scene_changed
 	var g=current_scene
-	if g.stage.hub:g.stage.leave()
+	g.book.handle(KEY_1)
 	var measured=0
 	var frames=0
 	for zone in g.Routes.ZONES:
@@ -14,7 +14,6 @@ func run():
 		g.mobs.clear()
 		g.enter(zone)
 		g.inv=100
-		g.arts.colors=[Color(g.stage.TONES[0]),Color(g.stage.TONES[1])]
 		g.hero.position.x=760
 		g.framing.reset(g)
 		g.lighting.refresh()
@@ -26,13 +25,13 @@ func run():
 		for i in 180:
 			if i%45==0:
 				g.fx(g.DATA.ULTIMATE_START+(frames/180+int(i/45))%6,g.hero.position-Vector2(0,30))
-				g.arts.source=g.hero.position
-				g.arts.span=0.6
-				g.arts.flare=0.6
+				g.cards.source=g.hero.position
+				g.cards.span=0.6
+				g.cards.flare=0.6
 			await process_frame
 		measured+=Time.get_ticks_usec()-start
 		frames+=180
-	g.book.refuge("court")
+	g.book.stop=true
 	g.lighting.refresh()
 	assert(not g.lighting.visible)
 	print("PASS five environments, lights, effects and rest mode")

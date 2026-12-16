@@ -99,7 +99,7 @@ func _process(_dt):
 	refresh()
 
 func refresh():
-	visible=not g.stage.hub and not g.book.stop
+	visible=g.book.panel!="weapon" and not g.book.stop
 	if not visible:return
 	var corner=g.cam.position-Vector2(400,225)
 	grade.position=corner-Vector2(20,20)
@@ -110,18 +110,18 @@ func refresh():
 		var lamp=lamps[i]
 		lamp.visible=absf(lamp.position.x-g.cam.position.x)<560
 		var pulse=maxf(0.0,1.0-absf(g.hero.position.x-lamp.position.x)/250.0)*g.stage.splash
-		lamp.color=tint.lerp(Color(g.stage.TONES[g.mask]),pulse)
+		lamp.color=tint.lerp(Color(g.emo.tone()),pulse)
 		lamp.energy=1.28+0.12*sin(g.time*4+i*7)+pulse*1.8
-	wave.visible=g.arts.flare>0
+	wave.visible=g.cards.flare>0
 	copy.visible=wave.visible
 	if wave.visible:
 		wave.position=grade.position
-		wave.material.set_shader_parameter("center",(g.arts.source-corner)/Vector2(800,450))
-		wave.material.set_shader_parameter("progress",1.0-g.arts.flare/g.arts.span)
-		wave.material.set_shader_parameter("hue",Color(g.stage.TONES[g.mask]))
+		wave.material.set_shader_parameter("center",(g.cards.source-corner)/Vector2(800,450))
+		wave.material.set_shader_parameter("progress",1.0-g.cards.flare/g.cards.span)
+		wave.material.set_shader_parameter("hue",Color(g.emo.tone()))
 	if g.dash>0 and g.time-last_sample>0.028:
 		last_sample=g.time
-		trail.append([g.time,g.actor.global_transform,g.actor.texture,g.actor.frame,g.actor.flip_h,Color(g.stage.TONES[g.mask])])
+		trail.append([g.time,g.actor.global_transform,g.actor.texture,g.actor.frame,g.actor.flip_h,Color(g.emo.tone())])
 	while not trail.is_empty() and g.time-trail[0][0]>0.2:trail.pop_front()
 	queue_redraw()
 	front.queue_redraw()

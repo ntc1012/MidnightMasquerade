@@ -1,61 +1,31 @@
 extends SceneTree
-
 func _initialize():run.call_deferred()
-
-func key(code):
-	var event=InputEventKey.new()
-	event.physical_keycode=code
-	event.pressed=true
-	current_scene._input(event)
-
 func run():
 	change_scene_to_file("res://main.tscn")
 	await scene_changed
 	var g=current_scene
 	var b=g.book
-	key(KEY_I)
-	assert(b.panel=="bag")
-	b.cursor=0
-	key(KEY_W)
-	assert(b.cursor==b.bag.size()-1)
-	key(KEY_S)
-	assert(b.cursor==0)
-	key(KEY_ESCAPE)
-	b.refuge("court")
-	key(KEY_T)
-	assert(b.panel=="guide" and b.dest=="court")
-	await process_frame
-	key(KEY_T)
-	g.hero.position.x=389
-	key(KEY_E)
-	assert(b.panel=="shop")
-	var count=b.bag.size()
-	b.purse=b.cost-1
-	key(KEY_E)
-	assert(b.panel=="shop" and b.bag.size()==count and not b.used[2])
-	await process_frame
-	b.purse=b.cost
-	key(KEY_E)
-	assert(b.panel=="bag" and b.cursor==count and b.purse==0 and b.used[2])
-	await process_frame
-	key(KEY_ENTER)
-	assert(b.panel=="" and b.item()==b.offer)
-	key(KEY_P)
-	assert(b.panel=="arts")
-	var a=g.arts
-	a.points=0
-	key(KEY_D)
-	var id=g.pair[a.selected]
-	key(KEY_E)
-	assert(a.ranks[id]==0)
-	a.points=2
-	key(KEY_E)
-	key(KEY_R)
-	assert(a.ranks[id]==2 and a.echo[id] and a.points==0)
-	await process_frame
-	key(KEY_ESCAPE)
-	assert(b.panel=="")
-	print("PASS Paper UI inventory, upcoming zone, funds, purchase, equip and mask paths")
-	g.queue_free()
-	for i in 4:await process_frame
+	b.handle(KEY_1)
+	for k in [KEY_I,KEY_TAB,KEY_T]:
+		b.handle(k)
+		assert(b.panel!="")
+		b.handle(KEY_ESCAPE)
+	b.depth=2
+	b.index=2
+	b.visit()
+	assert(b.panel=="shop" and g.mobs.is_empty())
+	g.hp=1
+	b.handle(KEY_1)
+	assert(g.hp==1)
+	b.purse=42
+	b.handle(KEY_1)
+	b.handle(KEY_1)
+	b.handle(KEY_2)
+	b.handle(KEY_3)
+	assert(b.purse==0 and g.hp==4 and b.bonus==1 and b.magic==3)
+	b.handle(KEY_ENTER)
+	assert(b.panel=="route" and b.exits().size()==2)
+	b.handle(KEY_1)
+	assert(b.panel=="" and not b.stop and g.mobs.back().mini)
+	print("PASS Auntie Ba, prices, sold stock and passages")
 	quit()

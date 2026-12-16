@@ -6,6 +6,7 @@ func run():
 	change_scene_to_file("res://main.tscn")
 	await scene_changed
 	var g=current_scene
+	g.book.handle(KEY_1)
 	var textures={}
 	for zone in g.enemies.ROSTER:
 		g.enter(zone)

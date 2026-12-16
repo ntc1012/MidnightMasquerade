@@ -1,0 +1,47 @@
+extends SceneTree
+func _initialize():run.call_deferred()
+func run():
+	change_scene_to_file("res://main.tscn")
+	await scene_changed
+	var g=current_scene
+	var b=g.book
+	assert(b.panel=="weapon")
+	b.handle(KEY_2)
+	b.gain(107)
+	assert(b.pending==3 and b.level==4 and b.xp==2)
+	var clock=g.time
+	var pos=g.mobs[0].a.position
+	for i in 10:await physics_frame
+	assert(clock==g.time and pos==g.mobs[0].a.position)
+	for n in 3:
+		assert(b.choices.size()==3 and b.panel=="level")
+		var first=b.choices.front()
+		assert(g.cards.slots[first[0]]==-1)
+		b.handle(KEY_1)
+		assert(g.cards.slots[first[0]]==first[1])
+	assert(b.panel=="" and b.pending==0 and g.gear==1)
+	print("PASS frozen level queue and three consecutive picks")
+	for i in 3:
+		for j in 4:
+			g.cards.equip([j,i])
+			assert(g.cards.slots[j]==i)
+		var t=g.mobs[0]
+		t.a.position=g.hero.position
+		t.hp=999
+		g.skill_cd=0
+		g.cards.cast(g,false)
+		var hp=t.hp
+		assert(hp<999 and g.skill_cd==4.0)
+		g.cards.cast(g,false)
+		assert(t.hp==hp)
+		g.cards.energy=100
+		g.cards.cast(g,true)
+		assert(t.hp<hp and g.cards.energy==0)
+	print("PASS 12 card bindings, cooldown and ultimate charge")
+	b.xp=b.threshold()-1
+	for m in g.mobs.duplicate():g.harm(m,2000,0,true)
+	assert(b.cleared and b.panel=="level")
+	b.handle(KEY_2)
+	assert(b.panel=="route")
+	print("PASS last kill offers a level before routing")
+	quit()

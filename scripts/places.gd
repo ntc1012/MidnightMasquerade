@@ -28,14 +28,6 @@ static func attach(map,id,groups):
 		map.self_modulate.a=0
 	map.add_child(decor)
 
-static func rest(map):
-	var decor=map.get_node_or_null("Scenery")
-	if decor==null:return
-	map.self_modulate.a=1
-	decor.zone="arcade"
-	decor.ledges=[]
-	decor.queue_redraw()
-
 static func atmosphere(canvas,id,clock,scroll):
 	if not AIR.has(id):return
 	var clip=AIR[id]
@@ -53,8 +45,7 @@ func stamp(tex,src,x,y,w,h,tint=Color.WHITE):
 
 func crossings():
 	var gap=Routes.GAP
-	var bridge=Routes.BRIDGE
-	for hole in [gap,bridge]:
+	for hole in [gap]:
 		var left=hole.position.x
 		var width=hole.size.x
 		draw_rect(Rect2(left,288,width,132),Color("120e25"))
@@ -67,40 +58,8 @@ func crossings():
 		var x=gap.position.x+8+i*16
 		draw_colored_polygon(PackedVector2Array([Vector2(x-7,349),Vector2(x,311),Vector2(x+7,349)]),Color("d45866"))
 		draw_line(Vector2(x,311),Vector2(x-3,326),Color("ffb398"),2)
-	var start=bridge.position.x
-	for x in [start,start+bridge.size.x]:
-		draw_rect(Rect2(x-3,246,6,49),Color("4f3442"))
-		draw_rect(Rect2(x-4,243,8,5),Color("ffca79"))
-	for i in 10:
-		var x=start+i*16
-		var y=248+round(21*sin(i*PI/10))
-		var next=248+round(21*sin((i+1)*PI/10))
-		draw_line(Vector2(x,y),Vector2(x+16,next),Color("cd9368"),2)
-		draw_line(Vector2(x,y),Vector2(x,288),Color("785666"),2)
-		draw_rect(Rect2(x,288,15,12),Color("995345" if i%2 else "764353"))
-		draw_rect(Rect2(x,288,15,3),Color("ffcd86"))
-		draw_rect(Rect2(x+6,293,3,3),Color("371930"))
 
 func _draw():
-	if zone=="arcade":
-		for x in [111,247,389,557]:
-			stamp(TOWN,Rect2(544,32,160,128),x-64,186,128,102,Color("ab89b9"))
-			stamp(TOWN,Rect2(496,0,160,16),x-68,174,136,14)
-		return
-	for group in ledges:
-		if group[1]>3:continue
-		var left=group[0]*32
-		var y=group[1]*32
-		var width=group[2]*32
-		for i in range(4,width,16):
-			draw_rect(Rect2(left+i,y-31,3,31),Color("211930"))
-			draw_rect(Rect2(left+i,y-32,3,3),Color("f4bd7b"))
-		draw_rect(Rect2(left,y-29,width,3),Color("3a2439"))
-		draw_rect(Rect2(left,y-28,width,1),Color("b78365"))
-		for x in [left+5,left+width-10]:
-			draw_line(Vector2(x,y+12),Vector2(x,y+42),Color("251728"),2)
-			draw_rect(Rect2(x-4,y+40,10,15),Color("241832"))
-			draw_rect(Rect2(x-2,y+42,6,10),Color("ffce81"))
 	if zone=="foundry":
 		crossings()
 		return
@@ -134,8 +93,8 @@ func _draw():
 			stamp(TOWN,Rect2(272,64,32,32),x,288-height,36,height,Color("988fc6"))
 			if i%2==1:
 				stamp(TOWN,Rect2(461,37,27,42),x+4,249-height,27,42,Color("bbb9ef"))
-	draw_rect(Rect2(0,288,1920,96),Color("100d20"))
-	for x in range(0,1920,32):
+	draw_rect(Rect2(0,288,800,96),Color("100d20"))
+	for x in range(0,800,32):
 		match zone:
 			"roofs":
 				stamp(TOWN,Rect2(496+x%224,0,32,16),x,288,32,16,Color("c9caff"))
@@ -146,7 +105,7 @@ func _draw():
 			"court":
 				stamp(STONE,Rect2(112+x%64,0,32,32),x,288,32,32,Color("9857ac"))
 				stamp(STONE,Rect2(112+x%64,0,32,32),x,320,32,32,Color("4f386c"))
-	rim(0,288,1920)
+	rim(0,288,800)
 	crossings()
 	for group in ledges:
 		var x=group[0]*32

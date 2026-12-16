@@ -5,7 +5,7 @@ var phase=1
 var casting=false
 var stunned=false
 func _process(dt):
-	if get_parent().stage.chooser or get_parent().map_open or get_parent().book.panel!="":return
+	if get_parent().book.panel!="" or get_parent().frozen>0 or (get_parent().emo.full and get_parent().emo.banner>0):return
 	clock+=dt
 	queue_redraw()
 func shape(c,pts):

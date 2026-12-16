@@ -1,7 +1,7 @@
 extends Node2D
 const DATA = preload("res://scripts/fxdata.gd")
 const Places=preload("res://scripts/places.gd")
-const WIDTH=1920
+const WIDTH=800
 const FLOOR_Y=288
 const COYOTE_TIME=0.12
 const JUMP_BUFFER=0.13
@@ -38,20 +38,15 @@ var muted=false
 var demo_axis=0
 var dust=[]
 var flash=0.0
-var score=0
 const Routes=preload("res://scripts/routes.gd")
 var book=preload("res://scripts/ledger.gd").new()
 var tokens=[]
 var run_id=0
 var zone="market"
-var route=""
 var layout={}
 var walkway
-var map_open=false
 var gear=0
-var practice=false
-var cut=0.0
-func family():return book.item()[0]
+func family():return gear
 var combo=0
 var chain=0.0
 var queued=0.0
@@ -59,20 +54,13 @@ var duration=0.31
 var shake=0.0
 var perfect=false
 var empowered=false
-var mask=0
-var mask_cd=0.0
 var skill_cd=0.0
-var identity=100
-var mode=0.0
-var broken=0.0
 var notice=""
 var notice_t=0.0
 var stage=preload("res://scripts/performance.gd").new()
-var pair=[0,1]
-var leech=false
+var cards=preload("res://scripts/cards.gd").new()
 var stroll=0.0
 var combat=preload("res://scripts/combat.gd").new()
-var arts=preload("res://scripts/mask_art.gd").new()
 var emo=preload("res://scripts/emotion.gd").new()
 var lighting=preload("res://scripts/lighting.gd").new()
 var render_scale=1.0
@@ -88,7 +76,7 @@ func _ready():
 		render_scale=1.5
 		get_window().content_scale_size=Vector2i(960,540)
 	# Keep the original application name for existing user:// saves.
-	get_window().title="Midnight Masquerade - Night Lights "+ProjectSettings.get_setting("application/config/version")
+	get_window().title="Midnight Masquerade - Nightfall "+ProjectSettings.get_setting("application/config/version")
 	AudioServer.set_bus_mute(0,false)
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	for n in ["dusk","spires","district","stalls"]:
@@ -104,7 +92,7 @@ func _ready():
 			bg.add_child(gallery)
 	for s in ["swing","impact","jump","land","dash","warn","hurt","fall","swap","win","step","bolt"]:
 		sounds[s]=load("res://sound/"+s+".wav")
-	for key in emo.RX:
+	for key in [3,23,13]:
 		var path="res://art/local_trial/emotion/rx%d.wav"%key
 		if ResourceLoader.exists(path):sounds[key]=load(path)
 	for w in 8:sounds["ring%d"%w]=combat.resonance(w)
@@ -139,23 +127,16 @@ func _ready():
 	run_id=get_tree().get_meta("night_seed",randi_range(10000,99999))
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("seed=") and not get_tree().has_meta("night_seed"):run_id=clampi(arg.substr(5).to_int(),1,99999)
-	if get_tree().has_meta("retry_forge"):run_id=get_tree().get_meta("retry_forge")
 	add_child(book)
 	stage.initialize(self)
 	add_child(lighting)
 	lighting.setup(self)
 	actor.material=lighting.surface
 	book.start(self)
-	if book.bank>=8:book.add(book.roll(1))
-	enter("market")
-	if get_tree().has_meta("retry_forge"):
-		get_tree().remove_meta("retry_forge")
-		book.panel=""
-		stage.begin()
-		stage.handle(KEY_F)
-	elif book.panel=="":
-		if DisplayServer.get_name()=="headless" and not "hub" in OS.get_cmdline_user_args():book.checkpoint()
-		else:stage.begin()
+	stage.scenery("market")
+	stage.song("looking-glass")
+	hero.visible=false
+	cam.position=Vector2(320,180)
 	var ui=CanvasLayer.new()
 	ui.scale=Vector2.ONE*render_scale
 	add_child(ui)
@@ -185,12 +166,8 @@ func build_tiles():
 	map.tile_set=ts
 	map.z_index=1
 	add_child(map)
-	for x in 60:
+	for x in 25:
 		if x*32>=Routes.GAP.position.x and x*32<Routes.GAP.end.x:continue
-		var bridge=x*32>=Routes.BRIDGE.position.x and x*32<Routes.BRIDGE.end.x
-		if bridge:
-			map.set_cell(Vector2i(x,9),0,Vector2i(6+x%2,0))
-			continue
 		for y in range(9,12):
 			map.set_cell(Vector2i(x,y),0,Vector2i(x%4 if y==9 else 4+x%2,0))
 	for group in layout.ledges:
@@ -203,13 +180,13 @@ func spawn_enemy(kind,x,mini=false):
 	a.z_index=2
 	a.position=Vector2(x,202 if kind==1 and zone!="foundry" else 256)
 	add_child(a)
-	var elite=mobs.size()==3
+	var elite=not mini and (mobs.size()==3 or (book.node().kind=="hunt" and mobs.size()==1 and book.depth>0))
 	var points=[5,4,6][kind]+Routes.ZONES[zone].tier-1+int(elite)*6
 	if elite:
 		a.scale=Vector2(1.25,1.25)
 		a.modulate=Color("ffbc87")
 		a.position.y-=8
-	mobs.append({"a":a,"kind":kind,"elite":elite,"boss":false,"weak":(kind+int(elite)+2*(Routes.ZONES[zone].tier-1))%5,"cap":4 if elite else 2,"guard":4 if elite else 2,"immune":0.0,"hp":points,"maxhp":points,"state":0,"wait":0.0,"cd":0.4,"dir":-1,"home":x})
+	mobs.append({"a":a,"kind":kind,"elite":elite,"boss":false,"cap":4 if elite else 2,"guard":4 if elite else 2,"immune":0.0,"hp":points,"maxhp":points,"state":0,"wait":0.0,"cd":0.4,"dir":-1,"home":x})
 	enemies.setup(self,mobs.back(),mini)
 
 func play(s,db=-9,pitch=1.0):
@@ -232,7 +209,8 @@ func fx(k,at,dir=1,rate=1.0):
 	if k>=DATA.WEAPON_START:
 		a.scale*=[0.9,1.15,0.9,1.7,1.9,1.65,1.45,1.3][k-DATA.WEAPON_START]
 	elif k>=DATA.ULTIMATE_START:a.scale*=1.65
-	a.speed_scale=rate
+	a.set_meta("rate",rate)
+	a.speed_scale=rate if book.panel=="" else 0.0
 	a.z_index=5
 	if k>=DATA.ULTIMATE_START or k==3:a.self_modulate=Color(2.2,2.2,2.2)
 	add_child(a)
@@ -241,36 +219,29 @@ func fx(k,at,dir=1,rate=1.0):
 
 func _input(e):
 	if not e is InputEventKey or e.echo:return
+	var k=e.physical_keycode
 	if not e.pressed:
-		if e.physical_keycode==KEY_L:combat.release(self)
+		if k==KEY_L:
+			if emo.full and emo.banner>0:combat.cancel()
+			else:combat.release(self)
 		return
-	if book.panel=="" and stage.handle(e.physical_keycode):return
-	if combat.diving and e.physical_keycode in [KEY_I,KEY_B]:return
-	if book.handle(e.physical_keycode):
+	if k==KEY_M:
+		muted=not muted
+		AudioServer.set_bus_mute(0,muted)
+		return
+	if emo.full and emo.banner>0:
+		if k in [KEY_ENTER,KEY_SPACE]:emo.banner=0
+		return
+	if book.handle(k):
 		if combat.holding:combat.cancel()
 		hud.queue_redraw()
 		return
-	match e.physical_keycode:
-		KEY_R,KEY_N:
-			if practice:
-				if e.physical_keycode==KEY_R:get_tree().set_meta("retry_forge",run_id)
-				if get_tree().has_meta("night_seed"):get_tree().remove_meta("night_seed")
-				get_tree().reload_current_scene()
-				return
-			get_tree().set_meta("night_seed",run_id if e.physical_keycode==KEY_R else randi_range(10000,99999))
-			get_tree().reload_current_scene()
-			return
-		KEY_M:
-			muted=not muted
-			AudioServer.set_bus_mute(0,muted)
-		KEY_TAB:
-			if combat.holding:combat.cancel()
-			map_open=not map_open
-			hud.queue_redraw()
-			return
-	if ended or map_open:return
-	if book.stop and e.physical_keycode not in [KEY_SHIFT,KEY_SPACE]:return
-	match e.physical_keycode:
+	if k in [KEY_R,KEY_N]:
+		get_tree().set_meta("night_seed",run_id if k==KEY_R else randi_range(10000,99999))
+		get_tree().reload_current_scene()
+		return
+	if ended:return
+	match k:
 		KEY_SPACE:
 			if combat.holding:combat.cancel()
 			if not combat.diving:buffer=JUMP_BUFFER
@@ -279,14 +250,13 @@ func _input(e):
 				combat.cancel()
 				dash=0.15
 				perfect=false
-				lock=([0.52,0.33,0.46,0.46,0.46,0.46][mask])*(0.65 if 1 in book.owned else 1.0)*emo.dash_mult(self)
+				lock=0.46*(0.72 if cards.slots[1]==1 else 1.0)*(1.6 if emo.active==1 else 1.0)
 				swing=0
 				queued=0
 				play("dash")
-				emo.charge(self,"dash")
 				fx(0,hero.position-Vector2(0,26),-face)
 		KEY_L:combat.start_charge(self)
-		KEY_U:arts.unleash(self)
+		KEY_U:cards.cast(self,true)
 		KEY_DOWN:combat.dive(self)
 		KEY_J:
 			if Input.is_physical_key_pressed(KEY_S) and not hero.is_on_floor():
@@ -295,31 +265,7 @@ func _input(e):
 			if combat.holding or combat.diving:return
 			queued=0.18
 			try_attack()
-		KEY_X:
-			if swing<=0 and not combat.holding and not combat.diving:
-				gear=1-gear
-				chain=0
-				play("swap")
-		KEY_Q:
-			if mask_cd<=0 and broken<=0 and mode<=0:
-				var old_mask=mask
-				arts.shift(self,mask)
-				mask=pair[1] if mask==pair[0] else pair[0]
-				mask_cd=0.65
-				emo.on_swap(self,old_mask)
-				play("swap")
-				fx(6,hero.position-Vector2(0,29),1,2)
-				match mask:
-					0:empowered=true
-					1:lock=0.0
-					2:inv=maxf(inv,0.32)
-					3:air=mini(2,air+1)
-					4:leech=true
-					5:identity=mini(100,identity+5)
-				stage.splash=0.32
-		KEY_K:
-			if not combat.holding and not combat.diving:cast()
-		KEY_E:use_gate()
+		KEY_K:cards.cast(self,false)
 
 func try_attack():
 	if swing>0 or hurt>0 or dash>0 or queued<=0 or combat.diving or combat.holding:return
@@ -334,7 +280,7 @@ func try_attack():
 		combo=combat.air_hits
 		combat.air_hits+=1
 		hero.velocity.y=minf(hero.velocity.y,-80 if combo<2 else 0)
-	duration=[0.25,0.29,0.4][combo]*book.SPEED[family()]*(0.78 if mode>0 else 1.0)
+	duration=[0.25,0.29,0.4][combo]*book.SPEED[family()]*(0.72 if emo.active==1 else 1.0)
 	swing=duration
 	chain=duration+0.4
 	queued=0.0
@@ -360,20 +306,18 @@ func damage(fall=false):
 	if dash>0 and not fall:
 		if not perfect and dash>=0.045:
 			perfect=true
-			arts.gain(15)
-			if 5 in book.owned:hp=mini(6,hp+1)
-			if broken<=0 and mode<=0:identity=mini(100,identity+15)
+			cards.gain(15)
 			lock=0.0
 			empowered=true
 			inv=0.28
 			fx(6,hero.position-Vector2(0,30),1,1.6)
 			play("swap")
 			message("PERFECT DODGE")
-			emo.charge(self,"dodge")
+			emo.event(self,1)
 		return
 	if inv>0 and not fall:return
-	hp=maxi(0,hp-(2 if not fall and mode>0 and mask!=2 else 1))
-	if not fall:emo.on_hurt(self)
+	hp=maxi(0,hp-(2 if not fall and emo.active==0 else 1))
+	if not fall and hp>0:emo.event(self,0)
 	if hp>0 and not fall:hit_stop(3)
 	inv=1.05
 	hurt=0.17
@@ -387,80 +331,55 @@ func damage(fall=false):
 	fx(3,hero.position-Vector2(0,30),1,2)
 	if hp<=0:
 		ended=true
-		book.finish()
+		emo.banner=0
 
 func strike():
 	var origin=hero.position-Vector2(0,32)
 	var w=family()
 	var critical=empowered or combat.charged
-	var power=book.ATK[w][combo]+int(empowered)+int(mode>0)
+	var power=book.ATK[w][combo]+int(empowered)+(2 if emo.active==0 else 0)
 	empowered=false
-	power+=book.item()[1]
+	power+=book.bonus
 	if combat.charged:power+=book.ATK[w][0]+3
-	if combo==2 and mask==0:power+=1
-	if combo==2 and mask==3:power=maxi(1,power-1)
-	if combo==2 and 4 in book.owned:power+=2
 	if book.encore>0:
 		book.encore=0
-		cut=0.32
-		power+=2+(3 if 2 in book.owned else 0)
+		power+=2
 		message("ONE MORE!")
-	var reach=(-9 if mask==1 else 0)+book.REACH[w] + (15 if combo==2 else 0)
+	var reach=book.REACH[w] + (15 if combo==2 else 0)
 	play("ring%d"%w,-13 if critical else -18)
-	if w in [3,5,7]:play("bolt",-16,combat.PITCH[w])
-	var anchor=reach*0.48 if w in [0,1,2] else (0.0 if w==6 else 10.0)
+	var sweep=w==1 and (combo==2 or combat.charged)
+	var anchor=reach*0.48
+	if sweep:
+		combat.shock=0.28
+		combat.impact_at=hero.position
 	fx(DATA.WEAPON_START+w,origin+Vector2(face*anchor,0),face,2.8)
 	for m in mobs.duplicate():
 		var diff=m.a.position-origin
-		if diff.x*face < (-reach if w==6 else -18) or diff.x*face>reach or abs(diff.y)>(82 if w in [4,6,7] else 50):continue
-		var bonus=2 if (w==3 and absf(diff.x)>75) or (w==2 and combo==2) else 0
-		if combo==2:
-			bonus+=book.modval(0)
-			hp=mini(6,hp+book.modval(1))
-		var knock=face*(27 if combo==2 else 7)
-		if w==5:knock=-face*minf(52,maxf(absf(diff.x)-38,0))
-		if w==7:fx(7,m.a.position,face,2.4)
-		if mask==4 and (leech or combo==2):
-			hp=mini(6,hp+1)
-			leech=false
-		harm(m,power+bonus,knock,combo==2 or w==1 or combat.charged,-1,critical,true)
-		if broken>0:identity=mini(100,identity+5)
-	if combo==2:message("III   /   FINISH")
+		if diff.x*face < (-reach if sweep else -18) or diff.x*face>reach or abs(diff.y)>(76 if sweep else 50):continue
+		var knock=(signf(diff.x) if sweep else face)*(27 if combo==2 else 7)
+		harm(m,power,knock,combo==2 or w==1 or combat.charged,critical,true)
 
-func harm(m,power,push,heavy,element=-1,critical=false,melee=false,echo=false):
+
+func harm(m,power,push,heavy,critical=false,melee=false):
 	if not (m in mobs):return
-	var weak=element==m.weak
-	var el=element
-	if melee and emo.cur(self)<5:el=mask
-	var shred=0
-	if not echo:
-		power+=emo.target_bonus(self,m,heavy,melee)
-		power+=emo.touch(self,m,el)
-		shred=emo.shred
-		if melee and el>=0 and el==m.weak:shred+=1
-		if melee:emo.charge(self,"hit")
-	if element>=0:power+=book.modval(2)
-	if element>=0 and 6 in book.owned:power+=1
-	if weak:power+=1
+	if melee:power+=cards.contact(self,m)
 	var cracked=false
 	if m.immune<=0:
-		m.guard-=(m.cap if weak else (2 if heavy else 1))+shred
+		m.guard-=2 if heavy else 1
 		if m.guard<=0:
 			cracked=true
 			m.guard=0
 			m.immune=2.1
 			book.encore=1.35
-			if 0 in book.owned:hp=mini(6,hp+2)
 			message("BREAK")
 			fx(6,m.a.position,1,2)
-			emo.on_break(self,m)
+			emo.event(self,2)
 	if m.boss and not cracked and m.state!=3:
 		power=maxi(1,int(power*0.55))
 	var before=m.hp
-	m.hp-=power
+	m.hp=maxi(0,m.hp-power)
 	if m.boss and ((before>80 and m.hp<=80) or (before>40 and m.hp<=40)):
 		m.hp=80 if before>80 else 40
-		m.weak=(m.weak+1)%5
 		m.guard=m.cap
 		m.immune=1.3
 		m.state=1
@@ -476,125 +395,45 @@ func harm(m,power,push,heavy,element=-1,critical=false,melee=false,echo=false):
 		m.wait=maxf(stagger,0.78 if cracked else (0.41 if heavy else 0.16))
 	if not m.boss and not m.mini:m.a.position.x=clampf(m.a.position.x+push,25,WIDTH-25)
 	fx(3,m.a.position,face,2.5)
-	if not echo:arts.on_hit(self,cracked)
+	if cracked and melee:cards.gain(10)
 	combat.register_hit(m.a.position,before-maxi(0,m.hp),critical,m.hp<=0,face)
 	var force=clampf(power*0.005+(0.032 if heavy else 0.012)+(0.018 if critical else 0.0),0.017,0.09)
-	if not echo:hit_stop(6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
+	hit_stop(6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
 	shake=maxf(shake,force*66)
-	if not echo:play("impact",-8,combat.PITCH[family()] if element<0 else 1.0)
+	play("impact",-8,combat.PITCH[family()] if melee else 1.0)
 	if m.hp<=0:
 		fx(4,m.a.position,1,1.7)
 		play("fall")
 		m.a.queue_free()
 		mobs.erase(m)
 		kills+=1
-		emo.on_kill(self,m)
-		book.reward(m)
-		if kills%4==0:hp=mini(6,hp+1)
-	if mobs.is_empty():
-		bolts.clear()
-		play("win",-6)
-		shake=0
-		cam.offset=Vector2.ZERO
-		if m.boss:
-			ended=true
-			book.finish()
-		else:book.memory()
-
-func cast():
-	if broken>0 or skill_cd>0 or hurt>0 or mobs.is_empty():return
-	var recovery=0.8 if arts.ranks[mask]>0 else 1.0
-	var origin=hero.position-Vector2(0,30)
-	stage.splash=0.48
-	if mask==5:
-		identity=mini(100,identity+20)
-		inv=maxf(inv,0.4)
-		skill_cd=2.6*recovery
-		fx(6,origin,face,1.8)
-		play("swap")
-		return
-	if mask==4 and hp<2:
-		message("NYX NEEDS 2 HP")
-		return
-	var active=mode>0
-	skill_cd=(0.52 if active else 1.65)*recovery
-	if not active:
-		identity=maxi(0,identity-maxi(5,(20 if 3 in book.owned else 25)-emo.discount(self)))
-		if identity==0:
-			mode=11.0 if 8 in book.owned else 8.0
-			arts.shift(self,5)
-			active=true
-			skill_cd=0.52*recovery
-			fx(10,origin,1,1.6)
-			message("MASQUERADE")
-	if mask==0:
-		var target=origin+Vector2(108*face,0)
-		var best=201
-		for m in mobs:
-			var d=m.a.position-origin
-			if d.x*face>=-8 and d.length()<best:
-				best=d.length()
-				target=m.a.position
-		fx(7,target,face,2)
-		play("fall")
-		for m in mobs.duplicate():
-			if m.a.position.distance_to(target)<(125 if active else 78):
-				harm(m,6 if active else 3,face*14,true,0)
-	elif mask==1:
-		play("bolt")
-		fx(8,origin,face,2.1)
-		inv=0.3
-		hero.position.x=clampf(hero.position.x+face*113,20,WIDTH-20)
-		for m in mobs.duplicate():
-			var d=m.a.position-origin
-			if d.x*face>=-20 and d.x*face<=155 and absf(d.y)<87:
-				harm(m,5 if active else 3,face*9,true,1)
-
-	elif mask==2:
-		play("swap")
-		fx(6,origin,1,1.25)
-		for m in mobs.duplicate():
-			if origin.distance_to(m.a.position)<(198 if active else 137):
-				harm(m,4 if active else 2,0,true,2)
-				if m in mobs and not m.boss:
-					m.state=3
-					m.wait=1.35
-					m.ice=1.35
-	elif mask==3:
-		play("dash")
-		hero.velocity.y=-344
-		air=maxi(air,1)
-		fx(9,origin,face,2)
-		bolts.clear()
-		for m in mobs.duplicate():
-			if origin.distance_to(m.a.position)<146:
-				harm(m,5 if active else 2,signf(m.a.position.x-origin.x)*84,true,3)
-	elif mask==4:
-		hp-=1
-		play("fall")
-		fx(10,origin,1,1.45)
-		var count=0
-		for m in mobs.duplicate():
-			if origin.distance_to(m.a.position)<154:
-				harm(m,5 if active else 3,0,true,4)
-				count+=1
-		hp=mini(6,hp+mini(3,count*2))
+		book.defeat(m)
+		if not m.boss:message("+%d XP    +%d COINS"%[20 if m.mini else 10,5 if m.mini else 3])
 
 func enter(id):
 	reset_timing()
-	arts.flare=0
-	arts.transition=0
+	cards.flare=0
 	combat.reset()
-	emo.clear_fx()
+	for m in mobs:m.a.queue_free()
+	mobs.clear()
+	for node in get_children():
+		if node is AnimatedSprite2D:node.queue_free()
 	zone=id
-	layout=Routes.make(run_id,zone)
+	var room=book.node()
+	layout=Routes.room(room.part)
 	if is_instance_valid(walkway):
 		walkway.name="Previous"
 		walkway.queue_free()
 	build_tiles()
-	tokens=layout.shards.duplicate()
-	for spawn in layout.foes:spawn_enemy(spawn[0],spawn[1])
-	spawn_enemy(0,1824,true)
+	hero.visible=true
+	tokens=layout.shards.duplicate() if room.kind=="hunt" else []
+	if room.kind=="boss":spawn_madam()
+	elif not book.stop:
+		for spawn in layout.foes:spawn_enemy(spawn[0],spawn[1])
+		if room.kind=="mini":spawn_enemy(0,510,true)
+	hurt=0
+	landed=0
+	empowered=false
 	hero.position=Vector2(78,288)
 	hero.velocity=Vector2.ZERO
 	face=1
@@ -611,45 +450,25 @@ func enter(id):
 		layer.position.x=0
 		layer.modulate=Color(tint)
 	stage.scenery(zone)
+	if room.kind=="boss":stage.song("last-bid")
 	framing.reset(self)
 	lighting.rebuild()
 	message(Routes.ZONES[zone].title.to_upper())
 	queue_redraw()
 
-func use_gate():
-	if not mobs.is_empty() or zone=="foundry" or hero.position.x<1780:return
-	if zone=="market":
-		if not hero.is_on_floor():return
-		if hero.position.y<=205:
-			route="roofs"
-			identity=100
-			mode=0
-			broken=0
-			skill_cd=0
-		else:
-			route="canal"
-			hp=6
-		book.refuge(route)
-	else:book.refuge("foundry" if zone=="court" else "court")
-
-
-func spawn_maker():
-	stage.song("last-bid")
-	var a=Sprite2D.new()
-	a.texture=preload("res://art/boss_maskmaker.png")
-	a.material=lighting.surface
-	a.hframes=8
-	a.vframes=4
-	a.position=Vector2(1700,238)
+func spawn_madam():
+	var a=preload("res://scripts/madam.gd").new()
+	a.position=Vector2(480,232)
 	a.z_index=3
 	add_child(a)
-	mobs.append({"a":a,"kind":0,"hp":120,"maxhp":120,"boss":true,"elite":false,"weak":0,"guard":6,"cap":6,"immune":0.0,"state":0,"wait":0.0,"target":1600,"beat":0,"cd":1.1,"home":1700,"dir":-1})
-	message("THE MASKMAKER")
+	mobs.append({"a":a,"kind":0,"hp":120,"maxhp":120,"boss":true,"elite":false,"guard":6,"cap":6,"immune":0.0,"state":0,"wait":0.0,"target":400,"beat":0,"cd":1.1,"home":480,"dir":-1})
 
 func update_boss(m,dt):
 	var a=m.a
 	var phase=1 if m.hp>80 else (2 if m.hp>40 else 3)
-	a.frame=(3 if m.state==3 or (m.state==1 and m.wait<0.2) else phase-1)*8+int(time*10)%8
+	a.phase=phase
+	a.stunned=m.state==3
+	a.casting=m.state==1
 	a.modulate=Color("ffad83") if m.state==1 else Color.WHITE
 	m.wait-=dt
 	m.cd-=dt
@@ -682,7 +501,6 @@ func update_boss(m,dt):
 			play("bolt")
 		m.state=0
 		m.cd=[0.9,0.65,0.42][phase-1]
-		m.weak=(m.weak+1)%5
 
 # Draw world labels at native HUD resolution even when the camera zooms.
 func world_text(pos,value,size,tone):
@@ -693,7 +511,7 @@ func world_text(pos,value,size,tone):
 func draw_guard(m):
 	var pos=m.a.position
 	var at=pos-Vector2(0,62 if not m.boss else 99)
-	var col=Color(stage.TONES[m.weak])
+	var col=Color("ffc169")
 	if m.boss:
 		if m.state==1 and m.beat%2==1:
 			for shift in ([0] if m.hp>80 else [-86,0,86]):
@@ -704,7 +522,6 @@ func draw_guard(m):
 	else:enemies.mark(self,m)
 	draw_rect(Rect2(at.x-16,at.y,32,5),Color("1e1128"))
 	draw_rect(Rect2(at.x-15,at.y+1,30.0*m.guard/m.cap,3),col)
-	world_text(at+Vector2(-29,6),stage.MARK[m.weak],10,col)
 
 
 func update_mobs(dt):
@@ -712,10 +529,17 @@ func update_mobs(dt):
 		if m.immune>0:
 			m.immune-=dt
 			if m.immune<=0:m.guard=m.cap
+		var speed=dt
+		if m.get("slow",0)>0:
+			m.slow-=dt
+			speed*=0.55
 		if m.boss:
-			update_boss(m,dt)
+			if m.get("ice",0)>0:
+				m.ice-=dt
+				continue
+			update_boss(m,speed)
 			continue
-		enemies.tick(self,m,dt)
+		enemies.tick(self,m,speed)
 	for bolt in bolts.duplicate():
 		bolt[0]+=bolt[1]*dt
 		bolt[2]-=dt
@@ -725,15 +549,17 @@ func update_mobs(dt):
 		elif bolt[2]<=0:bolts.erase(bolt)
 
 func _physics_process(dt):
-	if map_open or book.panel!="" or stage.hub or stage.chooser:
+	if emo.banner>0:
+		emo.banner=maxf(0,emo.banner-dt)
+		hud.queue_redraw()
+		if emo.full:return
+	if book.panel!="":
 		hud.queue_redraw()
 		return
 	if frozen>0 and not ended:
 		frozen=maxf(0.0,frozen-dt)
 		if frozen<0.000001:frozen=0.0
 		return
-	cut=maxf(0,cut-dt)
-	book.loot_t=maxf(0,book.loot_t-dt)
 	book.encore=maxf(0,book.encore-dt)
 	if ended:
 		flash=0
@@ -749,20 +575,12 @@ func _physics_process(dt):
 	time+=dt
 	combat.tick(self,dt)
 	emo.tick(self,dt)
-	arts.flare=maxf(0,arts.flare-dt)
-	arts.transition=maxf(0,arts.transition-dt)
-	if mode>0:
-		mode=maxf(0,mode-dt)
-		if mode<=0:
-			broken=3.0
-			message("MASK SHATTERED")
-	elif broken>0:
-		broken=maxf(0,broken-dt)
-		if broken<=0:identity=mini(100,identity+65)
+	cards.flare=maxf(0,cards.flare-dt)
 	shake=move_toward(shake,0,dt*29)
 	cam.offset=Vector2(round(sin(time*126)*shake),round(cos(time*193)*shake))
 	var axis=int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A))+demo_axis
-	for key in ["chain","queued","mask_cd","skill_cd","notice_t","dash","lock","hurt","inv","swing","landed","flash"]:set(key,maxf(0,get(key)-dt))
+	for key in ["chain","queued","skill_cd","notice_t","dash","lock","hurt","inv","swing","landed","flash"]:set(key,maxf(0,get(key)-dt))
+	if emo.active==2:skill_cd=maxf(0,skill_cd-dt)
 	try_attack()
 	if hero.is_on_floor():
 		air=2
@@ -778,11 +596,11 @@ func _physics_process(dt):
 	elif dash>0:hero.velocity=Vector2(510*face,0)
 	else:
 		if axis and swing<=0:face=signi(axis)
-		hero.velocity.x=move_toward(clampf(hero.velocity.x,-180,180),axis*(45 if combat.holding else (85 if swing>0 else (158 if mask==2 else 180)*emo.speed_mult(self))),1700*dt)
+		hero.velocity.x=move_toward(clampf(hero.velocity.x,-180,180),axis*(45 if combat.holding else (85 if swing>0 else 180*(1.18 if cards.slots[1]==2 else 1.0)*(0.78 if emo.active==2 else 1.0))),1700*dt)
 		var gravity=450 if combat.aerial and swing>0 and hero.velocity.y>=-80 else 830
 		hero.velocity.y=minf(475,hero.velocity.y+gravity*dt)
 		if buffer>0 and air>0:
-			hero.velocity.y=(-313 if air==2 else -285)*(1.12 if mask==3 else 1.0)*emo.jump_mult(self)
+			hero.velocity.y=(-313 if air==2 else -285)
 			if air==1:fx(1,hero.position)
 			play("jump",-15)
 			air-=1
@@ -803,7 +621,7 @@ func _physics_process(dt):
 		damage(true)
 		if ended:return
 	if hero.is_on_floor():combat.land(self)
-	hero.position.x=clampf(hero.position.x,1300 if mobs.size()==1 and mobs[0].boss else 20,620 if book.stop else WIDTH-20)
+	hero.position.x=clampf(hero.position.x,20,WIDTH-20)
 	if hero.is_on_floor() and falling:
 		landed=0.13
 		fx(2,hero.position)
@@ -812,15 +630,13 @@ func _physics_process(dt):
 		if (hero.position-Vector2(0,29)).distance_to(token)<31:
 			play("swap")
 			fx(6,token,1,2.0)
-			score+=1
+			book.purse+=2
 			hp=mini(6,hp+1)
 			tokens.erase(token)
 	if swing>0 and swing<=duration*(1-combat.TIMING[family()]) and not hit:
 		hit=true
 		strike()
 	if not ended and book.panel=="":update_mobs(dt)
-	if zone=="foundry" and mobs.is_empty() and not ended and book.panel=="" and not book.stop:
-		boss_arrive()
 	var row=0
 	var frame=int(time*6.2)%15
 	if hurt>0:
@@ -864,7 +680,7 @@ func _physics_process(dt):
 	hud.queue_redraw()
 
 func _draw():
-	if stage.hub:return
+	if book.panel=="weapon":return
 	Places.atmosphere(self,"market" if book.stop else zone,time,stroll)
 	if zone=="foundry":
 		for j in 11:
@@ -872,15 +688,7 @@ func _draw():
 		for j in 25:
 			var pt=Vector2(14+j*78,258-fposmod(time*20+j*31,160))
 			draw_texture_rect_region(preload("res://fx/env_foundry_fx.png"),Rect2(pt,Vector2(32,32)),Rect2(((int(time*8)+j)%6)*32,0,32,32))
-	if not book.stop and mobs.is_empty() and zone!="foundry":
-		for y in ([192,288] if zone=="market" else [288]):
-			var hue=Color("7efdd7") if y==192 else Color("ffbf73")
-			draw_rect(Rect2(1816,y-62,49,62),Color("120c26ee"))
-			draw_rect(Rect2(1816,y-62,49,62),hue,false,2)
-			draw_line(Vector2(1807,y-64),Vector2(1874,y-64),hue,4)
-			draw_arc(Vector2(1840,y-32),11+2*sin(time*4),0,TAU,16,hue,2)
-	if mode>0 or empowered:
-		draw_arc(hero.position-Vector2(0,33),34+sin(time*5)*3,0,TAU,32,Color("ff4e8e") if mode>0 else Color("91ffff"),2)
+	if empowered:draw_arc(hero.position-Vector2(0,33),34+sin(time*5)*3,0,TAU,32,Color("91ffff"),2)
 	for t in tokens:
 		var at=t+Vector2(0,round(3*sin(time*3+t.x)))
 		if zone=="foundry":
@@ -907,92 +715,4 @@ func rect(x,y,w,h,color):
 	hud.draw_rect(Rect2(x,y,w,h),Color(color))
 
 func draw_hud():
-	if stage.hub or stage.chooser:
-		stage.overlay()
-		return
-	var cream=Color("fff0cd")
-	var mint=Color("77efdb")
-	var coral=Color("ff7954")
-	var info=Routes.ZONES[zone]
-	for q in dust:
-		var xy=Vector2(fposmod(q.x-time*11+sin(q.y+time)*4,640),fposmod(q.y-time*13,322))
-		hud.draw_rect(Rect2(xy,Vector2(1,2)),Color(1,0.66,0.3,0.45+0.4*sin(time*3+q.x)))
-	if flash>0:rect(0,0,640,360,Color(1,0.1,0.15,flash))
-	stage.paint_status()
-	if not ended and not book.stop:
-		rect(9,54,146,20,"100c20ef")
-		rect(13,69,136,3,"49384e")
-		rect(13,69,136*arts.energy/100.0,3,"ffcc65")
-		label_at(14,65,"U   "+("READY" if arts.energy==100 else str(arts.energy))+"     P   Masks  +%d"%arts.points,9,mint)
-		emo.paint(self)
-		if arts.flare>0:
-			rect(181,83,286,23,"100c20ec")
-			label_at(193,99,arts.title,12,Color("ffcd76"))
-	if mobs.size()==1 and mobs[0].boss:
-		var boss=mobs[0]
-		rect(222,0,196,37,"110e21ed")
-		label_at(232,15,"THE MASKMAKER   /   ACT %d"%[1 if boss.hp>80 else (2 if boss.hp>40 else 3)],11,cream)
-		rect(231,22,177,6,"49273c")
-		rect(231,22,boss.hp*177.0/120,6,"ff5f62")
-		for tick in [290,349]:rect(tick,21,2,8,"fae7bd")
-	elif notice_t>0:
-		rect(238,10,164,22,"110d21df")
-		label_at(251,25,notice,11)
-	if not ended and not mobs.is_empty():
-		var nearest=mobs[0].a.position
-		for m in mobs:
-			if absf(m.a.position.x-hero.position.x)<absf(nearest.x-hero.position.x):nearest=m.a.position
-		var sx=(nearest.x-cam.position.x)*cam.zoom.x/render_scale+320
-		var sy=(nearest.y-cam.position.y)*cam.zoom.y/render_scale+180
-		if sx<0 or sx>640:label_at(12 if sx<0 else 571,151,"< FOE" if sx<0 else "FOE >",12,cream)
-		elif sy>324:label_at(clampf(sx-22,10,570),314,"FOE ↓",11,cream)
-	elif not ended and not book.stop:
-		rect(181,60,278,23,"100d21ef")
-		label_at(192,76,"GATES OPEN     /     MOVE RIGHT   >   E",12,mint)
-		if cam.position.x>1440:
-			var gate=minf(592,(1840-cam.position.x)*cam.zoom.x/render_scale+320)
-			if zone=="market":
-				label_at(gate-97,180+(119-cam.position.y)*cam.zoom.y/render_scale,"E   ROOFS   /   + ID",11,mint)
-			label_at(gate-100,180+(219-cam.position.y)*cam.zoom.y/render_scale,"E   CANAL   /   + HP" if zone=="market" else ("E   MASK FOUNDRY" if zone=="court" else "E   MIRROR COURT"),11,cream)
-	rect(0,324,640,36,"100d21f7")
-	label_at(10,339,"A D   Move     Space ×2   Jump     Shift   Dodge     J   Combo    L   Charge    S + J   Slam    K   Skill     Q   Mask     X   Gear     Tab   Map",9)
-	var controls="I   Bag    T   Foes    E   Interact     V   Masks at rest     M   Audio     R   Retry     N   New"
-	if book.stop or practice:controls="B   Workshop     I   Bag    T   Foes    E   Interact     V   Masks at rest     M   Audio     R   Retry     N   New"
-	label_at(10,353,controls,9,mint)
-	label_at(541,353,"# %05d"%run_id,10,cream)
-	if map_open:
-		rect(0,0,640,360,"100d21f8")
-		label_at(42,41,"NIGHTMAZE     /     ROUTE   %05d"%run_id,16)
-		label_at(458,41,"TAB    RESUME",11,mint)
-		var nodes={"market":Vector2(86,158),"roofs":Vector2(240,108),"canal":Vector2(240,209),"court":Vector2(395,158),"foundry":Vector2(550,158)}
-		for id in nodes:
-			for dest in Routes.ZONES[id].next:
-				hud.draw_line(nodes[id],nodes[dest],mint if route in [id,dest] else Color("574669"),2)
-		for id in nodes:
-			var pos=nodes[id]
-			rect(pos.x-70,pos.y-24,140,48,"be304a" if zone==id else "322747")
-			label_at(pos.x-59,pos.y-3,Routes.ZONES[id].title,12)
-			label_at(pos.x-59,pos.y+14,{"market":"START","roofs":"RESTORE ID","canal":"RESTORE HP","court":"GALLERY","foundry":"FINAL ROOM"}[id],9,cream)
-		label_at(43,277,"LAYOUT    /    "+"   +   ".join(layout.ids).to_upper(),11,mint)
-		label_at(43,302,"E at gate > Quiet Arcade. F Fox   R Raijin   O Oni   Z Zephyr   N Nyx. Break > J for One More.",10)
-		label_at(43,321,"K spends ID. At zero, gain power then lose skills for 3s. Dodge on contact to refill.",10)
-	if ended and (hp>0 or combat.death>=1):
-		rect(0,0,640,360,"100c20e6")
-		if practice:label_at(215,120,"REHEARSAL   /   NO SAVE",14,mint)
-		label_at(197,165,"NIGHT CLEARED" if hp>0 else "THE MASK FELL",25)
-		label_at(201,201,"%02d FOES    /    %02d SHARDS    /    #%05d"%[kills,score,run_id],11,mint)
-		label_at(204,238,"R   RETRY       N   RETURN" if practice else "R   RETRY       N   NEW SEED",14,coral)
-	book.paint()
-
-
-
-
-func boss_arrive():
-	hero.position=Vector2(1390,288)
-	hero.velocity=Vector2.ZERO
-	book.encore=0
-	hero.position.x=1390
-	framing.reset(self)
-	face=1
-	hp=mini(6,hp+2)
-	spawn_maker()
+	stage.overlay()
