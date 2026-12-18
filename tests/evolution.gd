@@ -52,14 +52,14 @@ func run():
 	target.hp=1
 	var guard=target.guard
 	var purse=g.book.purse
-	a.contact(g,target)
-	assert(target.venom==5)
+	g.reactions.direct(g,target,0)
+	assert(target.venom==2)
 	a.perfect(g)
-	assert(target.venom==6)
-	a.tick(g,0.25)
+	assert(target.venom==4)
+	g.reactions.tick(g,0.25)
 	assert(target.hp==1)
-	a.tick(g,0.25)
-	a.tick(g,0.5)
+	g.reactions.tick(g,0.25)
+	g.reactions.tick(g,0.5)
 	assert(target.guard==guard and g.kills==1 and g.book.purse==purse+3 and g.book.xp==10)
 	print("PASS poison refresh, bypass guard and single reward")
 	quit()

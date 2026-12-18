@@ -3,15 +3,15 @@ const ELEMENT=["Ember","Frost","Storm","Wind","Shadow","Holy","Venom","Tide"]
 const COLORS=["ff895b","86e0ff","e1b2ff","88ebc0","c89aff","ffe29c","b1eb65","67baff"]
 const SLOT=["Attack","Passive","Skill  K","Ultimate  U"]
 const EFFECT=[
-	["+1 damage and burn","Slow on contact","Every third hit arcs","Push foes back","+2 vs low HP","Break adds 12 energy","Poison for 3 ticks","Pull enemies closer"],
+	["+1 damage and burn","Slow on contact","Every third hit arcs","Push foes back","+2 vs low HP","Break adds 12 energy","Add 1 poison stack","Pull enemies closer"],
 	["Heal 1 every 4 kills","Dash recovers faster","Move 18% faster","Jump speed +12%","Longer hurt immunity","Block first hit per room","Dodge poisons foes","Kills refund 1s on K"],
 	["Blast nearby foes","Freeze nearby foes","Lightning at range","Push and clear shots","Drain 1 HP on hit","Smite and gain guard","Poison nearby foes","Pull foes into range"],
 	["Inferno across room","Blizzard and shield","Thunder across room","Vortex clears shots","Execute wounded foes","Smite and heal 2 HP","Poison the room","Tidal wave resets K"]]
 const EVOLVED=[
-	["+2 damage per hit","Freeze every third hit","Arc every second hit","Push and slow","+4 vs low HP","Break adds 24 energy","Poison for 5 ticks","Pull and slow"],
-	["Heal 1 every 3 kills","Dash cooldown -45%","Move 30% faster","Jump speed +22%","2s immunity after hit","Block two hits per room","Dodge poisons longer","Kills refund 2s on K"],
-	["Wider blast, +3 damage","Freeze for 0.75s","Room-wide lightning","Clear shots, refill jumps","Drain up to 2 HP","Gain two guard charges","Longer venom + slow","Pull and slow"],
-	["Inferno +6 damage","3 seconds of immunity","Thunder +6 damage","Vortex and slow","Stronger execution","Heal 3 HP and guard","Double poison damage","Reset K and heal 2 HP"]]
+	["+2 damage per hit","Freeze every third hit","Arc every second hit","Push and slow","+4 vs low HP","Break adds 24 energy","Add 2 poison stacks","Pull and slow"],
+	["Heal 1 every 3 kills","Dash cooldown -45%","Move 30% faster","Jump speed +22%","2s immunity after hit","Block two hits per room","Dodge adds 2 stacks","Kills refund 2s on K"],
+	["Wider blast, +3 damage","Freeze for 0.75s","Room-wide lightning","Clear shots, refill jumps","Drain up to 2 HP","Gain two guard charges","2 stacks and slow","Pull and slow"],
+	["Inferno +6 damage","3 seconds of immunity","Thunder +6 damage","Vortex and slow","Stronger execution","Heal 3 HP and guard","Four poison stacks","Reset K and heal 2 HP"]]
 const DIR="res://art/local_trial/skills/"
 const ICONS=[[18,19,27,9,14,39,8,45],[16,22,30,10,20,36,12,49],[3,23,34,24,15,6,11,46],[5,47,28,25,13,53,35,48]]
 const CLIPS=[
@@ -123,24 +123,8 @@ func perfect(g):
 	if slots[1]!=6:return
 	for m in g.mobs:
 		if m.a.position.distance_to(g.hero.position)<180:
-			poison(m,6 if evolved(1) else 3)
+			g.reactions.poison(g,m,false,2 if evolved(1) else 1)
 			g.effect("poisoned",m.a.position+Vector2(0,24),0.85,1.7)
-
-func poison(m,ticks,power=1):
-	if m.get("venom",0)==0:m["venom_cd"]=0.5
-	m["venom"]=maxi(m.get("venom",0),ticks)
-	m["venom_power"]=maxi(m.get("venom_power",0),power)
-
-func tick(g,dt):
-	for m in g.mobs.duplicate():
-		if m.get("venom",0)<=0:continue
-		m.venom_cd-=dt
-		if m.venom_cd>0:continue
-		m.venom_cd+=0.5
-		m.venom-=1
-		g.harm(m,m.venom_power,0,false,false,false,{"dot":true})
-		if m.venom==0:m.venom_power=0
-		if g.book.panel!="" or g.ended:return
 
 func gain(amount):
 	energy=mini(100,energy+amount)
@@ -177,11 +161,9 @@ func contact(g,m):
 					break
 			return 2
 		3,7:
-			if el==3:displace(g,m,20)
 			if boosted:m.slow_until=g.time+1.2
 		4:
 			if m.hp*2<=m.maxhp:return 4 if boosted else 2
-		6:poison(m,5 if boosted else 3)
 	return 0
 
 func cast(g,ultimate):
@@ -233,7 +215,6 @@ func cast(g,ultimate):
 		g.effect(CLIPS[slot][el],point,2.0 if ultimate else 1.35,1.0 if ultimate and el==2 else 1.6)
 		match el:
 			3:
-				if not ultimate:displace(g,m,90)
 				if ultimate and boosted:m.slow_until=g.time+3.0
 			4:
 				if ultimate and m.hp*2<=m.maxhp:power+=12 if boosted else 6
@@ -241,7 +222,6 @@ func cast(g,ultimate):
 					g.hp=mini(6,g.hp+(2 if boosted else 1))
 					drained=true
 			6:
-				poison(m,6 if ultimate or boosted else 4,2 if ultimate and boosted else 1)
 				if boosted and not ultimate:m.slow_until=g.time+2.0
 			7:
 				if not ultimate and boosted:m.slow_until=g.time+2.0

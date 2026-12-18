@@ -174,7 +174,7 @@ func pick():
 				var pos=Vector2(x,155)
 				preview(a.NOVA[el],pos,92.0,fmod(elapsed+i*0.3,1.5),0.62)
 				icon(pos,slot,el,48)
-				if added>0:center(x-78,151,47,"+%d LINK"%added,9,JADE)
+				if added>0:center(x-81,151,53,"+%d LINK%s"%[added,"S" if added>1 else ""],9,JADE)
 				preview("card-reveal-flash",pos,76.0,elapsed*1.3,0.7)
 			for slot in 4:
 				var el=a.slots[slot]
@@ -244,10 +244,16 @@ func route_map():
 		icon(Vector2(46+i*150,288),i,el,24)
 		text(68+i*150,284,g.cards.SLOT[i],11,GOLD)
 		text(68+i*150,301,"Empty" if el<0 else g.cards.ELEMENT[el]+(" II" if g.cards.evolved(i) else ""),12)
-	var names=[]
-	for id in g.reactions.links(g.cards.slots):names.append(g.reactions.NAMES[id])
-	if not names.is_empty():center(0,321,640,"    ·    ".join(names),11,JADE)
-	center(0,342,640,"Tab   /   Resume",11)
+	var links=g.reactions.links(g.cards.slots)
+	if not links.is_empty():
+		for i in links.size():
+			var n=mini(3,links.size()-3*int(i/3))
+			var x=320-n*96+(i%3)*192
+			var id=links[i]
+			var y=319+15*int(i/3)
+			for j in 2:g.rect(x+12+j*9,y-7,7,7,g.cards.COLORS[g.reactions.PAIRS[id][j]])
+			center(x+30,y,151,g.reactions.NAMES[id],11,JADE)
+	center(0,351,640,"Tab   /   Resume",11)
 
 func overlay(game):
 	g=game
@@ -301,7 +307,7 @@ func overlay(game):
 	for burst in r.flashes:
 		var point=g.get_global_transform_with_canvas()*burst.point/g.render_scale
 		var x=clampi(roundi(point.x)-60,6,514)
-		var y=clampi(roundi(point.y-114+18*(burst.until-g.time)),87,282)
+		var y=clampi(roundi(point.y-114+18*(burst.until-g.time)),104,282)
 		g.rect(x,y,120,20,"130e23f2")
 		g.rect(x,y,3,20,a.COLORS[burst.inner])
 		g.rect(x+117,y,3,20,a.COLORS[burst.outer])
@@ -309,11 +315,13 @@ func overlay(game):
 	var links=r.links(a.slots)
 	for index in links.size():
 		var id=links[index]
-		var x=441+index*65
+		var x=441+index%3*65
+		var y=67+int(index/3)*17
 		var left=maxf(r.global_ready,r.ready[id])-g.time
-		g.rect(x,67,61,16,"120e20ed")
-		for j in 2:g.rect(x+4+j*8,72,6,6,a.COLORS[r.PAIRS[id][j]])
-		center(x+20,79,40,"%.1fs"%left if left>0 else "LINK",9,GOLD if left>0 else JADE)
+		g.rect(x,y,61,16,"120e20ed")
+		for j in 2:g.rect(x+4+j*8,y+5,6,6,a.COLORS[r.PAIRS[id][j]])
+		var trigger={r.STEP:"DASH",r.NERVE:"TICK",r.MIASMA:"KILL"}.get(id,"LINK")
+		center(x+20,y+12,40,"%.1fs"%left if left>0 else trigger,9,GOLD if left>0 else JADE)
 	if not g.mobs.is_empty() and g.mobs[0].boss:
 		g.rect(218,5,202,34,"110e21ed")
 		center(218,20,202,"MADAM MARKET",11,GOLD)

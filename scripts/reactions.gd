@@ -1,15 +1,23 @@
 extends RefCounted
 
-const PAIRS=[[0,1],[0,2],[1,2]]
-const NAMES=["Thermal Shock","Overcharge","Static Shards"]
-const FX=["frost-nova","lightning-explosion","ice-spike"]
-const DURATION=[2.4,2.0,3.0,2.0,3.0,3.0,4.0,4.0]
-const RADIUS=[70,60,140]
+enum { SHOCK, OVERCHARGE, SHARDS, FIREWHIRL, BLIZZARD, STEP, FLARE, NUMB, NERVE, MIASMA, STEAM, GLACIER, CONDUCTION, WHIRLPOOL, BOG }
+const PAIRS=[[0,1],[0,2],[1,2],[0,3],[1,3],[2,3],[0,6],[1,6],[2,6],[3,6],[0,7],[1,7],[2,7],[3,7],[6,7]]
+const NAMES=["Thermal Shock","Overcharge","Static Shards","Firewhirl","Blizzard Field","Thunder Step","Toxic Flare",
+	"Numbing Venom","Nerve Toxin","Miasma","Steam Veil","Glacier Spread","Conduction","Whirlpool","Bog"]
+const FX=["frost-nova","lightning-explosion","ice-spike","tornado","blizzard","volt-step-trail","toxic-explosion",
+	"frost-armor","poisoned","poison-cloud","water-splash","ice-spike","lightning-explosion","whirlpool","acid-splash"]
+const DURATION=[2.4,2.0,3.0,2.0,3.0,3.0,3.0,4.0]
+const RADIUS=[70,60,140,40,90,60,100,0,0,60,70,160,0,80,80]
+const COOLDOWN=[3,3,3,4,6,4,3,3,3,2,6,6,3,4,6]
+const STOPS=[7,7,5,5,0,5,5,0,0,0,0,5,5,5,0]
+const EVENTS=[STEP,NERVE,MIASMA]
 const LOCK=1.2
 const RECOVERY=3.0
 const LIMIT=4
 var control=preload("res://scripts/control.gd").new()
-var ready=[0.0,0.0,0.0]
+var fields=preload("res://scripts/reaction_fields.gd").new()
+var ready=[]
+var last=[]
 var global_ready=0.0
 var passive_hits=0
 var carry=0
@@ -20,13 +28,20 @@ var stats={}
 func _init():reset()
 
 func reset():
+	fields.active.clear()
+	ready.resize(PAIRS.size())
 	ready.fill(0.0)
+	last.resize(PAIRS.size())
+	last.fill(-1.0)
 	global_ready=0.0
 	passive_hits=0
 	carry=0
 	passive_element=-1
 	flashes.clear()
-	stats={"hits":0,"fires":[0,0,0],"blocked":0,"resisted":0,"controls":0,
+	var fires=[]
+	fires.resize(PAIRS.size())
+	fires.fill(0)
+	stats={"poison_damage":0,"hits":0,"fires":fires,"blocked":0,"resisted":0,"controls":0,
 		"control_seconds":0.0,"stagger_seconds":0.0,"target_seconds":0.0,
 		"stop_requested":0.0,"frozen_seconds":0.0,"blocked_global":0,"seconds":0.0,"targets":0,"burn_damage":0}
 
@@ -41,13 +56,20 @@ func mark(g,m,el,inert=false):
 		m.marks={}
 		m.inert={}
 	if el==0 and (not live(g,m,0) or not m.has("next_burn")):m.next_burn=g.time+1.2
+	if el==2:m.direct_spark=not inert
 	m.marks[el]=g.time+DURATION[el]
 	m.inert[el]=g.time+(1.0 if inert else 0.0)
 
 func tick(g,dt):
 	stats.seconds+=dt
 	while not flashes.is_empty() and flashes.front().until<=g.time:flashes.pop_front()
+	fields.tick(g,dt)
+	if g.ended or g.book.panel!="":return
 	for m in g.mobs.duplicate():
+		if m.get("venom",0)>0:
+			poison_tick(g,m,dt)
+			if g.ended or g.book.panel!="":return
+			if m not in g.mobs:continue
 		stats.target_seconds+=dt
 		if m.state==3 and m.get("cc","")=="":stats.stagger_seconds+=dt
 		if not m.has("next_burn"):continue
@@ -64,9 +86,11 @@ func choose(g,m,incoming):
 	var best=-1
 	var order=99
 	for i in PAIRS.size():
+		if i in EVENTS:continue
 		var pair=PAIRS[i]
 		if not unlocked(g,i) or not (pair[0] in incoming or pair[1] in incoming):continue
 		if not live(g,m,pair[0]) or not live(g,m,pair[1]):continue
+		if 6 in pair and m.get("venom",0)==0:continue
 		if m.inert[pair[0]]>g.time or m.inert[pair[1]]>g.time:continue
 		if global_ready>g.time or ready[i]>g.time or m.get("pair_cd",{}).get(i,0.0)>g.time:
 			if global_ready>g.time:stats.blocked_global+=1
@@ -75,10 +99,117 @@ func choose(g,m,incoming):
 		var priority=0
 		for slot in [0,2,3,1]:
 			priority=priority*2+int(g.cards.slots[slot] not in pair)
-		if best<0 or ready[i]<ready[best] or (ready[i]==ready[best] and priority<order):
+		if best<0 or last[i]<last[best] or (last[i]==last[best] and priority<order):
 			best=i
 			order=priority
 	return best
+
+func begin(g,id,point,incoming):
+	global_ready=g.time+LOCK
+	ready[id]=g.time+COOLDOWN[id]
+	last[id]=g.time
+	stats.fires[id]+=1
+	feedback(g,point,id,incoming)
+
+func event(g,id,point,m=null):
+	if not unlocked(g,id):return false
+	if global_ready>g.time or ready[id]>g.time or (m!=null and m.get("pair_cd",{}).get(id,0.0)>g.time):
+		stats.blocked+=1
+		if global_ready>g.time:stats.blocked_global+=1
+		return false
+	begin(g,id,point,PAIRS[id])
+	if m!=null:tag(g,m,id)
+	if id!=NERVE:fields.spawn(g,id,point)
+	return true
+
+func on_kill(g,m):
+	if not m.boss and m.get("venom",0)>0 and m.get("direct_poison",false):
+		event(g,MIASMA,m.a.position)
+
+func poison(g,m,inert=false,amount=1):
+	var cap=4 if g.cards.slots.count(6)>=2 else 3
+	if m.get("venom",0)==0:
+		m.poison_tick=1.0
+	m.direct_poison=not inert
+	m.venom=mini(cap,m.get("venom",0)+amount)
+	m.poison_left=3.0
+	mark(g,m,6,inert)
+
+func clear_poison(m):
+	m.venom=0
+	m.direct_poison=false
+	m.numb=false
+	m.marks.erase(6)
+
+func poison_tick(g,m,dt):
+	if not (m.get("numb",false) and m.get("cc","")=="freeze"):
+		m.poison_left-=dt
+	m.marks[6]=g.time+maxf(0,m.poison_left)
+	m.poison_tick-=dt
+	if m.poison_tick<=0.0001:
+		m.poison_tick+=1.0
+		var guard=0
+		var charged=live(g,m,2) and m.inert[2]<=g.time and m.inert[6]<=g.time
+		var direct_source=m.direct_poison or m.get("direct_spark",false)
+		if direct_source and charged and event(g,NERVE,m.a.position,m):
+			m.marks.erase(2)
+			m.nerve_until=g.time+2.0
+			guard=control.apply(g,m,"stun")
+		var damage=m.venom
+		if m.get("nerve_until",0)>g.time+0.0001:damage=ceili(damage*1.5)
+		stats.poison_damage+=damage
+		g.harm(m,damage,0,false,false,false,{"reaction_guard":guard,"allow_miasma":m.direct_poison})
+	if m.poison_left<=0.0001:clear_poison(m)
+
+func reduction(g):
+	var count=links(g.cards.slots).size()
+	return 2 if count>=5 else (1 if count>=3 else 0)
+
+func spread(g,m,id,bonus,scale):
+	if id==FLARE:
+		var amount=mini(6,m.venom*ceili(maxf(0,m.poison_left-0.0001)))
+		clear_poison(m)
+		bonus.x+=scaled(amount,scale)
+		if m.boss:return bonus
+		var nearby=[]
+		for other in g.mobs:
+			if not is_same(m,other) and other.a.position.distance_to(m.a.position)<=100 and other.get("pair_cd",{}).get(id,0)<=g.time:
+				nearby.append(other)
+		nearby.sort_custom(func(a,b):return a.a.position.distance_squared_to(m.a.position)<b.a.position.distance_squared_to(m.a.position))
+		for i in mini(2,nearby.size()):
+			tag(g,nearby[i],id)
+			poison(g,nearby[i],true)
+			g.effect("acid-spit",nearby[i].a.position,0.85,1.8)
+	elif id==NUMB:
+		poison(g,m,true)
+		m.numb=true
+		m.slow_until=g.time+3.0
+	elif id==CONDUCTION:
+		var origin=m.a.position
+		var point=origin
+		var chained=false
+		bonus.x+=scaled(2,scale)
+		for i in LIMIT-1:
+			var next=null
+			for other in g.mobs:
+				if not live(g,other,7) or other.get("pair_cd",{}).get(id,0)>g.time:continue
+				if next==null or point.distance_squared_to(other.a.position)<point.distance_squared_to(next.a.position):next=other
+			if next==null:break
+			chained=true
+			tag(g,next,id)
+			arc(g,point,next.a.position)
+			point=next.a.position
+			g.harm(next,scaled(2,scale),0,false,false,false,{"reaction_guard":0})
+		if chained:
+			arc(g,point,origin)
+			bonus.x+=scaled(1,scale)
+	return bonus
+
+func arc(g,point,end):
+	var bolt=g.effect("chain-lightning",point,1.0,2.2)
+	var delta=end-point
+	bolt.rotation=delta.angle()
+	bolt.scale.x=delta.length()/160.0
 
 # Direct hits only. Merge primary bonuses into the original damage transaction
 # so death, phase transitions and guard breaks occur once even on lethal hits.
@@ -97,46 +228,70 @@ func direct(g,m,slot,attack=null):
 			attack.passive=passive_hits%3==0
 		if attack.passive and g.cards.slots[1]>=0 and g.cards.slots[1]!=el:
 			incoming.append(g.cards.slots[1])
-	for element in incoming:mark(g,m,element)
+	for element in incoming:
+		if element==6:
+			var layers=1
+			if el==6:
+				if slot==3:layers=4 if g.cards.evolved(slot) else 2
+				elif g.cards.evolved(slot):layers=2
+			poison(g,m,false,layers)
+		else:mark(g,m,element)
+	var id=choose(g,m,incoming)
 	var bonus=Vector3i(1 if m.get("exposed",0.0)>g.time else 0,0,0)
 	var freezes=el==1 and (slot!=0 or (g.cards.evolved(0) and g.cards.strikes%3==0))
-	if freezes:
+	if m.get("shatter",false) and m.get("cc","")=="freeze":
+		bonus.x+=2
+		control.finish(g,m)
+	# A field created earlier in this cast owns its control, including the
+	# advancing edge of a glacier before it reaches a nearby foe.
+	var field_control=id in [WHIRLPOOL,FIREWHIRL,GLACIER,BOG,STEAM,BLIZZARD]
+	if not field_control and slot in [2,3]:
+		for f in fields.active:
+			if f.age>0:continue
+			if f.id==GLACIER and m.a.position.x>=f.floor.x and m.a.position.x<=f.floor.y:
+				field_control=true
+			elif f.id in [WHIRLPOOL,FIREWHIRL,BLIZZARD,STEAM,BOG] and fields.contains(g,f,m):
+				field_control=true
+	if freezes and not field_control:
 		if slot!=0:
 			bonus.y+=control.apply(g,m,"freeze",(0.8 if slot==3 else 0.6)+(0.15 if g.cards.evolved(slot) else 0.0))
 		else:bonus.y+=control.apply(g,m,"freeze")
-	if (el==7 and slot in [0,2]) or (el==3 and slot==3):
+	var pulls=(el==7 and slot in [0,2]) or (el==3 and slot==3)
+	if pulls and not field_control:
 		bonus.y+=control.apply(g,m,"pull",0.0,55 if slot==0 else (230 if slot==2 else 190))
-	var id=choose(g,m,incoming)
+	if el==3 and slot in [0,2] and not field_control and m.get("cc","")=="":
+		g.cards.displace(g,m,90 if slot==2 else 20)
 	if id<0:return bonus
-	global_ready=g.time+LOCK
-	ready[id]=g.time+RECOVERY
-	stats.fires[id]+=1
+	var point=m.a.position
+	begin(g,id,point,incoming)
 	var pair=PAIRS[id]
-	for element in pair:m.marks.erase(element)
+	for element in pair:
+		if element!=6:m.marks.erase(element)
 	if 0 in pair:m.erase("next_burn")
 	var frozen=m.get("cc","")=="freeze"
-	var point=m.a.position
+	tag(g,m,id)
+	var scale=reduction(g)
+	if id in [FLARE,NUMB,CONDUCTION]:return spread(g,m,id,bonus,scale)
+	if id>=FIREWHIRL:return bonus+fields.spawn(g,id,point,m)
 	var candidates=[]
 	for other in g.mobs:
 		if is_same(other,m) or other.a.position.distance_to(point)>RADIUS[id]:continue
 		if other.get("pair_cd",{}).get(id,0.0)<=g.time:candidates.append(other)
 	candidates.sort_custom(func(a,b):return a.a.position.distance_squared_to(point)<b.a.position.distance_squared_to(point))
-	tag(g,m,id)
-	var three=unlocked(g,0) and unlocked(g,1) and unlocked(g,2)
+
 	match id:
 		0:
 			var remaining=maxf(0,m.get("cc_end",0)-g.time) if frozen else 0.0
-			bonus.x+=scaled(3+mini(2,int((remaining+0.0001)/0.15)),three)
+			bonus.x+=scaled(3+mini(2,int((remaining+0.0001)/0.15)),scale)
 			if m.boss and not freezes:bonus.y+=control.apply(g,m,"freeze")
 		1:
-			bonus.x+=scaled(3,three)
+			bonus.x+=scaled(3,scale)
 			bonus.y+=2
 			bonus.z=knock(g,m,point)
 		2:
 			# A solitary enemy receives one returning shard.
-			if candidates.is_empty():bonus.x+=scaled(3 if frozen else 2,three)
+			if candidates.is_empty():bonus.x+=scaled(3 if frozen else 2,scale)
 	if frozen and id!=1 and not m.mini:control.finish(g,m)
-	feedback(g,point,id,incoming)
 	for j in mini(LIMIT-1,candidates.size()):
 		var other=candidates[j]
 		if other not in g.mobs:continue
@@ -144,18 +299,15 @@ func direct(g,m,slot,attack=null):
 		var amount=[2,3,3 if frozen else 2][id]
 		if id==2:
 			mark(g,other,1,true)
-			var arc=g.effect("chain-lightning",point,1.0,2.2)
-			var delta=other.a.position-point
-			arc.rotation=delta.angle()
-			arc.scale.x=delta.length()/160.0
+			arc(g,point,other.a.position)
 		g.effect(FX[id],other.a.position,0.78,2.0)
-		g.harm(other,scaled(amount,three),knock(g,other,point) if id==1 else 0,false,false,false,{"reaction_guard":2 if id==1 else 0})
+		g.harm(other,scaled(amount,scale),knock(g,other,point) if id==1 else 0,false,false,false,{"reaction_guard":2 if id==1 else 0})
 	return bonus
 
-# Carry tenths across hits so small integer hits really average 90%.
-func scaled(amount,three):
-	if not three:return amount
-	carry+=amount
+# Carry fractional damage between hits at 90% or 80% efficiency.
+func scaled(amount,scale):
+	if not scale:return amount
+	carry+=amount*int(scale)
 	var result=amount-int(carry/10)
 	carry%=10
 	return result
@@ -171,10 +323,11 @@ func tag(g,m,id):
 	stats.targets+=1
 
 func feedback(g,point,id,incoming):
-	var ticks=5 if id==2 else 7
+	var ticks=STOPS[id]
 	stats.stop_requested+=ticks/60.0
-	g.hit_stop(ticks)
-	g.shake=maxf(g.shake,3.2)
+	if ticks>0:
+		g.hit_stop(ticks)
+		g.shake=maxf(g.shake,3.2)
 	g.effect(FX[id],point,1.5,1.75)
 	var pair=PAIRS[id]
 	var outer=pair[1] if pair[1] in incoming else pair[0]
@@ -189,6 +342,7 @@ func links(slots):
 	return found
 
 func draw(g):
+	fields.draw(g)
 	for burst in flashes:
 		var age=0.75-(burst.until-g.time)
 		var center=burst.point

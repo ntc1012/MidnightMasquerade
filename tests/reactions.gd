@@ -49,9 +49,9 @@ func run():
 	var m=setup(g,3)
 	g.cards.slots=[0,2,1,-1]
 	g.strike()
-	assert(r.passive_hits==1 and r.stats.fires==[0,0,0])
+	assert(r.passive_hits==1 and r.stats.fires.slice(0,3)==[0,0,0])
 	g.cards.cast(g,false)
-	assert(r.stats.fires==[1,0,0])
+	assert(r.stats.fires.slice(0,3)==[1,0,0])
 	r.mark(g,m,0)
 	r.mark(g,m,2)
 	assert(r.choose(g,m,[0])==-1)
@@ -103,9 +103,9 @@ func run():
 	g.harm(m,1,0,false,false,true)
 	g.cards.energy=100
 	g.cards.cast(g,true)
-	assert(r.stats.fires==[0,0,1] and m.hp==85 and g.cards.energy==0)
+	assert(r.stats.fires.slice(0,3)==[0,0,1] and m.hp==85 and g.cards.energy==0)
 	var sum=0
-	for i in 10:sum+=r.scaled(3,true)
+	for i in 10:sum+=r.scaled(3,1)
 	assert(sum==27)
 	print("PASS solo shard return on U and fractional damage carry")
 	m=setup(g)

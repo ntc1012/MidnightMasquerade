@@ -1,4 +1,4 @@
-# Midnight Masquerade v0.18.0 | Elemental Reactions
+# Midnight Masquerade v0.18.1 | Wind, Venom & Tide
 
 Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godot`, bấm F5 và chọn một vũ khí dùng suốt lượt. Tên thư mục lưu cũ được giữ nguyên.
 
@@ -28,24 +28,38 @@ Có 32 thẻ thuộc 8 nguyên tố. Khi hai ô trở lên cùng nguyên tố, t
 | Wind | Đẩy lùi | Tăng tốc nhảy | Đẩy và xóa đạn | Lốc hút và xóa đạn |
 | Shadow | +2 khi địch còn tối đa nửa máu | Miễn thương lâu hơn sau khi trúng đòn | Hút máu | Kết liễu địch yếu |
 | Holy | Phá giáp thêm 12 năng lượng | Chặn 1 đòn mỗi phòng | Nhận khiên | Hồi 2 HP |
-| Venom | Độc 3 nhịp | Né hoàn hảo gây độc | Mây độc | Độc toàn phòng |
+| Venom | Thêm 1 lớp độc | Né hoàn hảo gây độc | Mây độc | Độc toàn phòng |
 | Tide | Kéo gần | Hạ quái giảm 1 giây hồi K | Hút địch | Sóng hồi ngay K |
 
 K cần thẻ kỹ năng và hồi sau 4 giây. U cần thẻ chiêu cuối và 100 năng lượng. Đánh trúng hồi 9, phá giáp cận chiến thêm 10, né hoàn hảo hồi 15. Không còn ID.
 
 ## Cộng hưởng nguyên tố
 
-Trang bị hai nguyên tố trong bảng dưới và áp cả hai lên cùng một mục tiêu theo bất kỳ thứ tự nào. Đòn vũ khí, K và U áp nguyên tố của ô tương ứng. Nội tại áp thêm nguyên tố của nó sau mỗi ba đòn vũ khí trúng. Một cú quét hay một mũi tên xuyên nhiều địch chỉ được đếm một lần. Song kiếm có hai nhịp chạm riêng ở đòn kết thúc.
+Có 15 cặp từ 6 nguyên tố. Trang bị hai nguyên tố để mở cặp tương ứng. Đa số phản ứng kích hoạt khi áp cả hai lên cùng một mục tiêu theo bất kỳ thứ tự nào. Thunder Step, Miasma và Nerve Toxin có điều kiện riêng trong bảng. Đòn vũ khí, K và U áp nguyên tố của ô tương ứng. Nội tại áp thêm nguyên tố của nó sau mỗi ba đòn vũ khí trúng. Một cú quét hay một mũi tên xuyên nhiều địch chỉ được đếm một lần. Song kiếm có hai nhịp chạm riêng ở đòn kết thúc.
 
 | Cặp | Phản ứng | Hiệu ứng |
 |---|---|---|
 | Ember + Frost | Thermal Shock | 3 sát thương chính, thêm tối đa 2 theo thời gian đóng băng còn lại, 2 sát thương lan trong 70 px |
 | Ember + Storm | Overcharge | 3 sát thương trong 60 px, trừ thêm 2 guard và đẩy lùi |
 | Frost + Storm | Static Shards | Bắn tối đa 3 mảnh sang địch gần nhất trong 140 px, mỗi mảnh gây 2 sát thương hoặc 3 nếu nguồn đóng băng. Khi chỉ có một địch, một mảnh quay lại mục tiêu. |
+| Ember + Wind | Firewhirl | Lốc di chuyển 160 px trong 1 giây, hút, gây 2 sát thương và đốt cháy |
+| Frost + Wind | Blizzard Field | Bão tuyết làm chậm trong 3 giây. Đứng trong vùng liên tục 1,5 giây sẽ bị đóng băng |
+| Storm + Wind | Thunder Step | Lướt để lại bóng điện, phát nổ sau 0,5 giây, gây 3 sát thương và tích điện |
+| Ember + Venom | Toxic Flare | Kích nổ độc còn lại, tối đa 6 sát thương, truyền 1 lớp sang tối đa 2 địch gần đó |
+| Frost + Venom | Numbing Venom | Thêm 1 lớp độc và làm chậm. Đóng băng giữ thời lượng độc trong khi độc vẫn gây sát thương |
+| Storm + Venom | Nerve Toxin | Nhịp độc trên địch tích điện gây choáng và nhân 1,5 sát thương độc trong 2 giây |
+| Wind + Venom | Miasma | Hạ địch đang trúng độc trực tiếp để tạo mây trôi 3 giây, thêm độc và gây sát thương mỗi giây |
+| Ember + Tide | Steam Veil | Sương nóng tồn tại 2 giây, gây sát thương và làm chậm đòn đánh. Bước vào vùng để trì hoãn địch bên ngoài |
+| Frost + Tide | Glacier Spread | Băng lan 160 px mỗi phía, dừng ở mép sàn. Đòn tiếp theo phá băng và cộng 2 sát thương |
+| Storm + Tide | Conduction | Sét truyền qua mục tiêu ướt gần nhất rồi quay lại mục tiêu đầu một lần |
+| Wind + Tide | Whirlpool | Hút trong 0,15 giây rồi hất tung 0,35 giây. Cả chuỗi tính là một lần khống chế |
+| Venom + Tide | Bog | Đầm lầy tồn tại 4 giây, làm chậm và thêm 1 lớp độc mỗi giây |
 
-Cháy kéo dài 2,4 giây và gây 1 sát thương mỗi 1,2 giây. Lạnh kéo dài 2 giây, Điện 3 giây. Phản ứng tiêu thụ cặp trạng thái, chọn cặp sẵn sàng lâu nhất và không gây chuỗi phản ứng. Tối đa 4 mục tiêu kể cả mục tiêu đầu. Hồi chung 1,2 giây, mỗi cặp 3 giây, mỗi mục tiêu 3 giây cho cùng cặp. Khi cả ba cặp mở, sát thương phản ứng còn 90% với phần lẻ được giữ giữa các lần gây sát thương trong phòng.
+Cháy kéo dài 2,4 giây và gây 1 sát thương mỗi 1,2 giây. Lạnh và Cuốn kéo dài 2 giây, Điện 3 giây, Ướt 4 giây. Độc gây 1 sát thương mỗi lớp mỗi giây, tối đa 3 lớp hoặc 4 ở cấp II. Thêm lớp làm mới thời lượng 3 giây. Chỉ Toxic Flare tiêu thụ toàn bộ độc.
 
-Màn lên cấp báo số liên kết mới bằng +LINK. Tab hiện các cặp đang mở. Hai chấm màu dưới thanh kỹ năng báo cặp và thời gian hồi. Chấm trên đầu địch cho biết nguyên tố đang có hiệu lực.
+Mỗi lần kích hoạt tối đa 4 mục tiêu, hồi chung 1,2 giây. Cùng một cặp trên cùng mục tiêu hồi 3 giây. Thời gian hồi riêng từ 2 đến 6 giây tùy cặp. Nếu nhiều cặp đủ điều kiện trên một đòn, ưu tiên cặp lâu chưa nổ nhất. Khi mở 3–4 cặp, sát thương phản ứng còn 90%, từ 5 cặp còn 80%. Phần lẻ được giữ giữa các lần gây sát thương trong phòng. Trạng thái từ phản ứng có 1 giây trơ, sát thương phản ứng không tự tạo phản ứng mới.
+
+Màn lên cấp báo số liên kết mới bằng +LINK. Tab hiện tối đa 6 cặp đang mở. DASH, TICK và KILL lần lượt chỉ lướt, nhịp độc và hạ địch. Hai chấm màu dưới thanh kỹ năng báo cặp và thời gian hồi. Chấm trên đầu địch cho biết nguyên tố đang có hiệu lực.
 
 Sau khống chế cứng, địch miễn khống chế 2,5 giây và nhận thêm 1 sát thương từ mỗi đòn trực tiếp trong 2 giây. Mini-boss chịu nửa thời gian và miễn hút. Boss miễn khống chế. Khống chế cứng mà loại địch miễn được đổi thành 1 sát thương guard tối đa một lần mỗi 3 giây. K và U của Frost đóng băng 0,6 và 0,8 giây, tăng thêm 0,15 giây ở cấp II. Tide K cấp II hút rồi làm chậm.
 

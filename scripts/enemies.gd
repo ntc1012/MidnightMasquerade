@@ -90,6 +90,7 @@ func prepare(g,m,d):
 	m.pattern=action
 	m.state=1
 	m.wait=m.profile[4]*(0.80 if m.mini and m.hp*2<=m.maxhp else 1.0)
+	if m.get("steam_until",0)>g.time:m.wait*=1.15 if m.mini else 1.3
 	m.wind=m.wait
 	m.aim=d.normalized() if d.length()>0 else Vector2(m.dir,0)
 	m.zones=[]
@@ -197,7 +198,7 @@ func tick(g,m,dt):
 			a.position.y=m.ground_y
 	Cast.animate(m,g.time)
 
-func mark(c,m):
+func mark(c,m,labels):
 	var at=m.a.position
 	var tone=Color("ffc665") if m.elite else Color("e5e5fc")
 	var text=m.profile[0]
@@ -205,8 +206,16 @@ func mark(c,m):
 	elif m.elite:text=TRAITS[m.trait]+"  /  "+text
 	var width=ThemeDB.fallback_font.get_string_size(text,0,-1,10).x*c.render_scale/c.cam.zoom.x
 	var pos=at-Vector2(width/2,74)
-	c.draw_rect(Rect2(pos.x-4,pos.y-14,width+8,18),Color("100d21ed"))
-	c.world_text(pos,text,10,tone)
+	var bounds=Rect2(pos.x-4,pos.y-14,width+8,18)
+	var show=true
+	for label in labels:
+		if label.intersects(bounds):
+			show=false
+			break
+	if show:
+		labels.append(bounds)
+		c.draw_rect(bounds,Color("100d21ed"))
+		c.world_text(pos,text,10,tone)
 	if m.mini:
 		c.draw_arc(at,46,0,TAU,8,Color("ffb45594"),2)
 		c.draw_arc(at,46,0,TAU*m.hp/m.maxhp,36,Color("ff7557"),2)

@@ -265,6 +265,7 @@ func _input(e):
 			if lock<=0 and hurt<=0:
 				combat.cancel()
 				dash=0.15
+				reactions.event(self,reactions.STEP,hero.position-Vector2(0,32))
 				perfect=false
 				lock=0.46*((0.55 if cards.evolved(1) else 0.72) if cards.slots[1]==1 else 1.0)*(1.6 if emo.active==1 else 1.0)
 				swing=0
@@ -439,8 +440,9 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 			book.encore=1.35
 			message("BREAK")
 			emo.event(self,2)
-	if m.boss and not cracked and m.state!=3:
+	if power>0 and m.boss and not cracked and m.state!=3:
 		power=maxi(1,int(power*0.55))
+	if power==0 and not cracked:return
 	var before=m.hp
 	m.hp=maxi(0,m.hp-power)
 	if m.boss and ((before>80 and m.hp<=80) or (before>40 and m.hp<=40)):
@@ -457,7 +459,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	if dot or (reaction_guard>=0 and not cracked):
 		if push!=0 and not m.boss:m.a.position.x=clampf(m.a.position.x+push,25,WIDTH-25)
 		combat.register_hit(contact_point,before-m.hp,false,m.hp<=0,face)
-		if m.hp<=0:defeat(m)
+		if m.hp<=0:defeat(m,source.get("allow_miasma",false))
 		return
 	if (not m.boss and not m.mini and m.get("cc","")=="" and m.get("cc_ready",0)<=time) or cracked:
 		var stagger=m.wait if m.state==3 else 0.0
@@ -483,10 +485,11 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	hit_stop(6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
 	shake=maxf(shake,force*66)
 	combat.impact(self,melee,heavy,critical,cracked)
-	if m.hp<=0:defeat(m)
+	if m.hp<=0:defeat(m,reaction_guard<0 or source.get("allow_miasma",false))
 
-func defeat(m):
+func defeat(m,allow_event=true):
 	if m not in mobs:return
+	if allow_event:reactions.on_kill(self,m)
 	fx(4,m.a.position,1,1.7)
 	play("fall")
 	m.a.queue_free()
@@ -552,7 +555,7 @@ func spawn_madam():
 	a.position=Vector2(480,232)
 	a.z_index=3
 	add_child(a)
-	mobs.append({"a":a,"kind":0,"hp":120,"maxhp":120,"boss":true,"elite":false,"guard":6,"cap":6,"immune":0.0,"state":0,"wait":0.0,"target":400,"beat":0,"cd":1.1,"home":480,"dir":-1})
+	mobs.append({"a":a,"kind":0,"hp":120,"maxhp":120,"boss":true,"mini":false,"elite":false,"guard":6,"cap":6,"immune":0.0,"state":0,"wait":0.0,"target":400,"beat":0,"cd":1.1,"home":480,"dir":-1})
 
 func update_boss(m,dt):
 	var a=m.a
@@ -599,7 +602,7 @@ func world_text(pos,value,size,tone):
 	draw_string(ThemeDB.fallback_font,Vector2.ZERO,value,0,-1,size,tone)
 	draw_set_transform(Vector2.ZERO)
 
-func draw_guard(m):
+func draw_guard(m,labels):
 	var pos=m.a.position
 	var at=pos-Vector2(0,62 if not m.boss else 99)
 	var col=Color("ffc169")
@@ -610,7 +613,7 @@ func draw_guard(m):
 				draw_rect(Rect2(m.target+shift-30,285,60,3),Color("ffe46e"))
 		draw_rect(Rect2(at.x-68,at.y-30,136,22),Color("100e20e7"))
 		world_text(at-Vector2(61,14),"ACT %d    %03d / 120"%[1 if m.hp>80 else (2 if m.hp>40 else 3),m.hp],11,Color("fff0cd"))
-	else:enemies.mark(self,m)
+	else:enemies.mark(self,m,labels)
 	draw_rect(Rect2(at.x-16,at.y,32,5),Color("1e1128"))
 	draw_rect(Rect2(at.x-15,at.y+1,30.0*m.guard/m.cap,3),col)
 
@@ -678,8 +681,6 @@ func _physics_process(dt):
 	combat.advance_arrows(self,dt)
 	if ended or book.panel!="":return
 	reactions.tick(self,dt)
-	if ended or book.panel!="":return
-	cards.tick(self,dt)
 	if ended or book.panel!="":return
 	shake=move_toward(shake,0,dt*29)
 	cam.offset=Vector2(round(sin(time*126)*shake),round(cos(time*193)*shake))
@@ -818,13 +819,16 @@ func _draw():
 	for b in bolts:
 		draw_circle(b[0],7,Color("ff314b"))
 		draw_circle(b[0],4,Color("fff6c0"))
-	for m in mobs:
-		draw_guard(m)
+	var labels=[]
+	var ordered=mobs.duplicate()
+	ordered.sort_custom(func(a,b):return int(a.elite)>int(b.elite))
+	for m in ordered:
+		draw_guard(m,labels)
 		var at_head=m.a.position-Vector2(0,138 if m.boss else 95)
 		var count=0
 		for el in m.get("marks",{}):
-			if el<3 and reactions.live(self,m,el):
-				var dot=at_head+Vector2(-10+count*8,0)
+			if el not in [4,5,6] and reactions.live(self,m,el):
+				var dot=at_head+Vector2(-16+count*8,0)
 				draw_circle(dot,4,Color("160f25"))
 				draw_circle(dot,3,Color(cards.COLORS[el]))
 				count+=1
