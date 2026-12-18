@@ -179,6 +179,33 @@ func draw(g):
 			g.draw_set_transform(Vector2.ZERO)
 			g.draw_arc(f.at,radius,-PI/2,-PI/2+TAU*t/f.life,36,b,2)
 			continue
+		if f.id==r.ABYSS:
+			# Spirals tighten as the stored damage approaches the blast cap.
+			var core=8+minf(12,f.stored)
+			g.draw_circle(f.at,radius,Color(a,0.16))
+			g.draw_circle(f.at,core,Color("180c2c"))
+			g.draw_arc(f.at,core,0,TAU,32,b,2)
+			for arm in 3:
+				var trail=PackedVector2Array()
+				for i in 25:
+					var k=i/24.0
+					trail.append(f.at+Vector2.RIGHT.rotated(arm*TAU/3+t*6-k*4)*lerpf(core,radius,k))
+				g.draw_polyline(trail,Color(a if arm else b,0.72),2)
+			g.draw_arc(f.at,radius,-PI/2,TAU*(1-t/f.life)-PI/2,48,b,2)
+			continue
+		if f.id in [r.BLESSED,r.PHOENIX]:
+			var pulse=fposmod(t,0.75)/0.75
+			g.draw_circle(f.at,radius,Color(b,0.1))
+			g.draw_arc(f.at,radius,0,TAU,40,Color(a,0.8),2)
+			g.draw_arc(f.at,radius*pulse,0,TAU,36,Color(b,1-pulse),2)
+			if not f.veil:
+				for i in 5:
+					var phase=fposmod(i*0.4+t,1)
+					var p=f.at+Vector2((i-2)*radius*0.34,radius*(0.6-phase*1.2))
+					var c=Color("fff0a9",sin(phase*PI))
+					g.draw_line(p-Vector2(4,0),p+Vector2(4,0),c,2)
+					g.draw_line(p-Vector2(0,4),p+Vector2(0,4),c,2)
+			continue
 		if f.id==r.BOG:
 			for j in 3:
 				g.draw_set_transform(f.at+Vector2(0,24-j*4),0,Vector2(1,0.23))

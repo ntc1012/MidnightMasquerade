@@ -37,6 +37,7 @@ func start(owner_node):
 	rng.seed=g.run_id*53
 	graph=g.Routes.graph(g.run_id)
 	g.emo.start()
+	g.reactions.journal.start(g.emo.path.get_base_dir(),g.reactions)
 
 func node():return graph[depth][index]
 func exits():
@@ -108,7 +109,9 @@ func handle(k):
 	var i=k-KEY_1
 	if panel=="":
 		if k==KEY_T:panel="guide"
-		elif k==KEY_I:panel="journal"
+		elif k==KEY_I:
+			g.reactions.journal.opened=false
+			panel="journal"
 		elif k==KEY_TAB:panel="map"
 		else:return false
 		return true
@@ -138,8 +141,11 @@ func handle(k):
 		"shop":
 			if i in [0,1,2]:buy(i)
 			elif k in [KEY_E,KEY_ENTER]:panel="route"
-		"guide","journal","map":
-			if k==KEY_ESCAPE or k=={"guide":KEY_T,"journal":KEY_I,"map":KEY_TAB}[panel]:panel=""
+		"journal":
+			if k in [KEY_ESCAPE,KEY_I]:panel=""
+			else:g.reactions.journal.handle(k)
+		"guide","map":
+			if k==KEY_ESCAPE or k=={"guide":KEY_T,"map":KEY_TAB}[panel]:panel=""
 	return true
 
 func box(x,y,w,h,c):g.rect(x,y,w,h,c)

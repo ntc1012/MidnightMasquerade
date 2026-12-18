@@ -208,6 +208,9 @@ func shop():
 	Paper.keys(b,[["1 2 3","Buy"],["Enter","Next passage"]])
 
 func journal():
+	if g.reactions.journal.opened:
+		g.reactions.journal.draw(self,g)
+		return
 	var b=g.book
 	var e=g.emo
 	Paper.page(b,"NIGHT JOURNAL","DISCOVERIES","%d / 3"%e.known.size())
@@ -218,7 +221,7 @@ func journal():
 		Paper.text(b,69,y+17,e.NAMES[i] if seen else "Unknown",14,Paper.RED)
 		Paper.text(b,69,y+37,e.TRIGGERS[i] if seen else e.SIGNS[i],11,Paper.TEAL)
 		if seen:Paper.text(b,69,y+56,e.DEAL[i],12)
-	Paper.keys(b,[["I / Esc","Resume"]])
+	Paper.keys(b,[["Tab","Reactions  %d/28"%g.reactions.journal.known.size()],["I / Esc","Resume"]])
 
 func route_map():
 	var b=g.book
@@ -305,6 +308,13 @@ func overlay(game):
 			text(x+17,54,"OK" if ready else value,9,JADE if ready else "fff0d5")
 			g.rect(x-12,59,24*(1-g.skill_cd/4.0 if slot==2 else a.energy/100.0),2,a.COLORS[el])
 	var r=g.reactions
+	if r.discovery>=0 and g.time<r.discovery_until:
+		var id=r.discovery
+		var offset=40 if g.notice_t>0 or (not g.mobs.is_empty() and g.mobs[0].boss) else 0
+		g.rect(222,6+offset,196,38,"140e25ee")
+		for j in 2:g.rect(222+193*j,6+offset,3,38,a.COLORS[r.PAIRS[id][j]])
+		center(225,20+offset,190,"NEW REACTION    /    I then Tab",9,GOLD)
+		center(225,36+offset,190,r.NAMES[id],12,JADE)
 	for burst in r.flashes:
 		var point=g.get_global_transform_with_canvas()*burst.point/g.render_scale
 		var x=clampi(roundi(point.x)-60,6,514)

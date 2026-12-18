@@ -43,6 +43,7 @@ func run():
 			assert(g.mobs[4].hp==100 and g.mobs[5].hp==100)
 			assert(not r.live(g,target,pair[0]) and not r.live(g,target,pair[1]))
 			assert(is_equal_approx(g.frozen,(5 if id==2 else 7)/60.0))
+			if id==2:assert(target.hp<=96)
 			if id==2:assert(r.live(g,g.mobs[1],1) and g.mobs[1].inert[1]>g.time)
 			if id==1:assert(target.guard==25 and g.mobs[1].guard==28)
 	print("PASS both orders, four victims, one hit-stop, no recursion or repeated guard damage")

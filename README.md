@@ -1,4 +1,4 @@
-# Midnight Masquerade v0.18.2 | Shadow & Holy
+# Midnight Masquerade v0.18.3 | Reaction Journal
 
 Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godot`, bấm F5 và chọn một vũ khí dùng suốt lượt. Tên thư mục lưu cũ được giữ nguyên.
 
@@ -41,7 +41,7 @@ K cần thẻ kỹ năng và hồi sau 4 giây. U cần thẻ chiêu cuối và 
 |---|---|---|
 | Ember + Frost | Thermal Shock | 3 sát thương chính, thêm tối đa 2 theo thời gian đóng băng còn lại, 2 sát thương lan trong 70 px |
 | Ember + Storm | Overcharge | 3 sát thương trong 60 px, trừ thêm 2 guard và đẩy lùi |
-| Frost + Storm | Static Shards | Bắn tối đa 3 mảnh sang địch gần nhất trong 140 px, mỗi mảnh gây 2 sát thương hoặc 3 nếu nguồn đóng băng. Khi chỉ có một địch, một mảnh quay lại mục tiêu. |
+| Frost + Storm | Static Shards | Bắn tối đa 3 mảnh sang địch gần nhất trong 140 px, mỗi mảnh gây 2 sát thương hoặc 3 nếu nguồn đóng băng. Mục tiêu chính luôn nhận cùng mức sát thương, kể cả khi có địch xung quanh. |
 | Ember + Wind | Firewhirl | Lốc di chuyển 160 px trong 1 giây, hút, gây 2 sát thương và đốt cháy |
 | Frost + Wind | Blizzard Field | Bão tuyết làm chậm trong 3 giây. Đứng trong vùng liên tục 1,5 giây sẽ bị đóng băng |
 | Storm + Wind | Thunder Step | Lướt để lại bóng điện, phát nổ sau 0,5 giây, gây 3 sát thương và tích điện |
@@ -85,8 +85,11 @@ Sau khống chế cứng, địch miễn khống chế 2,5 giây và nhận thê
 | A D, Space, Shift | Di chuyển, nhảy đôi, lướt |
 | J, giữ L, S + J trên không | Combo, tích lực, bổ xuống |
 | K, U | Kỹ năng và chiêu cuối từ thẻ |
-| Tab, I, T | Bản đồ và thẻ, nhật ký cảm xúc, thông tin địch |
+| Tab, I, T | Bản đồ và thẻ, nhật ký, thông tin địch |
+| I rồi Tab | Chuyển giữa cảm xúc và 28 phản ứng. Dùng phím mũi tên hoặc WASD để chọn, I hoặc Esc để đóng |
 | M, R, N | Âm thanh, chơi lại seed, lượt mới |
+
+Sổ phản ứng hiển thị hai nguyên tố và manh mối cho từng cặp. Dấu + cho biết cặp đang được trang bị. Kích hoạt lần đầu để mở tên, mô tả và hình động. Sổ lưu riêng trong `user://reactions.save` qua các lượt chơi. Xoáy Abyss co dần theo thời gian còn lại. Dấu cộng trong Phoenix Bloom và Blessed Tide biến mất sau khi nhận hồi máu.
 
 Chú ý manh mối dưới thanh máu. Nhật ký lưu những cảm xúc đã khám phá trong `user://discoveries14.save`. Mỗi lượt mới đặt lại vũ khí, thẻ, coin và EXP. Bản này không đọc hay ghi đè checkpoint tuyến đường của v0.13.
 
@@ -112,4 +115,4 @@ Xem nguồn asset trong [ASSET_MANIFEST.md](ASSET_MANIFEST.md) và điều kho�
 
 Chạy `godot --headless --import` rồi `python tools/test_night.py godot`. Có thể thay godot bằng đường dẫn đến bản console. Mỗi bài dùng thư mục lưu tạm. Bài play mô phỏng các cuộc chạm trán bằng cách đặt nhân vật cạnh mục tiêu, không đo độ khó khi chơi thực tế.
 
-Chạy `godot --headless --fixed-fps 60 --script tools/balance.gd -- test fresh seed=48126` để đo thời gian hạ ba mục tiêu ở cự ly cố định. Kết quả mỗi hàng theo thứ tự phím 1–5, dùng đòn thường liên tục. Truyền `-- metrics` khi chơi để ghi số liệu phòng ra console lúc sang phòng và khi thắng boss. `stop_requested` là tổng thời gian hit-stop phản ứng yêu cầu. `frozen_seconds` là thời gian dừng thực tế từ mọi nguồn.
+Chạy `godot --headless --fixed-fps 60 --script tools/balance.gd -- test fresh seed=48126` để đo thời gian hạ ba mục tiêu ở cự ly cố định. Thêm `durable` sau `seed=48126` để thử cả 28 cặp với 3 địch 40 HP. Các cặp cần lướt, nhảy hoặc nhận đòn có thể không kích hoạt trong bài đo này. Kết quả mỗi hàng theo thứ tự phím 1–5, dùng đòn thường liên tục. Truyền `-- metrics` khi chơi để ghi số liệu phòng ra console lúc sang phòng và khi thắng boss. `stop_requested` là tổng thời gian hit-stop phản ứng yêu cầu. `frozen_seconds` là thời gian dừng thực tế từ mọi nguồn.

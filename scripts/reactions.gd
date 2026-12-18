@@ -30,6 +30,9 @@ var global_ready=0.0
 var passive_hits=0
 var carry=0
 var passive_element=-1
+var journal=preload("res://scripts/reaction_journal.gd").new()
+var discovery_until=0.0
+var discovery=-1
 var flashes=[]
 var stats={}
 
@@ -47,6 +50,7 @@ func reset():
 	carry=0
 	passive_element=-1
 	flashes.clear()
+	discovery=-1
 	var fires=[]
 	fires.resize(PAIRS.size())
 	fires.fill(0)
@@ -125,6 +129,9 @@ func begin(g,id,point,incoming):
 	ready[id]=g.time+COOLDOWN[id]
 	last[id]=g.time
 	stats.fires[id]+=1
+	if journal.discover(self,id):
+		discovery=id
+		discovery_until=g.time+2.2
 	feedback(g,point,id,incoming)
 
 func event(g,id,point,m=null):
@@ -312,8 +319,8 @@ func direct(g,m,slot,attack=null,power=1):
 			bonus.y+=2
 			bonus.z=knock(g,m,point)
 		2:
-			# A solitary enemy receives one returning shard.
-			if candidates.is_empty():bonus.x+=scaled(3 if frozen else 2,scale)
+			# The impact also hits the source when shards have secondary targets.
+			bonus.x+=scaled(3 if frozen else 2,scale)
 	if frozen and id!=1 and not m.mini:control.finish(g,m)
 	for j in mini(LIMIT-1,candidates.size()):
 		var other=candidates[j]
@@ -372,6 +379,28 @@ func draw(g):
 		var center=burst.point
 		var outer=Color(g.cards.COLORS[burst.outer])
 		var inner=Color(g.cards.COLORS[burst.inner])
+		if age<0.45:
+			# Two alternating sets of sparks identify the pair even without the label.
+			for i in 12:
+				var el=burst.outer if i%2 else burst.inner
+				var t=age/0.45
+				var dir=Vector2.RIGHT.rotated(TAU*i/12+0.24)
+				var p=center+dir*(12+(1-pow(1-t,3))*(33+i%3*9))
+				var c=Color(outer if i%2 else inner,1-t*t)
+				match el:
+					0,6:
+						p.y-=36*t*t
+						g.draw_circle(p,3*(1-t)+1,c)
+					1,4:
+						var cross=dir.orthogonal()*2
+						g.draw_colored_polygon(PackedVector2Array([p+dir*7,p+cross,p-dir*5,p-cross]),c)
+					2:
+						g.draw_polyline(PackedVector2Array([p-dir*9,p+dir.orthogonal()*3,p+dir*6]),c,2)
+					5:
+						g.draw_line(p-Vector2(0,5),p+Vector2(0,5),c,2)
+						g.draw_line(p-Vector2(3,0),p+Vector2(3,0),c,2)
+					3,7:
+						g.draw_arc(center,p.distance_to(center),dir.angle()-0.28,dir.angle(),6,c,2)
 		if age<0.35:
 			var t=age/0.35
 			for i in 2:

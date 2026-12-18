@@ -9,7 +9,13 @@ func run():
 	var g=current_scene
 	g.book.handle(KEY_1)
 	for i in 5:await physics_frame
-	for loadout in [[-1,-1,-1,-1],[0,1,-1,-1],[0,2,-1,-1],[1,2,-1,-1],[0,3,-1,-1],[6,0,-1,-1],[6,7,-1,-1],[3,7,-1,-1],[0,4,-1,-1],[2,5,-1,-1],[4,5,-1,-1],[4,7,-1,-1]]:
+	var durable="durable" in OS.get_cmdline_user_args()
+	var builds=[[-1,-1,-1,-1],[0,1,-1,-1],[0,2,-1,-1],[1,2,-1,-1],[0,3,-1,-1],[6,0,-1,-1],[6,7,-1,-1],[3,7,-1,-1],[0,4,-1,-1],[2,5,-1,-1],[4,5,-1,-1],[4,7,-1,-1]]
+	if durable:
+		builds=[[-1,-1,-1,-1]]
+		for pair in g.reactions.PAIRS:
+			builds.append(pair+[-1,-1])
+	for loadout in builds:
 		var times=[]
 		var fires=[]
 		for w in 5:
@@ -27,6 +33,9 @@ func run():
 			for kind in 3:
 				g.spawn_enemy(kind,118+kind*8)
 				var m=g.mobs.back()
+				if durable:
+					m.hp=40
+					m.maxhp=40
 				m.cd=100
 				m.trait=-1
 			g.emo.windows.fill(0.0)
@@ -34,7 +43,7 @@ func run():
 			g.emo.banner=0
 			g.book.encore=0
 			var frames=0
-			while not g.mobs.is_empty() and frames<300:
+			while not g.mobs.is_empty() and frames<(2400 if durable else 300):
 				for m in g.mobs:
 					m.a.position=Vector2(118+8*m.kind,260)
 				g.emo.banner=0
