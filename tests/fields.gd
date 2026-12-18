@@ -47,11 +47,11 @@ func run():
 	var g=current_scene
 	g.book.handle(KEY_1)
 	var r=g.reactions
-	assert(r.PAIRS.size()==15 and r.NAMES.size()==15)
+	assert(r.PAIRS.size()==28 and r.NAMES.size()==28)
 	for id in r.PAIRS.size():
 		assert(r.links(r.PAIRS[id])==[id])
 		assert(g.fx_ids.has(r.FX[id]))
-		if id in [r.STEP,r.MIASMA]:continue
+		if id>=r.BLACKFLAME or id in [r.STEP,r.MIASMA]:continue
 		for order in 2:
 			var target=room(g,id)
 			trigger(g,target,id,order)

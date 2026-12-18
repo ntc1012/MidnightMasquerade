@@ -1,16 +1,24 @@
 extends RefCounted
 
-enum { SHOCK, OVERCHARGE, SHARDS, FIREWHIRL, BLIZZARD, STEP, FLARE, NUMB, NERVE, MIASMA, STEAM, GLACIER, CONDUCTION, WHIRLPOOL, BOG }
-const PAIRS=[[0,1],[0,2],[1,2],[0,3],[1,3],[2,3],[0,6],[1,6],[2,6],[3,6],[0,7],[1,7],[2,7],[3,7],[6,7]]
+enum { SHOCK, OVERCHARGE, SHARDS, FIREWHIRL, BLIZZARD, STEP, FLARE, NUMB, NERVE, MIASMA, STEAM, GLACIER, CONDUCTION, WHIRLPOOL, BOG,
+	BLACKFLAME, PHOENIX, DEATHFROST, AEGIS, SHADOW_BOLT, JUDGMENT, GALE, SKY, ECLIPSE, PLAGUE, ABYSS, ALCHEMY, BLESSED }
+const PAIRS=[[0,1],[0,2],[1,2],[0,3],[1,3],[2,3],[0,6],[1,6],[2,6],[3,6],[0,7],[1,7],[2,7],[3,7],[6,7],
+	[0,4],[0,5],[1,4],[1,5],[2,4],[2,5],[3,4],[3,5],[4,5],[4,6],[4,7],[5,6],[5,7]]
 const NAMES=["Thermal Shock","Overcharge","Static Shards","Firewhirl","Blizzard Field","Thunder Step","Toxic Flare",
-	"Numbing Venom","Nerve Toxin","Miasma","Steam Veil","Glacier Spread","Conduction","Whirlpool","Bog"]
+	"Numbing Venom","Nerve Toxin","Miasma","Steam Veil","Glacier Spread","Conduction","Whirlpool","Bog",
+	"Blackflame","Phoenix Bloom","Deathfrost","Frost Aegis","Shadow Bolt","Judgment Bolt","Gale Shade",
+	"Skywing","Eclipse","Plague Rising","Abyss","Alchemy","Blessed Tide"]
 const FX=["frost-nova","lightning-explosion","ice-spike","tornado","blizzard","volt-step-trail","toxic-explosion",
-	"frost-armor","poisoned","poison-cloud","water-splash","ice-spike","lightning-explosion","whirlpool","acid-splash"]
+	"frost-armor","poisoned","poison-cloud","water-splash","ice-spike","lightning-explosion","whirlpool","acid-splash",
+	"soul-harvest","healing-circle","shadow-claw","frost-armor","shadow-step","holy-smite","shadow-cast",
+	"angel-feathers","holy-nova","poisoned","void-implosion","healing-wave","water-splash"]
 const DURATION=[2.4,2.0,3.0,2.0,3.0,3.0,3.0,4.0]
-const RADIUS=[70,60,140,40,90,60,100,0,0,60,70,160,0,80,80]
-const COOLDOWN=[3,3,3,4,6,4,3,3,3,2,6,6,3,4,6]
-const STOPS=[7,7,5,5,0,5,5,0,0,0,0,5,5,5,0]
-const EVENTS=[STEP,NERVE,MIASMA]
+const RADIUS=[70,60,140,40,90,60,100,0,0,60,70,160,0,80,80, 0,50,0,70,0,0,100,60,0,200,80,0,70]
+const COOLDOWN=[3,3,3,4,6,4,3,3,3,2,6,6,3,4,6, 4,4,3,8,4,0,5,3,6,5,6,3,6]
+const STOPS=[7,7,5,5,0,5,5,0,0,0,0,5,5,5,0, 0,0,7,7,0,7,0,5,0,0,0,0,0]
+const EVENTS=[STEP,NERVE,MIASMA,PHOENIX,AEGIS,JUDGMENT,GALE,SKY,ECLIPSE,PLAGUE]
+const Twilight=preload("res://scripts/twilight.gd")
+var twilight
 const LOCK=1.2
 const RECOVERY=3.0
 const LIMIT=4
@@ -29,6 +37,7 @@ func _init():reset()
 
 func reset():
 	fields.active.clear()
+	twilight=Twilight.new()
 	ready.resize(PAIRS.size())
 	ready.fill(0.0)
 	last.resize(PAIRS.size())
@@ -55,7 +64,9 @@ func mark(g,m,el,inert=false):
 	if not m.has("marks"):
 		m.marks={}
 		m.inert={}
+	if el==0 and m.get("black_end",0)>g.time:return
 	if el==0 and (not live(g,m,0) or not m.has("next_burn")):m.next_burn=g.time+1.2
+	if el==0:m.direct_fire=not inert
 	if el==2:m.direct_spark=not inert
 	m.marks[el]=g.time+DURATION[el]
 	m.inert[el]=g.time+(1.0 if inert else 0.0)
@@ -64,6 +75,8 @@ func tick(g,dt):
 	stats.seconds+=dt
 	while not flashes.is_empty() and flashes.front().until<=g.time:flashes.pop_front()
 	fields.tick(g,dt)
+	if g.ended or g.book.panel!="":return
+	twilight.tick(g,dt)
 	if g.ended or g.book.panel!="":return
 	for m in g.mobs.duplicate():
 		if m.get("venom",0)>0:
@@ -79,19 +92,22 @@ func tick(g,dt):
 		if g.time+0.0001<m.next_burn:continue
 		m.next_burn+=1.2
 		stats.burn_damage+=1
-		g.harm(m,1,0,false,false,false,{"dot":true})
+		g.harm(m,1,0,false,false,false,{"dot":true,"burn_kill":m.get("direct_fire",false)})
 		if g.ended or g.book.panel!="":return
 
-func choose(g,m,incoming):
+func choose(g,m,incoming,power=0):
 	var best=-1
 	var order=99
 	for i in PAIRS.size():
 		if i in EVENTS:continue
 		var pair=PAIRS[i]
-		if not unlocked(g,i) or not (pair[0] in incoming or pair[1] in incoming):continue
-		if not live(g,m,pair[0]) or not live(g,m,pair[1]):continue
+		if not unlocked(g,i):continue
+		if i==DEATHFROST:
+			if m.boss or m.hp-power>ceili(m.maxhp*0.15):continue
+			if not live(g,m,4) or not (live(g,m,1) or m.get("cc","")=="freeze"):continue
+		elif not (pair[0] in incoming or pair[1] in incoming) or not live(g,m,pair[0]) or not live(g,m,pair[1]):continue
 		if 6 in pair and m.get("venom",0)==0:continue
-		if m.inert[pair[0]]>g.time or m.inert[pair[1]]>g.time:continue
+		if m.inert.get(pair[0],0)>g.time or m.inert[pair[1]]>g.time:continue
 		if global_ready>g.time or ready[i]>g.time or m.get("pair_cd",{}).get(i,0.0)>g.time:
 			if global_ready>g.time:stats.blocked_global+=1
 			stats.blocked+=1
@@ -105,7 +121,7 @@ func choose(g,m,incoming):
 	return best
 
 func begin(g,id,point,incoming):
-	global_ready=g.time+LOCK
+	if id not in [SKY,AEGIS,ECLIPSE]:global_ready=g.time+LOCK
 	ready[id]=g.time+COOLDOWN[id]
 	last[id]=g.time
 	stats.fires[id]+=1
@@ -119,10 +135,13 @@ func event(g,id,point,m=null):
 		return false
 	begin(g,id,point,PAIRS[id])
 	if m!=null:tag(g,m,id)
-	if id!=NERVE:fields.spawn(g,id,point)
+	if id in [STEP,MIASMA,PHOENIX]:fields.spawn(g,id,point)
 	return true
 
-func on_kill(g,m):
+func on_kill(g,m,source):
+	if not m.boss and source.get("poison_kill",false) and twilight.raise_shade(g,m):return
+	if ((live(g,m,0) and m.get("direct_fire",false)) or source.get("burn_kill",false)) and not source.get("poison_kill",false):
+		if event(g,PHOENIX,m.a.position):return
 	if not m.boss and m.get("venom",0)>0 and m.get("direct_poison",false):
 		event(g,MIASMA,m.a.position)
 
@@ -158,7 +177,7 @@ func poison_tick(g,m,dt):
 		var damage=m.venom
 		if m.get("nerve_until",0)>g.time+0.0001:damage=ceili(damage*1.5)
 		stats.poison_damage+=damage
-		g.harm(m,damage,0,false,false,false,{"reaction_guard":guard,"allow_miasma":m.direct_poison})
+		g.harm(m,damage,0,false,false,false,{"reaction_guard":guard,"poison_kill":m.direct_poison})
 	if m.poison_left<=0.0001:clear_poison(m)
 
 func reduction(g):
@@ -213,7 +232,7 @@ func arc(g,point,end):
 
 # Direct hits only. Merge primary bonuses into the original damage transaction
 # so death, phase transitions and guard breaks occur once even on lethal hits.
-func direct(g,m,slot,attack=null):
+func direct(g,m,slot,attack=null,power=1):
 	var el=g.cards.slots[slot]
 	var incoming=[]
 	if el>=0:incoming.append(el)
@@ -236,21 +255,23 @@ func direct(g,m,slot,attack=null):
 				elif g.cards.evolved(slot):layers=2
 			poison(g,m,false,layers)
 		else:mark(g,m,element)
-	var id=choose(g,m,incoming)
 	var bonus=Vector3i(1 if m.get("exposed",0.0)>g.time else 0,0,0)
 	var freezes=el==1 and (slot!=0 or (g.cards.evolved(0) and g.cards.strikes%3==0))
 	if m.get("shatter",false) and m.get("cc","")=="freeze":
 		bonus.x+=2
 		control.finish(g,m)
+	bonus.x+=twilight.contact(g,m,slot,power+bonus.x)
+	# Resolve Judgment after the direct hit removes any dead target.
+	var id=-1 if twilight.hits==5 and global_ready<=g.time else choose(g,m,incoming,power+bonus.x)
 	# A field created earlier in this cast owns its control, including the
 	# advancing edge of a glacier before it reaches a nearby foe.
-	var field_control=id in [WHIRLPOOL,FIREWHIRL,GLACIER,BOG,STEAM,BLIZZARD]
+	var field_control=id in [ABYSS,WHIRLPOOL,FIREWHIRL,GLACIER,BOG,STEAM,BLIZZARD]
 	if not field_control and slot in [2,3]:
 		for f in fields.active:
 			if f.age>0:continue
 			if f.id==GLACIER and m.a.position.x>=f.floor.x and m.a.position.x<=f.floor.y:
 				field_control=true
-			elif f.id in [WHIRLPOOL,FIREWHIRL,BLIZZARD,STEAM,BOG] and fields.contains(g,f,m):
+			elif f.id in [ABYSS,WHIRLPOOL,FIREWHIRL,BLIZZARD,STEAM,BOG] and fields.contains(g,f,m):
 				field_control=true
 	if freezes and not field_control:
 		if slot!=0:
@@ -272,6 +293,8 @@ func direct(g,m,slot,attack=null):
 	tag(g,m,id)
 	var scale=reduction(g)
 	if id in [FLARE,NUMB,CONDUCTION]:return spread(g,m,id,bonus,scale)
+	if id in [ABYSS,BLESSED]:return bonus+fields.spawn(g,id,point,m)
+	if id>=BLACKFLAME:return bonus+twilight.activate(g,m,id,scale)
 	if id>=FIREWHIRL:return bonus+fields.spawn(g,id,point,m)
 	var candidates=[]
 	for other in g.mobs:
@@ -343,6 +366,7 @@ func links(slots):
 
 func draw(g):
 	fields.draw(g)
+	twilight.draw(g)
 	for burst in flashes:
 		var age=0.75-(burst.until-g.time)
 		var center=burst.point

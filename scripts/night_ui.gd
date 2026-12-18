@@ -284,7 +284,8 @@ func overlay(game):
 	g.rect(13,28,174,3,"49405e")
 	g.rect(13,28,174.0*b.xp/b.threshold(),3,JADE)
 	text(13,46,"%d / %d XP       %d COINS"%[b.xp,b.threshold(),b.purse],10)
-	if a.shields>0:text(154,46,"+"+str(a.shields),10,GOLD)
+	var shields=a.shields+g.reactions.twilight.wards.size()
+	if shields>0:text(154,46,"+"+str(shields),10,GOLD)
 	g.rect(435,5,199,21,"120e20ed")
 	text(444,21,"%02d / 09    "%(b.depth+1)+g.Routes.ZONES[g.zone].title.to_upper(),11,GOLD)
 	g.rect(435,26,199,39,"120e20")
@@ -320,7 +321,11 @@ func overlay(game):
 		var left=maxf(r.global_ready,r.ready[id])-g.time
 		g.rect(x,y,61,16,"120e20ed")
 		for j in 2:g.rect(x+4+j*8,y+5,6,6,a.COLORS[r.PAIRS[id][j]])
-		var trigger={r.STEP:"DASH",r.NERVE:"TICK",r.MIASMA:"KILL"}.get(id,"LINK")
+		var trigger={r.STEP:"DASH",r.NERVE:"TICK",r.MIASMA:"KILL",r.PLAGUE:"DOT",r.PHOENIX:"KILL",
+			r.GALE:"DASH",r.SKY:"JUMP",r.AEGIS:"WARD",r.JUDGMENT:"%d/5"%mini(5,r.twilight.hits),
+			r.DEATHFROST:"15%",r.ECLIPSE:"SUN" if r.twilight.light else "DARK"}.get(id,"LINK")
+		if id in [r.AEGIS,r.SKY]:left=r.ready[id]-g.time
+		if id==r.ECLIPSE:left=0
 		center(x+20,y+12,40,"%.1fs"%left if left>0 else trigger,9,GOLD if left>0 else JADE)
 	if not g.mobs.is_empty() and g.mobs[0].boss:
 		g.rect(218,5,202,34,"110e21ed")
@@ -337,7 +342,8 @@ func overlay(game):
 				text(13,72,e.HINTS[i],10,e.TONES[i])
 				break
 	g.rect(0,326,640,34,"0d0a19ef")
-	center(0,339,640,"A D   Move      Space   Jump ×2      Shift   Dodge      J   Combo      L   Charge      S + J   Slam      K   Skill      U   Ultimate",10)
+	var jumps=3 if r.unlocked(g,r.SKY) and not g.layout.get("no_extra_jump",false) else 2
+	center(0,339,640,"A D   Move      Space   Jump ×%d      Shift   Dodge      J   Combo      L   Charge      S + J   Slam      K   Skill      U   Ultimate"%jumps,10)
 	center(0,353,640,b.NAMES[g.gear]+"      /      Tab   Route & cards      I   Journal      T   Foes      M   Audio      R   Retry      N   New",10,JADE)
 	if e.banner>0 and e.active>=0:
 		var i=e.active

@@ -23,9 +23,11 @@ func floor_span(g,at):
 
 func spawn(g,id,at,primary=null):
 	var r=g.reactions
-	var duration={r.FIREWHIRL:1.0,r.BLIZZARD:3.0,r.STEP:0.5,r.MIASMA:3.0,r.STEAM:2.0,r.GLACIER:2.0,r.WHIRLPOOL:0.5,r.BOG:4.0}
+	var duration={r.FIREWHIRL:1.0,r.BLIZZARD:3.0,r.STEP:0.5,r.MIASMA:3.0,r.STEAM:2.0,r.GLACIER:2.0,r.WHIRLPOOL:0.5,r.BOG:4.0,
+		r.PHOENIX:3.0,r.BLESSED:3.0,r.ABYSS:1.5}
 	var f={"id":id,"at":at,"start":at,"face":g.face,"age":0.0,"life":duration[id],
 		"radius":r.RADIUS[id],"seen":{},"scale":r.reduction(g),"veil":false}
+	if id==r.ABYSS:f.stored=0
 	if id==r.GLACIER:f.floor=floor_span(g,at)
 	if id==r.STEP:
 		f.sprite=g.actor.texture
@@ -36,7 +38,7 @@ func spawn(g,id,at,primary=null):
 	var bonus=visit(g,f,primary,0.0,true)
 	# Resolve vortex control before another victim of the same cast can
 	# claim its control slot with the card's single-target pull.
-	if id in [r.WHIRLPOOL,r.FIREWHIRL]:
+	if id in [r.ABYSS,r.WHIRLPOOL,r.FIREWHIRL]:
 		for m in g.mobs.duplicate():
 			if is_same(primary,m) or not contains(g,f,m):continue
 			var hit=visit(g,f,m,0.0)
@@ -63,9 +65,15 @@ func visit(g,f,m,dt,primary=false):
 		f.seen[key]={"inside":0.0,"beat":0,"frozen":false}
 	var state=f.seen[key]
 	state.inside+=dt
-	var pulse=floori(state.inside+0.0001)>state.beat
+	var interval=0.75 if f.id==r.BLESSED else 1.0
+	var pulse=floori((state.inside+0.0001)/interval)>state.beat
 	if pulse:state.beat+=1
 	match f.id:
+		r.BLESSED:
+			if pulse:bonus.x=1
+		r.ABYSS:
+			if fresh:bonus.y=r.control.vortex(g,m,f.at.x,false)
+			if f.age>=f.life-0.00001:bonus.x=mini(3 if m.boss else 6,ceili(f.stored*0.5))
 		r.FIREWHIRL:
 			if fresh:
 				bonus.x=2
@@ -103,12 +111,27 @@ func visit(g,f,m,dt,primary=false):
 	if bonus.x>0:bonus.x=r.scaled(bonus.x,f.scale)
 	return bonus
 
+func record(g,m,damage):
+	for f in active:
+		if f.id==g.reactions.ABYSS and f.age<f.life-0.00001 and f.seen.has(m.a.get_instance_id()) and contains(g,f,m):
+			f.stored+=damage
+
 func tick(g,dt):
 	var r=g.reactions
 	for f in active.duplicate():
 		var step=minf(dt,f.life-f.age)
 		f.age+=step
 		var end=f.age>=f.life-0.00001
+		if end:active.erase(f)
+		if f.id in [r.PHOENIX,r.BLESSED]:
+			if not f.veil and f.at.distance_to(g.hero.position-Vector2(0,30))<=f.radius:
+				f.veil=r.twilight.heal(g,f.id)
+			if f.id==r.PHOENIX:continue
+		if f.id==r.ABYSS and end:
+			g.effect("shadow-explosion",f.at,1.5,2)
+			g.hit_stop(7)
+			r.stats.stop_requested+=7.0/60
+			g.shake=maxf(g.shake,3.2)
 		if f.id==r.STEP:
 			if not end:continue
 			g.effect("lightning-explosion",f.at,1.25,2)
@@ -133,7 +156,6 @@ func tick(g,dt):
 				g.harm(m,hit.x,0,false,false,false,{"reaction_guard":hit.y})
 				if g.ended or g.book.panel!="":
 					return
-		if end:active.erase(f)
 
 func draw(g):
 	var r=g.reactions

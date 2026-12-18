@@ -1,4 +1,4 @@
-# Midnight Masquerade v0.18.1 | Wind, Venom & Tide
+# Midnight Masquerade v0.18.2 | Shadow & Holy
 
 Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godot`, bấm F5 và chọn một vũ khí dùng suốt lượt. Tên thư mục lưu cũ được giữ nguyên.
 
@@ -35,7 +35,7 @@ K cần thẻ kỹ năng và hồi sau 4 giây. U cần thẻ chiêu cuối và 
 
 ## Cộng hưởng nguyên tố
 
-Có 15 cặp từ 6 nguyên tố. Trang bị hai nguyên tố để mở cặp tương ứng. Đa số phản ứng kích hoạt khi áp cả hai lên cùng một mục tiêu theo bất kỳ thứ tự nào. Thunder Step, Miasma và Nerve Toxin có điều kiện riêng trong bảng. Đòn vũ khí, K và U áp nguyên tố của ô tương ứng. Nội tại áp thêm nguyên tố của nó sau mỗi ba đòn vũ khí trúng. Một cú quét hay một mũi tên xuyên nhiều địch chỉ được đếm một lần. Song kiếm có hai nhịp chạm riêng ở đòn kết thúc.
+Đã mở đủ 28 cặp từ 8 nguyên tố. Trang bị hai nguyên tố để mở cặp tương ứng. Đa số phản ứng kích hoạt khi áp cả hai lên cùng một mục tiêu theo bất kỳ thứ tự nào. Các cặp theo sự kiện hoặc liên tục có điều kiện riêng trong bảng. Đòn vũ khí, K và U áp nguyên tố của ô tương ứng. Nội tại áp thêm nguyên tố của nó sau mỗi ba đòn vũ khí trúng. Một cú quét hay một mũi tên xuyên nhiều địch chỉ được đếm một lần. Song kiếm có hai nhịp chạm riêng ở đòn kết thúc.
 
 | Cặp | Phản ứng | Hiệu ứng |
 |---|---|---|
@@ -54,10 +54,25 @@ Có 15 cặp từ 6 nguyên tố. Trang bị hai nguyên tố để mở cặp t
 | Storm + Tide | Conduction | Sét truyền qua mục tiêu ướt gần nhất rồi quay lại mục tiêu đầu một lần |
 | Wind + Tide | Whirlpool | Hút trong 0,15 giây rồi hất tung 0,35 giây. Cả chuỗi tính là một lần khống chế |
 | Venom + Tide | Bog | Đầm lầy tồn tại 4 giây, làm chậm và thêm 1 lớp độc mỗi giây |
+| Ember + Shadow | Blackflame | Thay cháy trong 3 giây. Mỗi 0,8 giây gây 1 cộng 5% HP tối đa, phần cộng tối đa 2. Mini-boss 3%, boss 1% tối đa 1 |
+| Ember + Holy | Phoenix Bloom | Hạ địch đang cháy tạo vùng hồi 1 HP trong 3 giây, tối đa 2 HP mỗi phòng |
+| Frost + Shadow | Deathfrost | Kết liễu địch còn ≤15% HP khi có cả hai dấu. Mini-boss chịu thêm 3 sát thương, boss miễn nhiễm |
+| Frost + Holy | Frost Aegis | Khiên đầu phòng vỡ gây 2 sát thương và đóng băng trong bán kính 70 px. Tái tạo sau 8 giây nếu còn lượt |
+| Storm + Shadow | Shadow Bolt | Trong 3 giây, đòn trực tiếp tiếp theo lên mục tiêu được bóng lặp lại sau 0,2 giây với 50% sát thương |
+| Storm + Holy | Judgment Bolt | Mỗi 5 lần đánh trúng trực tiếp, giáng 5 sát thương và trừ 2 guard lên địch có HP tối đa cao nhất, ưu tiên mini-boss |
+| Wind + Shadow | Gale Shade | Cuối cú lướt, phân thân tồn tại 0,6 giây và đánh một lần với 50% sức mạnh combo trong tầm 100 px |
+| Wind + Holy | Skywing | Nhảy lần ba với 80% lực nhảy lần hai. Khi đáp đất gây 3 sát thương trong bán kính 60 px, hồi sóng 3 giây |
+| Shadow + Holy | Eclipse | Đổi pha mỗi 6 giây. Pha tối tăng 1 sát thương vũ khí. Vào pha sáng nhận khiên và hồi 1 HP nếu thiếu, hồi máu cách nhau 12 giây |
+| Shadow + Venom | Plague Rising | Địch chết vì độc trực tiếp hóa bóng đồng minh trong 6 giây, đánh 1 sát thương mỗi 0,8 giây. Tối đa 2 bóng |
+| Shadow + Tide | Abyss | Hút trong bán kính 80 px. Sau 1,5 giây nổ bằng 50% tổng HP địch mất trong vùng, tối đa 6 mỗi địch và 3 với boss |
+| Holy + Venom | Alchemy | Tiêu độc để nhận 5 năng lượng mỗi lớp, tối đa 15. Từ 3 lớp hồi 1 HP mỗi 8 giây, trừ khi đánh boss |
+| Holy + Tide | Blessed Tide | Vùng 70 px tồn tại 3 giây, hồi 1 HP một lần và gây 1 sát thương mỗi 0,75 giây |
 
-Cháy kéo dài 2,4 giây và gây 1 sát thương mỗi 1,2 giây. Lạnh và Cuốn kéo dài 2 giây, Điện 3 giây, Ướt 4 giây. Độc gây 1 sát thương mỗi lớp mỗi giây, tối đa 3 lớp hoặc 4 ở cấp II. Thêm lớp làm mới thời lượng 3 giây. Chỉ Toxic Flare tiêu thụ toàn bộ độc.
+Cháy kéo dài 2,4 giây và gây 1 sát thương mỗi 1,2 giây. Lạnh và Cuốn kéo dài 2 giây, Điện, Dấu bóng và Soi sáng 3 giây, Ướt 4 giây. Độc gây 1 sát thương mỗi lớp mỗi giây, tối đa 3 lớp hoặc 4 ở cấp II. Thêm lớp làm mới thời lượng 3 giây. Toxic Flare và Alchemy tiêu thụ toàn bộ độc.
 
-Mỗi lần kích hoạt tối đa 4 mục tiêu, hồi chung 1,2 giây. Cùng một cặp trên cùng mục tiêu hồi 3 giây. Thời gian hồi riêng từ 2 đến 6 giây tùy cặp. Nếu nhiều cặp đủ điều kiện trên một đòn, ưu tiên cặp lâu chưa nổ nhất. Khi mở 3–4 cặp, sát thương phản ứng còn 90%, từ 5 cặp còn 80%. Phần lẻ được giữ giữa các lần gây sát thương trong phòng. Trạng thái từ phản ứng có 1 giây trơ, sát thương phản ứng không tự tạo phản ứng mới.
+Mỗi phòng, phản ứng hồi tối đa 3 HP và tạo tối đa 2 khiên (4 ở phòng boss), mỗi khiên cách nhau ít nhất 5 giây. Tổng khiên đang giữ từ thẻ và phản ứng tối đa 2. Khi mở cả hai cặp lướt, Thunder Step và Gale Shade luân phiên nếu cùng sẵn sàng.
+
+Mỗi lần kích hoạt tối đa 4 mục tiêu, hồi chung 1,2 giây ngoại trừ Frost Aegis, Skywing và Eclipse. Cùng một cặp trên cùng mục tiêu hồi 3 giây. Thời gian hồi riêng tùy cặp, tối đa 8 giây. Nếu nhiều cặp đủ điều kiện trên một đòn, ưu tiên cặp lâu chưa nổ nhất. Khi mở 3–4 cặp, sát thương phản ứng còn 90%, từ 5 cặp còn 80%. Phần lẻ được giữ giữa các lần gây sát thương trong phòng. Trạng thái từ phản ứng có 1 giây trơ, sát thương phản ứng không tự tạo phản ứng mới.
 
 Màn lên cấp báo số liên kết mới bằng +LINK. Tab hiện tối đa 6 cặp đang mở. DASH, TICK và KILL lần lượt chỉ lướt, nhịp độc và hạ địch. Hai chấm màu dưới thanh kỹ năng báo cặp và thời gian hồi. Chấm trên đầu địch cho biết nguyên tố đang có hiệu lực.
 

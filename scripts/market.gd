@@ -265,7 +265,7 @@ func _input(e):
 			if lock<=0 and hurt<=0:
 				combat.cancel()
 				dash=0.15
-				reactions.event(self,reactions.STEP,hero.position-Vector2(0,32))
+				reactions.twilight.dash_start(self)
 				perfect=false
 				lock=0.46*((0.55 if cards.evolved(1) else 0.72) if cards.slots[1]==1 else 1.0)*(1.6 if emo.active==1 else 1.0)
 				swing=0
@@ -336,8 +336,8 @@ func damage(fall=false):
 			emo.event(self,1)
 		return
 	if inv>0 and not fall:return
-	if cards.shields>0 and not fall:
-		cards.shields-=1
+	if not fall and (cards.shields>0 or not reactions.twilight.wards.is_empty()):
+		if not reactions.twilight.absorb(self):cards.shields-=1
 		inv=0.55
 		effect("aegis-ward",hero.position-Vector2(0,30),1.5,1.6)
 		play("swap")
@@ -422,7 +422,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	var guard_damage=2 if heavy else 1
 	var reaction_push=reaction_guard>=0
 	if melee or slot>=0:
-		var bonus=reactions.direct(self,m,0 if melee else slot,source.get("attack"))
+		var bonus=reactions.direct(self,m,0 if melee else slot,source.get("attack"),power)
 		power+=bonus.x
 		guard_damage+=bonus.y
 		if bonus.z!=0:
@@ -456,10 +456,11 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		cracked=false
 		message("ACT II" if m.hp==80 else "ACT III")
 		play("warn")
+	reactions.fields.record(self,m,before-m.hp)
 	if dot or (reaction_guard>=0 and not cracked):
 		if push!=0 and not m.boss:m.a.position.x=clampf(m.a.position.x+push,25,WIDTH-25)
 		combat.register_hit(contact_point,before-m.hp,false,m.hp<=0,face)
-		if m.hp<=0:defeat(m,source.get("allow_miasma",false))
+		if m.hp<=0:defeat(m,source.get("poison_kill",false) or source.get("burn_kill",false),source)
 		return
 	if (not m.boss and not m.mini and m.get("cc","")=="" and m.get("cc_ready",0)<=time) or cracked:
 		var stagger=m.wait if m.state==3 else 0.0
@@ -485,11 +486,11 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	hit_stop(6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
 	shake=maxf(shake,force*66)
 	combat.impact(self,melee,heavy,critical,cracked)
-	if m.hp<=0:defeat(m,reaction_guard<0 or source.get("allow_miasma",false))
+	if m.hp<=0:defeat(m,reaction_guard<0 or source.get("poison_kill",false),source)
 
-func defeat(m,allow_event=true):
+func defeat(m,allow_event=true,source={}):
 	if m not in mobs:return
-	if allow_event:reactions.on_kill(self,m)
+	if allow_event:reactions.on_kill(self,m,source)
 	fx(4,m.a.position,1,1.7)
 	play("fall")
 	m.a.queue_free()
@@ -544,6 +545,7 @@ func enter(id):
 		layer.position.x=0
 		layer.modulate=Color(tint)
 	stage.scenery(zone)
+	reactions.twilight.sync(self)
 	if room.kind=="boss":stage.song("last-bid")
 	framing.reset(self)
 	lighting.rebuild()
@@ -619,7 +621,9 @@ func draw_guard(m,labels):
 
 
 func update_mobs(dt):
-	for m in mobs:
+	# A broken Frost Aegis can remove the attacker and nearby enemies.
+	for m in mobs.duplicate():
+		if m not in mobs:continue
 		if m.get("hit_flash",0.0)>0:
 			m.hit_flash=maxf(0,m.hit_flash-dt)
 			m.a.self_modulate=m.base_light*(1.0+m.hit_flash/0.065)
@@ -685,7 +689,9 @@ func _physics_process(dt):
 	shake=move_toward(shake,0,dt*29)
 	cam.offset=Vector2(round(sin(time*126)*shake),round(cos(time*193)*shake))
 	var axis=int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A))+demo_axis
+	var dashing=dash>0
 	for key in ["chain","queued","skill_cd","notice_t","dash","lock","hurt","inv","swing","landed","flash"]:set(key,maxf(0,get(key)-dt))
+	if dashing and dash<=0:reactions.twilight.dash_end(self)
 	if emo.active==2:skill_cd=maxf(0,skill_cd-dt)
 	try_attack()
 	if hero.is_on_floor():
@@ -709,7 +715,14 @@ func _physics_process(dt):
 		hero.velocity.x=move_toward(clampf(hero.velocity.x,-speed,speed),axis*(45 if combat.holding else (85 if swing>0 else speed)),1700*dt)
 		var gravity=450 if combat.aerial and swing>0 and hero.velocity.y>=-80 else 830
 		hero.velocity.y=minf(475,hero.velocity.y+gravity*dt)
-		if buffer>0 and air>0:
+		if buffer>0 and air==0 and reactions.twilight.can_jump(self):
+			reactions.twilight.wing=true
+			hero.velocity.y=-228
+			if cards.slots[1]==3:hero.velocity.y*=1.22 if cards.evolved(1) else 1.12
+			effect("angel-feathers",hero.position,1.2,2.0)
+			play("jump",-15)
+			buffer=0
+		elif buffer>0 and air>0:
 			hero.velocity.y=(-313 if air==2 else -285)
 			if cards.slots[1]==3:
 				hero.velocity.y*=1.22 if cards.evolved(1) else 1.12
@@ -736,9 +749,13 @@ func _physics_process(dt):
 		dash=0
 		air=2
 		buffer=0
+		reactions.twilight.wing=false
+		reactions.twilight.gale=false
 		damage(true)
 		if ended:return
-	if hero.is_on_floor():combat.land(self)
+	if hero.is_on_floor():
+		combat.land(self)
+		reactions.twilight.land(self)
 	hero.position.x=clampf(hero.position.x,20,WIDTH-20)
 	if hero.is_on_floor() and falling:
 		landed=0.13
@@ -827,7 +844,7 @@ func _draw():
 		var at_head=m.a.position-Vector2(0,138 if m.boss else 95)
 		var count=0
 		for el in m.get("marks",{}):
-			if el not in [4,5,6] and reactions.live(self,m,el):
+			if el!=6 and reactions.live(self,m,el):
 				var dot=at_head+Vector2(-16+count*8,0)
 				draw_circle(dot,4,Color("160f25"))
 				draw_circle(dot,3,Color(cards.COLORS[el]))

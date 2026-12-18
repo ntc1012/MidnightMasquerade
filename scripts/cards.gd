@@ -203,6 +203,7 @@ func cast(g,ultimate):
 		5:
 			if ultimate:g.hp=mini(6,g.hp+(3 if boosted else 2))
 			if not ultimate or boosted:shields=maxi(shields,2 if boosted and not ultimate else 1)
+			g.reactions.twilight.sync(g)
 		7:
 			if ultimate:
 				g.skill_cd=0
