@@ -162,6 +162,11 @@ func pick():
 				var note="Empty slot" if old<0 else "Replaces "+a.ELEMENT[old]
 				if old>=0 and a.slots.count(old)==2:note="Breaks "+a.ELEMENT[old]+" pair"
 				elif upgrade and old<0:note="Pairs with "+a.SLOT[linked[0]]
+				var proposed=a.slots.duplicate()
+				proposed[slot]=el
+				var added=0
+				for id in g.reactions.links(proposed):
+					if not g.reactions.unlocked(g,id):added+=1
 				var body=a.EVOLVED[slot][el] if upgrade else a.EFFECT[slot][el]
 				var x=card(i,3,a.COLORS[el],a.ELEMENT[el]+"   "+a.SLOT[slot],body,note)
 				center(x+21,123,64,"EVOLVE   II" if upgrade else "RANK   I",10,GOLD if upgrade else "c0b1ce")
@@ -169,6 +174,7 @@ func pick():
 				var pos=Vector2(x,155)
 				preview(a.NOVA[el],pos,92.0,fmod(elapsed+i*0.3,1.5),0.62)
 				icon(pos,slot,el,48)
+				if added>0:center(x-78,151,47,"+%d LINK"%added,9,JADE)
 				preview("card-reveal-flash",pos,76.0,elapsed*1.3,0.7)
 			for slot in 4:
 				var el=a.slots[slot]
@@ -238,7 +244,10 @@ func route_map():
 		icon(Vector2(46+i*150,288),i,el,24)
 		text(68+i*150,284,g.cards.SLOT[i],11,GOLD)
 		text(68+i*150,301,"Empty" if el<0 else g.cards.ELEMENT[el]+(" II" if g.cards.evolved(i) else ""),12)
-	center(0,338,640,"Tab   /   Resume",11)
+	var names=[]
+	for id in g.reactions.links(g.cards.slots):names.append(g.reactions.NAMES[id])
+	if not names.is_empty():center(0,321,640,"    ·    ".join(names),11,JADE)
+	center(0,342,640,"Tab   /   Resume",11)
 
 func overlay(game):
 	g=game
@@ -288,6 +297,23 @@ func overlay(game):
 		if el>=0:
 			text(x+17,54,"OK" if ready else value,9,JADE if ready else "fff0d5")
 			g.rect(x-12,59,24*(1-g.skill_cd/4.0 if slot==2 else a.energy/100.0),2,a.COLORS[el])
+	var r=g.reactions
+	for burst in r.flashes:
+		var point=g.get_global_transform_with_canvas()*burst.point/g.render_scale
+		var x=clampi(roundi(point.x)-60,6,514)
+		var y=clampi(roundi(point.y-114+18*(burst.until-g.time)),87,282)
+		g.rect(x,y,120,20,"130e23f2")
+		g.rect(x,y,3,20,a.COLORS[burst.inner])
+		g.rect(x+117,y,3,20,a.COLORS[burst.outer])
+		center(x,y+14,120,r.NAMES[burst.id].to_upper(),11,a.COLORS[burst.outer])
+	var links=r.links(a.slots)
+	for index in links.size():
+		var id=links[index]
+		var x=441+index*65
+		var left=maxf(r.global_ready,r.ready[id])-g.time
+		g.rect(x,67,61,16,"120e20ed")
+		for j in 2:g.rect(x+4+j*8,72,6,6,a.COLORS[r.PAIRS[id][j]])
+		center(x+20,79,40,"%.1fs"%left if left>0 else "LINK",9,GOLD if left>0 else JADE)
 	if not g.mobs.is_empty() and g.mobs[0].boss:
 		g.rect(218,5,202,34,"110e21ed")
 		center(218,20,202,"MADAM MARKET",11,GOLD)

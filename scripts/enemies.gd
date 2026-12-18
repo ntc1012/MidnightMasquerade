@@ -49,7 +49,7 @@ func setup(g,m,mini):
 	m.tint=Color.WHITE.lerp(Color(PALETTE[g.zone]),0.28)
 	if mini:
 		m.elite=true
-		m.hp=14+2*g.Routes.ZONES[g.zone].tier
+		m.hp=24+4*g.Routes.ZONES[g.zone].tier
 		m.maxhp=m.hp
 		m.cap=5
 		m.a.position.y=239
@@ -151,11 +151,7 @@ func tick(g,m,dt):
 	m.cd-=dt
 	m.wait-=dt
 	m.dodge-=dt
-	m.ice=maxf(0,m.get("ice",0)-dt)
-	a.modulate=Color("81deff") if m.ice>0 else m.tint
-	if m.ice>0:
-		m.state=3
-		m.wait=maxf(m.wait,m.ice)
+	a.modulate=m.tint
 	if m.state==0:
 		m.dir=1 if d.x>=0 else -1
 		var speed=p[3]*(1.34 if m.trait==0 else 1.0)

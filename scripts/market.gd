@@ -59,6 +59,7 @@ var skill_cd=0.0
 var notice=""
 var notice_t=0.0
 var stage=preload("res://scripts/performance.gd").new()
+var reactions=preload("res://scripts/reactions.gd").new()
 var cards=preload("res://scripts/cards.gd").new()
 var stroll=0.0
 var combat=preload("res://scripts/combat.gd").new()
@@ -184,7 +185,7 @@ func spawn_enemy(kind,x,mini=false):
 	a.position=Vector2(x,202 if kind==1 and zone!="foundry" else 256)
 	add_child(a)
 	var elite=not mini and (mobs.size()==3 or (book.node().kind=="hunt" and mobs.size()==1 and book.depth>0))
-	var points=[5,4,6][kind]+Routes.ZONES[zone].tier-1+int(elite)*6
+	var points=[8,7,9][kind]+2*(Routes.ZONES[zone].tier-1)+int(elite)*8
 	if elite:
 		a.scale=Vector2(1.25,1.25)
 		a.modulate=Color("ffbc87")
@@ -391,30 +392,46 @@ func strike():
 		var slash=fx(DATA.WEAPON_START+w,origin+Vector2(face*anchor,0),face,2.8 if w==0 else 2.1)
 		if combo==1:slash.scale.y*=-1
 		if cards.slots[0]>=0:slash.self_modulate=stage.weapon_color()*1.4
+	var swing_hits={}
+	var twin_hit={}
 	for m in mobs.duplicate():
+		if m not in mobs:continue
 		var diff=m.a.position-origin
 		if diff.x*face < (-reach if sweep else -18) or diff.x*face>reach or abs(diff.y)>(76 if sweep else 50):continue
 		var knock=(signf(diff.x) if sweep else face)*(27 if combo==2 else 7)
 		if w==2:
 			knock=0
 			if combo==2 or combat.charged:
-				harm(m,1,0,false,false,true)
+				harm(m,1,0,false,false,true,{"attack":twin_hit})
 				if not m in mobs:continue
 		if w==4:
 			knock=face*55 if combo==2 or combat.charged else 0
 		var extra=2 if w==4 and m.guard<=0 else 0
-		harm(m,power+extra,knock,combo==2 or w==1 or combat.charged,critical,true)
+		harm(m,power+extra,knock,combo==2 or w==1 or combat.charged,critical,true,{"attack":swing_hits})
 
 
-func harm(m,power,push,heavy,critical=false,melee=false,poison=false,direction=0):
+func harm(m,power,push,heavy,critical=false,melee=false,source={}):
+	var slot=source.get("slot",-1)
+	var reaction_guard=source.get("reaction_guard",-1)
+	var dot=source.get("dot",false)
 	if not (m in mobs):return
 	if melee:
 		power+=cards.contact(self,m)
 		if cards.slots[0]==7:push=0
+	var guard_damage=2 if heavy else 1
+	var reaction_push=reaction_guard>=0
+	if melee or slot>=0:
+		var bonus=reactions.direct(self,m,0 if melee else slot,source.get("attack"))
+		power+=bonus.x
+		guard_damage+=bonus.y
+		if bonus.z!=0:
+			push=bonus.z
+			reaction_push=true
+	if reaction_guard>=0:guard_damage=reaction_guard
 	var contact_point=m.a.position
 	var cracked=false
-	if not poison and m.immune<=0:
-		m.guard-=2 if heavy else 1
+	if not dot and guard_damage>0 and m.immune<=0:
+		m.guard-=guard_damage
 		if m.guard<=0:
 			cracked=true
 			m.guard=0
@@ -437,15 +454,17 @@ func harm(m,power,push,heavy,critical=false,melee=false,poison=false,direction=0
 		cracked=false
 		message("ACT II" if m.hp==80 else "ACT III")
 		play("warn")
-	if poison:
+	if dot or (reaction_guard>=0 and not cracked):
+		if push!=0 and not m.boss:m.a.position.x=clampf(m.a.position.x+push,25,WIDTH-25)
 		combat.register_hit(contact_point,before-m.hp,false,m.hp<=0,face)
 		if m.hp<=0:defeat(m)
 		return
-	if (not m.boss and not m.mini) or cracked:
+	if (not m.boss and not m.mini and m.get("cc","")=="" and m.get("cc_ready",0)<=time) or cracked:
 		var stagger=m.wait if m.state==3 else 0.0
 		m.state=3
-		m.wait=maxf(stagger,0.78 if cracked else (0.41 if heavy else 0.16))
-	if not m.boss and not m.mini:m.a.position.x=clampf(m.a.position.x+push,25,WIDTH-25)
+		m.wait=maxf(stagger,(0.78 if m.boss else 0.35) if cracked else (0.23 if heavy else 0.12))
+	if not m.boss and (not m.mini or reaction_push) and m.get("cc","")!="pull":
+		m.a.position.x=clampf(m.a.position.x+push,25,WIDTH-25)
 	if cracked:effect("guard-crush-shatter",contact_point,1.25,1.65)
 	if critical:effect("crit-hit",contact_point,1.1,2.1)
 	elif heavy and not cracked:effect("clash-sparks",contact_point,1.2,1.9)
@@ -459,7 +478,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,poison=false,direction=0
 	if cracked and melee:
 		cards.gain(10)
 		if cards.slots[0]==5:cards.gain(24 if cards.evolved(0) else 12)
-	combat.register_hit(m.a.position,before-maxi(0,m.hp),critical,m.hp<=0,direction if direction else face)
+	combat.register_hit(m.a.position,before-maxi(0,m.hp),critical,m.hp<=0,source.get("direction",face))
 	var force=clampf(power*0.005+(0.032 if heavy else 0.012)+(0.018 if critical else 0.0),0.017,0.09)
 	hit_stop(6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
 	shake=maxf(shake,force*66)
@@ -467,18 +486,23 @@ func harm(m,power,push,heavy,critical=false,melee=false,poison=false,direction=0
 	if m.hp<=0:defeat(m)
 
 func defeat(m):
+	if m not in mobs:return
 	fx(4,m.a.position,1,1.7)
 	play("fall")
 	m.a.queue_free()
 	mobs.erase(m)
 	kills+=1
 	book.defeat(m)
+	if m.boss and "metrics" in OS.get_cmdline_user_args():print("ROOM boss ",JSON.stringify(reactions.stats))
 	if not m.boss:message("+%d XP    +%d COINS"%[20 if m.mini else 10,5 if m.mini else 3])
 
 func enter(id):
+	if "metrics" in OS.get_cmdline_user_args() and not reactions.stats.is_empty():
+		print("ROOM ",zone," ",JSON.stringify(reactions.stats))
 	reset_timing()
 	cards.flare=0
 	cards.room_start()
+	reactions.reset()
 	combat.reset()
 	visual.cast_time=0
 	for m in mobs:m.a.queue_free()
@@ -599,14 +623,9 @@ func update_mobs(dt):
 		if m.immune>0:
 			m.immune-=dt
 			if m.immune<=0:m.guard=m.cap
-		var speed=dt
-		if m.get("slow",0)>0:
-			m.slow-=dt
-			speed*=0.55
+		if reactions.control.step(self,m,dt):continue
+		var speed=dt if m.state==3 else dt*reactions.control.speed(self,m)
 		if m.boss:
-			if m.get("ice",0)>0:
-				m.ice-=dt
-				continue
 			update_boss(m,speed)
 			continue
 		enemies.tick(self,m,speed)
@@ -627,6 +646,7 @@ func _physics_process(dt):
 		hud.queue_redraw()
 		return
 	if frozen>0 and not ended:
+		reactions.stats.frozen_seconds+=minf(dt,frozen)
 		frozen=maxf(0.0,frozen-dt)
 		if frozen<0.000001:frozen=0.0
 		return
@@ -656,6 +676,8 @@ func _physics_process(dt):
 	emo.tick(self,dt)
 	cards.flare=maxf(0,cards.flare-dt)
 	combat.advance_arrows(self,dt)
+	if ended or book.panel!="":return
+	reactions.tick(self,dt)
 	if ended or book.panel!="":return
 	cards.tick(self,dt)
 	if ended or book.panel!="":return
@@ -798,12 +820,24 @@ func _draw():
 		draw_circle(b[0],4,Color("fff6c0"))
 	for m in mobs:
 		draw_guard(m)
+		var at_head=m.a.position-Vector2(0,138 if m.boss else 95)
+		var count=0
+		for el in m.get("marks",{}):
+			if el<3 and reactions.live(self,m,el):
+				var dot=at_head+Vector2(-10+count*8,0)
+				draw_circle(dot,4,Color("160f25"))
+				draw_circle(dot,3,Color(cards.COLORS[el]))
+				count+=1
+		if m.get("resist_until",0)>time:world_text(at_head+Vector2(17,3),"RESIST",9,Color("f6c272"))
+		elif m.get("exposed",0)>time:world_text(at_head+Vector2(17,3),"+1",10,Color("ffeaa6"))
 		if m.get("venom",0)>0:world_text(m.a.position+Vector2(20,-48),"• %d"%m.venom,11,Color("bbff67"))
 		var at=m.a.position
 		if m.boss:continue
 		if m.hp<m.maxhp or m.state==1:
 			draw_rect(Rect2(at.x-14,at.y-53,28,3),Color("1b1026"))
 			draw_rect(Rect2(at.x-14,at.y-53,28.0*m.hp/m.maxhp,2),Color("ff595b"))
+
+	reactions.draw(self)
 
 func label_at(x,y,txt,size=10,col=Color("fff0cd")):
 	hud.draw_string(ThemeDB.fallback_font,Vector2(x,y),txt,HORIZONTAL_ALIGNMENT_LEFT,-1,size,col)

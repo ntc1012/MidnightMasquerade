@@ -1,4 +1,4 @@
-# Midnight Masquerade v0.17.1 | Weapon Overhaul
+# Midnight Masquerade v0.18.0 | Elemental Reactions
 
 Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godot`, bấm F5 và chọn một vũ khí dùng suốt lượt. Tên thư mục lưu cũ được giữ nguyên.
 
@@ -33,6 +33,22 @@ Có 32 thẻ thuộc 8 nguyên tố. Khi hai ô trở lên cùng nguyên tố, t
 
 K cần thẻ kỹ năng và hồi sau 4 giây. U cần thẻ chiêu cuối và 100 năng lượng. Đánh trúng hồi 9, phá giáp cận chiến thêm 10, né hoàn hảo hồi 15. Không còn ID.
 
+## Cộng hưởng nguyên tố
+
+Trang bị hai nguyên tố trong bảng dưới và áp cả hai lên cùng một mục tiêu theo bất kỳ thứ tự nào. Đòn vũ khí, K và U áp nguyên tố của ô tương ứng. Nội tại áp thêm nguyên tố của nó sau mỗi ba đòn vũ khí trúng. Một cú quét hay một mũi tên xuyên nhiều địch chỉ được đếm một lần. Song kiếm có hai nhịp chạm riêng ở đòn kết thúc.
+
+| Cặp | Phản ứng | Hiệu ứng |
+|---|---|---|
+| Ember + Frost | Thermal Shock | 3 sát thương chính, thêm tối đa 2 theo thời gian đóng băng còn lại, 2 sát thương lan trong 70 px |
+| Ember + Storm | Overcharge | 3 sát thương trong 60 px, trừ thêm 2 guard và đẩy lùi |
+| Frost + Storm | Static Shards | Bắn tối đa 3 mảnh sang địch gần nhất trong 140 px, mỗi mảnh gây 2 sát thương hoặc 3 nếu nguồn đóng băng. Khi chỉ có một địch, một mảnh quay lại mục tiêu. |
+
+Cháy kéo dài 2,4 giây và gây 1 sát thương mỗi 1,2 giây. Lạnh kéo dài 2 giây, Điện 3 giây. Phản ứng tiêu thụ cặp trạng thái, chọn cặp sẵn sàng lâu nhất và không gây chuỗi phản ứng. Tối đa 4 mục tiêu kể cả mục tiêu đầu. Hồi chung 1,2 giây, mỗi cặp 3 giây, mỗi mục tiêu 3 giây cho cùng cặp. Khi cả ba cặp mở, sát thương phản ứng còn 90% với phần lẻ được giữ giữa các lần gây sát thương trong phòng.
+
+Màn lên cấp báo số liên kết mới bằng +LINK. Tab hiện các cặp đang mở. Hai chấm màu dưới thanh kỹ năng báo cặp và thời gian hồi. Chấm trên đầu địch cho biết nguyên tố đang có hiệu lực.
+
+Sau khống chế cứng, địch miễn khống chế 2,5 giây và nhận thêm 1 sát thương từ mỗi đòn trực tiếp trong 2 giây. Mini-boss chịu nửa thời gian và miễn hút. Boss miễn khống chế. Khống chế cứng mà loại địch miễn được đổi thành 1 sát thương guard tối đa một lần mỗi 3 giây. K và U của Frost đóng băng 0,6 và 0,8 giây, tăng thêm 0,15 giây ở cấp II. Tide K cấp II hút rồi làm chậm.
+
 ## Điều khiển
 
 | Phím | Chức năng |
@@ -66,3 +82,5 @@ Xem nguồn asset trong [ASSET_MANIFEST.md](ASSET_MANIFEST.md) và điều kho�
 ## Kiểm thử
 
 Chạy `godot --headless --import` rồi `python tools/test_night.py godot`. Có thể thay godot bằng đường dẫn đến bản console. Mỗi bài dùng thư mục lưu tạm. Bài play mô phỏng các cuộc chạm trán bằng cách đặt nhân vật cạnh mục tiêu, không đo độ khó khi chơi thực tế.
+
+Chạy `godot --headless --fixed-fps 60 --script tools/balance.gd -- test fresh seed=48126` để đo thời gian hạ ba mục tiêu ở cự ly cố định. Kết quả mỗi hàng theo thứ tự phím 1–5, dùng đòn thường liên tục. Truyền `-- metrics` khi chơi để ghi số liệu phòng ra console lúc sang phòng và khi thắng boss. `stop_requested` là tổng thời gian hit-stop phản ứng yêu cầu. `frozen_seconds` là thời gian dừng thực tế từ mọi nguồn.

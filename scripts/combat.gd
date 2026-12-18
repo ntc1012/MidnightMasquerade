@@ -87,10 +87,11 @@ func land(g):
 	dive_recovery=0.13
 	g.accent("slam","fall",-11,0.95)
 	g.effect("ground-slam",impact_at,1.6,2.1)
+	var slam_hits={}
 	for m in g.mobs.duplicate():
 		var d=m.a.position-impact_at
 		if absf(d.x)<=96 and d.y>=-80 and d.y<=5:
-			g.harm(m,3+g.book.bonus,signf(d.x)*32,true,false,true)
+			g.harm(m,3+g.book.bonus,signf(d.x)*32,true,false,true,{"attack":slam_hits})
 
 func shoot(g,origin,power,crit):
 	var pierce=charged or g.combo==2
@@ -117,7 +118,7 @@ func advance_arrows(g,dt):
 		for m in contacts:
 			if not arrow.pierce:arrows.erase(arrow)
 			arrow.seen.append(m.a.get_instance_id())
-			g.harm(m,arrow.power,arrow.dir*9,arrow.pierce,arrow.crit,true,false,arrow.dir)
+			g.harm(m,arrow.power,arrow.dir*9,arrow.pierce,arrow.crit,true,{"attack":arrow,"direction":arrow.dir})
 			if g.ended or g.book.panel!="":return
 			if not arrow.pierce:break
 		if arrow.left<=0:arrows.erase(arrow)
