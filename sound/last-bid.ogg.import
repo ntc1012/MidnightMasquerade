@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/last-bid.ogg-e8c56f9463f33f7e92f028228c215dc9
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

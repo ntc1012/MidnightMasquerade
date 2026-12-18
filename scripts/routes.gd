@@ -37,6 +37,8 @@ static func graph(seed_id):
 	for i in STOPS.size():
 		var layer=[]
 		var kinds=["coin","xp","hunt"]
+		if i in [1,6]:kinds[2]="elite"
+		if i==4:kinds[2]="treasure"
 		if i in [2,5]:kinds[2]="shop"
 		if i in [3,7]:kinds=["mini","mini"]
 		if i==0:kinds=["hunt"]

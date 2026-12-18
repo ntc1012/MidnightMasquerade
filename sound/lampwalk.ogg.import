@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/lampwalk.ogg-8798dc006811513ae12b5b0f4f3c7042
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

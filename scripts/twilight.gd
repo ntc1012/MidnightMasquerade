@@ -18,7 +18,7 @@ var shades=[]
 func center(g):return g.hero.position-Vector2(0,30)
 
 func heal(g,id):
-	if healed>=3 or g.hp>=6:return false
+	if healed>=3 or g.hp>=g.relics.max_hp():return false
 	if id==g.reactions.PHOENIX:
 		if blooms>=2:return false
 		blooms+=1

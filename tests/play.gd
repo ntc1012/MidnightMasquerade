@@ -12,6 +12,7 @@ func run():
 			assert(g.family()==weapon)
 			if g.ended:break
 			if b.panel=="level":b.handle(KEY_1)
+			elif b.panel=="relic":b.handle(KEY_1)
 			elif b.panel=="shop":
 				shops+=1
 				b.handle(KEY_2)

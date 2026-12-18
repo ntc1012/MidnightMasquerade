@@ -112,7 +112,7 @@ func room_start():
 func passive_kill(g):
 	if slots[1]==0:
 		feast+=1
-		if feast%(3 if evolved(1) else 4)==0 and g.hp<6:
+		if feast%(3 if evolved(1) else 4)==0 and g.hp<g.relics.max_hp():
 			g.hp+=1
 			g.effect(CLIPS[1][0],g.hero.position,1.3,1.7)
 	if slots[1]==7 and g.skill_cd>0:
@@ -176,7 +176,7 @@ func cast(g,ultimate):
 	var boosted=evolved(slot)
 	if ultimate:
 		if energy<100:return
-		energy=0
+		energy=20 if g.relics.CANDLE in g.relics.owned else 0
 		flare=span
 		source=g.hero.position
 		g.inv=maxf(g.inv,(3.0 if boosted else 1.5) if el==1 else 0.45)
@@ -201,17 +201,18 @@ func cast(g,ultimate):
 				g.air=2
 				wind_jump=true
 		5:
-			if ultimate:g.hp=mini(6,g.hp+(3 if boosted else 2))
+			if ultimate:g.hp=mini(g.relics.max_hp(),g.hp+(3 if boosted else 2))
 			if not ultimate or boosted:shields=maxi(shields,2 if boosted and not ultimate else 1)
 			g.reactions.twilight.sync(g)
 		7:
 			if ultimate:
 				g.skill_cd=0
-				if boosted:g.hp=mini(6,g.hp+2)
+				if boosted:g.hp=mini(g.relics.max_hp(),g.hp+2)
 	var drained=false
 	for m in g.mobs.duplicate():
 		if m not in g.mobs or m.a.position.distance_to(g.hero.position)>reach:continue
 		var power=damage+g.book.magic
+		if not ultimate and g.relics.SCROLL in g.relics.owned:power+=2
 		var point=m.a.position+Vector2(0,24)
 		g.effect(CLIPS[slot][el],point,2.0 if ultimate else 1.35,1.0 if ultimate and el==2 else 1.6)
 		match el:
@@ -220,7 +221,7 @@ func cast(g,ultimate):
 			4:
 				if ultimate and m.hp*2<=m.maxhp:power+=12 if boosted else 6
 				if not ultimate and not drained:
-					g.hp=mini(6,g.hp+(2 if boosted else 1))
+					g.hp=mini(g.relics.max_hp(),g.hp+(2 if boosted else 1))
 					drained=true
 			6:
 				if boosted and not ultimate:m.slow_until=g.time+2.0

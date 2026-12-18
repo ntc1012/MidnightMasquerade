@@ -129,6 +129,7 @@ func begin(g,id,point,incoming):
 	ready[id]=g.time+COOLDOWN[id]
 	last[id]=g.time
 	stats.fires[id]+=1
+	if g.relics.LYRE in g.relics.owned:g.cards.gain(12)
 	if journal.discover(self,id):
 		discovery=id
 		discovery_until=g.time+2.2
@@ -290,6 +291,12 @@ func direct(g,m,slot,attack=null,power=1):
 	if el==3 and slot in [0,2] and not field_control and m.get("cc","")=="":
 		g.cards.displace(g,m,90 if slot==2 else 20)
 	if id<0:return bonus
+	var extra=resolve(g,m,id,incoming,freezes)
+	g.relics.echo(g,m,extra.x)
+	return bonus+extra
+
+func resolve(g,m,id,incoming,freezes):
+	var bonus=Vector3i.ZERO
 	var point=m.a.position
 	begin(g,id,point,incoming)
 	var pair=PAIRS[id]

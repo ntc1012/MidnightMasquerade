@@ -7,8 +7,77 @@ const SKINS=[
 	[7,3,9,17,14,11,4,2,20],
 	[12,28,20,22,6,13,10,19,5]]
 var game
-var music=AudioStreamPlayer.new()
+const TRACKS={"looking-glass":-13,"lampwalk":-13,"last-bid":-11,"deep-drums":-9,"thin-ocarina":-12,"full-ensemble":-12}
+const ZONE_MUSIC={"market":"full-ensemble","roofs":"lampwalk","canal":"thin-ocarina","court":"looking-glass","foundry":"deep-drums"}
+const ROOM_MUSIC={"boss":"last-bid","mini":"deep-drums","elite":"deep-drums","shop":"full-ensemble","treasure":"thin-ocarina"}
 var track=""
+var players=[]
+var mix=[]
+var active=-1
+var duck=1.0
+var bgm=4
+var sfx=4
+var audio_hint=0.0
+
+func setup_music():
+	if not players.is_empty():return
+	for i in 2:
+		var player=AudioStreamPlayer.new()
+		add_child(player)
+		players.append(player)
+		mix.append(0.0)
+	if track!="":
+		var title=track
+		track=""
+		song(title)
+
+func room_song(zone,kind):
+	song(ROOM_MUSIC.get(kind,ZONE_MUSIC[zone]))
+
+func song(title):
+	if title==track:return
+	track=title
+	if players.is_empty():return
+	var next=1 if active==0 else 0
+	var player=players[next]
+	if not player.playing or player.get_meta("title","")!=title:
+		player.stop()
+		player.stream=load("res://sound/"+title+".ogg")
+		player.set_meta("title",title)
+		player.volume_db=-80
+		player.pitch_scale=1.0
+		mix[next]=0.0
+		player.play()
+	active=next
+
+func adjust(key):
+	if key==KEY_F2:bgm=(bgm+4)%5
+	if key==KEY_F3:sfx=(sfx+4)%5
+	game.get_tree().set_meta("night_mix",[bgm,sfx,game.muted])
+	audio_hint=1.6
+	game.hud.queue_redraw()
+
+func blend(dt):
+	if audio_hint>0:
+		audio_hint=maxf(0,audio_hint-dt)
+		game.hud.queue_redraw()
+	if players.is_empty():return
+	duck=move_toward(duck,0.45 if game.book.panel in ["level","relic","journal","bag","map","guide"] else 1.0,dt*2.5)
+	var phase=0
+	if track=="last-bid" and not game.mobs.is_empty() and game.mobs[0].boss:
+		phase=2 if game.mobs[0].hp<=40 else (1 if game.mobs[0].hp<=80 else 0)
+	for i in players.size():
+		var player=players[i]
+		if not player.playing:continue
+		mix[i]=move_toward(mix[i],1.0 if i==active else 0.0,dt/0.8)
+		if mix[i]<=0 and i!=active:
+			player.stop()
+			continue
+		var title=player.get_meta("title")
+		var level=TRACKS[title]+(phase if title=="last-bid" else 0)
+		player.volume_db=maxf(-80,level+linear_to_db(maxf(0.00001,sqrt(mix[i])*duck*bgm/4.0)))
+		player.pitch_scale=move_toward(player.pitch_scale,1.0+(phase*0.035 if title=="last-bid" else 0.0),dt*0.1)
+
 var glow=PointLight2D.new()
 var spot=PointLight2D.new()
 var splash=0.0
@@ -20,8 +89,12 @@ func initialize(g):
 		steel.append(load(path) if ResourceLoader.exists(path) else null)
 	z_index=6
 	g.add_child(self)
-	add_child(music)
-	music.finished.connect(func():music.play())
+	var prefs=g.get_tree().get_meta("night_mix",[4,4,false])
+	bgm=prefs[0]
+	sfx=prefs[1]
+	g.muted=prefs[2]
+	AudioServer.set_bus_mute(0,g.muted)
+	if DisplayServer.get_name()!="headless":setup_music()
 	var grad=Gradient.new()
 	grad.colors=PackedColorArray([Color.WHITE,Color(1,1,1,0.28),Color.TRANSPARENT])
 	grad.offsets=PackedFloat32Array([0.0,0.53,1.0])
@@ -41,13 +114,6 @@ func initialize(g):
 	spot.color=Color("ff7951")
 	spot.texture_scale=1.8
 
-func song(name):
-	if name==track or DisplayServer.get_name()=="headless":return
-	track=name
-	music.stream=load("res://sound/"+name+".ogg")
-	music.volume_db=-11 if name=="last-bid" else -13
-	music.play()
-
 func scenery(zone):
 	for i in 4:
 		var name=["dusk","spires","district","stalls"][i] if zone=="market" else zone+str(i)
@@ -57,9 +123,9 @@ func scenery(zone):
 			if zone=="market":game.layers[i].texture=null
 		if zone=="market" and i==3:game.layers[i].texture=null
 		game.layers[i].modulate=Color("c1c4e4") if zone=="market" else Color.WHITE
-	song("lampwalk")
 
 func _process(dt):
+	blend(dt)
 	if game.book.panel!="" or game.ended or (game.emo.full and game.emo.banner>0):return
 	splash=maxf(0,splash-dt)
 	glow.position=game.hero.position-Vector2(0,35)
@@ -195,8 +261,13 @@ func emblem(c,w,at,angle,size,el,color,base=Transform2D.IDENTITY):
 		c.draw_rect(Rect2(-20,-3,11,10),color)
 	c.draw_set_transform_matrix(base)
 
-func overlay():ui.overlay(game)
+func overlay():
+	ui.overlay(game)
+	if audio_hint>0:
+		game.rect(176,302,288,22,"130e23f7")
+		ui.center(176,317,288,("Muted   /   " if game.muted else "")+"F2  Music %d%%     F3  Effects %d%%"%[bgm*25,sfx*25],11,ui.GOLD)
 
 func _exit_tree():
-	music.stop()
-	music.stream=null
+	for player in players:
+		player.stop()
+		player.stream=null

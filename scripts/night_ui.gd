@@ -5,7 +5,8 @@ const FLASH=preload("res://art/onemore_cutin.png")
 const MIRROR=preload("res://art/mirror.png")
 const GOLD="ffd58a"
 const JADE="79f5d5"
-const REWARDS={"coin":["Coin cache","+9 coins",5,GOLD],"xp":["Insight","+8 XP",1,JADE],"hunt":["Hunt","Restore 1 HP",3,"ff8f90"],"shop":["Auntie Ba","Spend coins",0,GOLD],"boss":["Madam Market","Final encounter",4,"ff819b"]}
+const REWARDS={"elite":["Elite patrol","Win a relic",4,"ff805f"],"treasure":["Treasure","Relic + 20 XP",0,GOLD],
+	"coin":["Coin cache","+9 coins",5,GOLD],"xp":["Insight","+8 XP",1,JADE],"hunt":["Hunt","Restore 1 HP",3,"ff8f90"],"shop":["Auntie Ba","Spend coins",0,GOLD],"boss":["Madam Market","Final encounter",4,"ff819b"]}
 var g
 
 func text(x,y,s,size=11,c="fff0d5",width=-1,align=HORIZONTAL_ALIGNMENT_LEFT):
@@ -43,6 +44,9 @@ func reward_mark(kind,p,r):
 	h.draw_circle(p,r,Color("231b34"))
 	h.draw_arc(p,r,0,TAU,32,c,1.3)
 	match kind:
+		"treasure":g.relics.icon(h,-1,p,1.72*r)
+		"elite":
+			g.hud.draw_texture_rect_region(preload("res://art/relics.png"),Rect2(p-Vector2.ONE*r*0.82,Vector2.ONE*r*1.64),Rect2(288,160,32,32))
 		"coin":
 			h.draw_circle(p,r*0.69,c)
 			h.draw_circle(p,r*0.54,Color("b36233"))
@@ -187,6 +191,7 @@ func pick():
 				var room=b.exits()[i]
 				var info=REWARDS[room.reward]
 				var mini=room.kind=="mini"
+				if mini and b.depth==2:info=[info[0],info[1]+" + relic",info[2],info[3]]
 				var x=card(i,num,info[3],info[0],info[1],("Mini-boss   /   " if mini else "")+g.Routes.ZONES[room.zone].title)
 				if room.kind in ["shop","boss"]:
 					g.hud.draw_texture_rect_region(PORTRAITS,Rect2(x-32,114,64,80),Rect2(128 if room.kind=="shop" else 384,0,128,160))
@@ -203,9 +208,43 @@ func shop():
 		g.rect(191,y,393,51,"c9b18b" if sold else "f6dfb5")
 		Paper.text(b,204,y+20,str(i+1)+"     "+b.STOCK[i],13,Paper.RED)
 		Paper.text(b,232,y+39,b.BENEFIT[i],11)
-		Paper.text(b,501,y+28,"Sold" if sold else "%d coins"%b.COST[i],12,Paper.TEAL)
-	Paper.text(b,54,274,"HP   %d / 6      ·      "%g.hp+b.status,12)
+		Paper.text(b,501,y+28,"Sold" if sold else "%d coins"%g.relics.cost(b.COST[i]),12,Paper.TEAL)
+	Paper.text(b,54,274,"HP   %d / %d      ·      "%[g.hp,g.relics.max_hp()]+b.status,12)
 	Paper.keys(b,[["1 2 3","Buy"],["Enter","Next passage"]])
+
+func relic_pick():
+	var r=g.relics
+	backdrop("Choose a relic","KEEP UNTIL DAWN     /     %d OF %d HELD"%[r.owned.size(),r.LIMIT])
+	for i in r.offers.size():
+		var id=r.offers[i]
+		var item=r.ITEMS[id]
+		var tint="ff827f" if id in [r.BLOOD,r.GREED] else GOLD
+		var x=card(i,3,tint,item[1],item[2],item[3])
+		var p=Vector2(x,152)
+		for j in 4:g.hud.draw_circle(p,41-j*7,Color(tint,0.055))
+		g.hud.draw_arc(p,36,0,TAU,40,Color(tint,0.65),1)
+		r.icon(g.hud,id,p,52)
+	center(0,320,640,"Press 1, 2 or 3 to keep one relic",12)
+
+func bag():
+	var b=g.book
+	var r=g.relics
+	Paper.page(b,"RELICS","THIS RUN","%d / %d HELD"%[r.owned.size(),r.LIMIT])
+	for i in r.LIMIT:
+		var y=67+i*60
+		g.rect(49,y,46,46,"251a33")
+		if i<r.owned.size():
+			var id=r.owned[i]
+			var item=r.ITEMS[id]
+			r.icon(g.hud,id,Vector2(72,y+23),36)
+			Paper.text(b,110,y+18,item[1],14,Paper.RED)
+			Paper.text(b,110,y+38,item[2]+"   /   "+item[3],11,Paper.TEAL)
+			if id==r.MIRROR and r.mirror_used:Paper.text(b,511,y+18,"Spent",12,Paper.RED)
+			if id==r.FLASK:Paper.text(b,511,y+18,"%d / 5"%(r.kills%5),12,Paper.RED)
+		else:
+			Paper.text(b,49,y+29,str(i+1),14,Paper.IVORY,46,HORIZONTAL_ALIGNMENT_CENTER)
+			Paper.text(b,110,y+27,"Find a treasure chest or defeat an elite patrol.",11,Paper.MUTED)
+	Paper.keys(b,[["B / Esc","Resume"],["F2","Music"],["F3","Effects"]])
 
 func journal():
 	if g.reactions.journal.opened:
@@ -268,6 +307,12 @@ func overlay(game):
 			"weapon","level","route":
 				pick()
 				return
+			"relic":
+				relic_pick()
+				return
+			"bag":
+				bag()
+				return
 			"shop":
 				shop()
 				return
@@ -282,11 +327,17 @@ func overlay(game):
 				return
 	if g.flash>0:g.rect(0,0,640,360,Color(1,0.1,0.15,g.flash))
 	g.rect(6,5,189,50,"120e20ed")
-	for i in 6:g.rect(13+i*23,14,20,7,"ff5466" if i<g.hp else "48344a")
+	for i in g.relics.max_hp():g.rect(13+i*23,14,20,7,"ff5466" if i<g.hp else "48344a")
 	text(155,22,"LV %d"%b.level,10,GOLD)
 	g.rect(13,28,174,3,"49405e")
 	g.rect(13,28,174.0*b.xp/b.threshold(),3,JADE)
 	text(13,46,"%d / %d XP       %d COINS"%[b.xp,b.threshold(),b.purse],10)
+	for i in g.relics.owned.size():
+		var id=g.relics.owned[i]
+		var x=12+i*24
+		g.rect(x,84,22,22,"160e24dc")
+		g.relics.icon(g.hud,id,Vector2(x+11,95),20)
+		if id==g.relics.MIRROR and g.relics.mirror_used:g.rect(x,84,22,22,"160e24ae")
 	var shields=a.shields+g.reactions.twilight.wards.size()
 	if shields>0:text(154,46,"+"+str(shields),10,GOLD)
 	g.rect(435,5,199,21,"120e20ed")
@@ -354,7 +405,7 @@ func overlay(game):
 	g.rect(0,326,640,34,"0d0a19ef")
 	var jumps=3 if r.unlocked(g,r.SKY) and not g.layout.get("no_extra_jump",false) else 2
 	center(0,339,640,"A D   Move      Space   Jump ×%d      Shift   Dodge      J   Combo      L   Charge      S + J   Slam      K   Skill      U   Ultimate"%jumps,10)
-	center(0,353,640,b.NAMES[g.gear]+"      /      Tab   Route & cards      I   Journal      T   Foes      M   Audio      R   Retry      N   New",10,JADE)
+	center(0,353,640,b.NAMES[g.gear]+"      /      Tab   Map    B   Relics    I   Journal    T   Foes    M   Audio    R   Retry    N   New",10,JADE)
 	if e.banner>0 and e.active>=0:
 		var i=e.active
 		if e.full:

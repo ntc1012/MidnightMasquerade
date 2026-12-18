@@ -1,4 +1,4 @@
-# Midnight Masquerade v0.18.3 | Reaction Journal
+# Midnight Masquerade v0.19.0 | Relics & Treasure
 
 Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godot`, bấm F5 và chọn một vũ khí dùng suốt lượt. Tên thư mục lưu cũ được giữ nguyên.
 
@@ -12,9 +12,19 @@ Với Adventurer, màn chọn phát thử động tác của từng vũ khí. Ki
 
 Thẻ đòn đánh đổi màu hiệu ứng và chọn mẫu kiếm theo nguyên tố khi có bộ ảnh cục bộ. Cấp II thêm các hạt sáng quanh tay.
 
+## Cổ vật và rương báu
+
+Mỗi lượt mang tối đa 4 cổ vật trong bộ 20 món. Phòng 2 và 7 có nhánh Elite với toàn bộ địch được cường hóa. Chiến thắng mỗi nhánh này và màn mini-boss ở phòng 4 cho phép chọn một trong ba cổ vật. Ở phòng 5 có thể chọn Treasure, đến gần rương và nhấn E để nhận 20 EXP cùng một lượt chọn cổ vật. Nếu lên cấp, hãy chọn thẻ trước. Phím B mở túi cổ vật. Khi bắt đầu lượt mới, túi trở về trống.
+
+Blood Contract tăng 1 sát thương vũ khí nhưng giảm 1 HP tối đa. Greedy Coin tăng 2 coin mỗi mạng nhưng giá cửa hàng tăng 25%, làm tròn lên. Twin Core có 25% cơ hội lặp lại 40% sát thương của một lần trúng từ phản ứng sau 0,22 giây, tối thiểu 1. Đòn lặp không tạo thêm phản ứng.
+
+## Nhạc nền
+
+Full Ensemble phát ở chợ và cửa hàng, Thin Ocarina ở kênh đào và phòng rương, Deep Drums ở xưởng đúc, Elite và mini-boss. Mái nhà dùng Lampwalk, sân trong và menu dùng Looking Glass. Last Bid tăng nhịp theo giai đoạn của Madam Market. Khi đổi bài, hai bản nhạc chuyển tiếp trong 0,8 giây. Chọn thẻ, cổ vật hoặc xem sổ, bản đồ và túi sẽ giảm âm nhạc nền tạm thời.
+
 ## Một đêm ở chợ
 
-Đi qua tám phòng rồi đấu Madam Market. Mỗi lượt có hai lần được chọn ghé Auntie Ba ở phòng 3 và 6. Phòng 4 và 8 có mini-boss. Dùng phím số để chọn lối. Hai thanh kiếm cho biết phòng săn hồi 1 HP, đồng vàng thưởng 9 coin, hai mũi tên thưởng 8 EXP. Quái thường cho 10 EXP và 3 coin, mini-boss cho 20 EXP và 5 coin. Trong shop, bấm 1–3 để mua, Enter để rời đi.
+Đi qua tám phòng rồi đấu Madam Market. Mỗi lượt có hai lần được chọn ghé Auntie Ba ở phòng 3 và 6. Phòng 4 và 8 có mini-boss. Dùng phím số để chọn lối. Biểu tượng săn màu hồng cho biết phòng săn hồi 1 HP, đồng vàng thưởng 9 coin, hai mũi tên thưởng 8 EXP. Quái thường cho 10 EXP và 3 coin, mini-boss cho 20 EXP và 5 coin. Trong shop, bấm 1–3 để mua, Enter để rời đi.
 
 Cần 30 EXP cho lần lên cấp đầu tiên, sau đó mỗi mốc tăng 5 EXP. Khi lên cấp, thời gian dừng để chọn một trong ba thẻ. Thẻ cùng ô thay thế thẻ cũ. Nếu đủ EXP cho nhiều cấp, chọn lần lượt trước khi đi tiếp.
 
@@ -87,6 +97,8 @@ Sau khống chế cứng, địch miễn khống chế 2,5 giây và nhận thê
 | K, U | Kỹ năng và chiêu cuối từ thẻ |
 | Tab, I, T | Bản đồ và thẻ, nhật ký, thông tin địch |
 | I rồi Tab | Chuyển giữa cảm xúc và 28 phản ứng. Dùng phím mũi tên hoặc WASD để chọn, I hoặc Esc để đóng |
+| B, E | Xem cổ vật, mở rương ở gần |
+| F2, F3 | Chỉnh riêng nhạc nền và hiệu ứng theo nấc 25%, từ 0% quay về 100% |
 | M, R, N | Âm thanh, chơi lại seed, lượt mới |
 
 Sổ phản ứng hiển thị hai nguyên tố và manh mối cho từng cặp. Dấu + cho biết cặp đang được trang bị. Kích hoạt lần đầu để mở tên, mô tả và hình động. Sổ lưu riêng trong `user://reactions.save` qua các lượt chơi. Xoáy Abyss co dần theo thời gian còn lại. Dấu cộng trong Phoenix Bloom và Blessed Tide biến mất sau khi nhận hồi máu.

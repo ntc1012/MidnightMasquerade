@@ -9,7 +9,8 @@ func run():
 		for d in range(7,-1,-1):
 			for node in graph[d]:
 				var xp=0
-				if node.kind!="shop":
+				if node.kind=="treasure":xp=20
+				elif node.kind!="shop":
 					xp=10*Routes.PARTS[node.part][1].size()
 					if node.kind=="mini":xp+=20
 					if node.reward=="xp":xp+=8

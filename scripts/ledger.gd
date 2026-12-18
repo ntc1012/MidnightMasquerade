@@ -17,6 +17,7 @@ var panel="weapon":
 		if g:
 			for child in g.get_children():
 				if child is AnimatedSprite2D:child.speed_scale=child.get_meta("rate",1.0) if value=="" else 0.0
+var relic_due=false
 var stop=false
 var purse=0
 var level=1
@@ -36,6 +37,8 @@ func start(owner_node):
 	g=owner_node
 	rng.seed=g.run_id*53
 	graph=g.Routes.graph(g.run_id)
+	g.relics.rng.seed=g.run_id*97
+	g.relics.echo_rng.seed=g.run_id*101
 	g.emo.start()
 	g.reactions.journal.start(g.emo.path.get_base_dir(),g.reactions)
 
@@ -62,7 +65,8 @@ func offer():
 	g.play("win",-14)
 
 func defeat(m):
-	purse+=5 if m.boss or m.get("mini",false) else 3
+	purse+=g.relics.income(5 if m.boss or m.get("mini",false) else 3)
+	g.relics.kill(g)
 	g.cards.passive_kill(g)
 	if m.boss:
 		g.ended=true
@@ -75,11 +79,20 @@ func defeat(m):
 	match node().reward:
 		"coin":purse+=9
 		"xp":gain(8)
-		"hunt":g.hp=mini(6,g.hp+1)
-	if pending==0:panel="route"
+		"hunt":g.hp=mini(g.relics.max_hp(),g.hp+1)
+	relic_due=node().kind=="elite" or (node().kind=="mini" and depth==3)
+	if pending==0:finish_room()
 	g.play("win",-10)
 
+func finish_room():
+	if relic_due and g.relics.owned.size()<g.relics.LIMIT:
+		g.relics.roll()
+		panel="relic"
+	else:panel="route"
+	relic_due=false
+
 func visit():
+	relic_due=false
 	cleared=false
 	stop=node().kind=="shop"
 	history.append(index)
@@ -88,17 +101,16 @@ func visit():
 	bought=[]
 	panel="shop" if stop else ""
 	g.enter(node().zone)
-	if stop:g.stage.song("looking-glass")
 
 func buy(i):
 	if i in bought:status="Sold out"
-	elif purse<COST[i]:status="Not enough coins"
-	elif i==0 and g.hp==6:status="Already at full health"
+	elif purse<g.relics.cost(COST[i]):status="Not enough coins"
+	elif i==0 and g.hp==g.relics.max_hp():status="Already at full health"
 	else:
-		purse-=COST[i]
+		purse-=g.relics.cost(COST[i])
 		bought.append(i)
 		match i:
-			0:g.hp=mini(6,g.hp+3)
+			0:g.hp=mini(g.relics.max_hp(),g.hp+3)
 			1:bonus+=1
 			2:magic+=3
 		status="Purchased "+STOCK[i]
@@ -108,7 +120,9 @@ func handle(k):
 	if g.ended:return false
 	var i=k-KEY_1
 	if panel=="":
-		if k==KEY_T:panel="guide"
+		if k==KEY_E and node().kind=="treasure":g.relics.open(g)
+		elif k==KEY_B:panel="bag"
+		elif k==KEY_T:panel="guide"
 		elif k==KEY_I:
 			g.reactions.journal.opened=false
 			panel="journal"
@@ -131,8 +145,14 @@ func handle(k):
 				pending-=1
 				if pending>0:offer()
 				else:
-					panel="route" if cleared else ""
-					if not cleared:g.effect("level-up",g.hero.position,1.1,1.8)
+					if cleared:finish_room()
+					else:
+						panel=""
+						g.effect("level-up",g.hero.position,1.1,1.8)
+		"relic":
+			if g.relics.take(g,i):panel="route"
+		"bag":
+			if k in [KEY_B,KEY_ESCAPE]:panel=""
 		"route":
 			if i>=0 and i<node().next.size():
 				index=node().next[i]

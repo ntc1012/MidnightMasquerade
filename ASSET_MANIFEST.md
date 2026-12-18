@@ -103,3 +103,8 @@ Giấy phép đi kèm nằm ở `art/cast/public-license.pdf` (Legacy Collection
 - Optional Adventurer Bow and Hand Combat by rvros. The local importer copies the original sheets to `art/local_trial/combat/`. The hand-combat sheet drives Iron Fists. Since v0.17.1 the game composes custom blades into Adventurer sword poses at runtime, keeping the original glove and slash frames.
 - User-supplied `File.png`, `File (1).png` and `File 2022.png` provide three local 6 by 5 sheets of 32 px weapon sprites. The base and eight elemental variants per blade family are mapped in `scripts/performance.gd`. Source sheets remain local.
 - The game draws fallback weapons, arrows, bow and fist emblems in code.
+
+## Relics & Treasure v0.19.0
+
+- Shikashi's Fantasy Icons Pack v2, transparent atlas, supplied by the project owner. The relic UI, passage symbols and animated chest reference 32 × 32 cells. Shikashi credits [Game-icons.net](https://game-icons.net/) for designs based on icons licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- User-supplied tracks `full-ensemble.webm`, `thin-ocarina.webm` and `deep-drums.webm` were normalized, trimmed at the silent tails and converted to Ogg Vorbis at 44.1 kHz. Original WebM files remain outside the project. Source artist and distribution terms were not supplied with these tracks.

@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/looking-glass.ogg-483cddfaba031d72574de8a6f54
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

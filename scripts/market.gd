@@ -18,6 +18,7 @@ var fx_ids={}
 var sounds={}
 var hud=Control.new()
 var time=0.0
+var relics=preload("res://scripts/relics.gd").new()
 var hp=6
 var kills=0
 var visual=preload("res://scripts/hero_visual.gd").new()
@@ -184,7 +185,7 @@ func spawn_enemy(kind,x,mini=false):
 	a.z_index=2
 	a.position=Vector2(x,202 if kind==1 and zone!="foundry" else 256)
 	add_child(a)
-	var elite=not mini and (mobs.size()==3 or (book.node().kind=="hunt" and mobs.size()==1 and book.depth>0))
+	var elite=not mini and (book.node().kind=="elite" or mobs.size()==3 or (book.node().kind=="hunt" and mobs.size()==1 and book.depth>0))
 	var points=[8,7,9][kind]+2*(Routes.ZONES[zone].tier-1)+int(elite)*8
 	if elite:
 		a.scale=Vector2(1.25,1.25)
@@ -194,10 +195,10 @@ func spawn_enemy(kind,x,mini=false):
 	enemies.setup(self,mobs.back(),mini)
 
 func play(s,db=-9,pitch=1.0):
-	if muted or DisplayServer.get_name()=="headless":return
+	if muted or stage.sfx==0 or DisplayServer.get_name()=="headless":return
 	var sound=AudioStreamPlayer.new()
 	sound.stream=sounds[s]
-	sound.volume_db=db
+	sound.volume_db=db+linear_to_db(stage.sfx/4.0)
 	sound.pitch_scale=pitch
 	add_child(sound)
 	sound.finished.connect(sound.queue_free)
@@ -241,9 +242,11 @@ func _input(e):
 			if emo.full and emo.banner>0:combat.cancel()
 			else:combat.release(self)
 		return
-	if k==KEY_M:
-		muted=not muted
-		AudioServer.set_bus_mute(0,muted)
+	if k in [KEY_M,KEY_F2,KEY_F3]:
+		if k==KEY_M:
+			muted=not muted
+			AudioServer.set_bus_mute(0,muted)
+		stage.adjust(k)
 		return
 	if emo.full and emo.banner>0:
 		if k in [KEY_ENTER,KEY_SPACE]:emo.banner=0
@@ -326,6 +329,7 @@ func damage(fall=false):
 		if not perfect and dash>=0.045:
 			perfect=true
 			cards.gain(15)
+			if relics.HOURGLASS in relics.owned:skill_cd=maxf(0,skill_cd-2)
 			cards.perfect(self)
 			lock=0.0
 			empowered=true
@@ -344,12 +348,18 @@ func damage(fall=false):
 		message("WARD")
 		return
 	hp=maxi(0,hp-(2 if not fall and emo.active==0 else 1))
+	if hp==0 and relics.MIRROR in relics.owned and not relics.mirror_used:
+		hp=1
+		relics.mirror_used=true
+		effect("aegis-ward",hero.position-Vector2(0,30),1.5,1.6)
+		message("MOON MIRROR")
 	if not fall and hp>0:emo.event(self,0)
 	if hp>0 and not fall:hit_stop(3)
 	inv=1.05
 	if cards.slots[1]==4 and not fall:
 		inv=2.0 if cards.evolved(1) else 1.5
 		effect("shadow-step",hero.position-Vector2(0,25),1.1,1.65)
+	if relics.PEARL in relics.owned:inv+=0.5
 	hurt=0.17
 	flash=0.19
 	shake=4
@@ -369,7 +379,7 @@ func strike():
 	var critical=empowered or combat.charged
 	var power=book.ATK[w][combo]+int(empowered)+(2 if emo.active==0 else 0)
 	empowered=false
-	power+=book.bonus
+	power+=book.bonus+relics.weapon(self,combat.charged)
 	if combat.charged:power+=book.ATK[w][0]+3
 	if book.encore>0:
 		book.encore=0
@@ -418,8 +428,10 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	if not (m in mobs):return
 	if melee:
 		power+=cards.contact(self,m)
+		if relics.LENS in relics.owned and (m.elite or m.boss):power+=1
 		if cards.slots[0]==7:push=0
 	var guard_damage=2 if heavy else 1
+	if heavy and melee and relics.HAMMER in relics.owned:guard_damage+=1
 	var reaction_push=reaction_guard>=0
 	if melee or slot>=0:
 		var bonus=reactions.direct(self,m,0 if melee else slot,source.get("attack"),power)
@@ -428,7 +440,9 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		if bonus.z!=0:
 			push=bonus.z
 			reaction_push=true
-	if reaction_guard>=0:guard_damage=reaction_guard
+	if reaction_guard>=0:
+		guard_damage=reaction_guard
+		if not source.get("echo",false) and not source.has("poison_kill"):relics.echo(self,m,power)
 	var contact_point=m.a.position
 	var cracked=false
 	if not dot and guard_damage>0 and m.immune<=0:
@@ -498,7 +512,7 @@ func defeat(m,allow_event=true,source={}):
 	kills+=1
 	book.defeat(m)
 	if m.boss and "metrics" in OS.get_cmdline_user_args():print("ROOM boss ",JSON.stringify(reactions.stats))
-	if not m.boss:message("+%d XP    +%d COINS"%[20 if m.mini else 10,5 if m.mini else 3])
+	if not m.boss:message("+%d XP    +%d COINS"%[20 if m.mini else 10,relics.income(5 if m.mini else 3)])
 
 func enter(id):
 	if "metrics" in OS.get_cmdline_user_args() and not reactions.stats.is_empty():
@@ -523,7 +537,7 @@ func enter(id):
 	hero.visible=true
 	tokens=layout.shards.duplicate() if room.kind=="hunt" else []
 	if room.kind=="boss":spawn_madam()
-	elif not book.stop:
+	elif not book.stop and room.kind!="treasure":
 		for spawn in layout.foes:spawn_enemy(spawn[0],spawn[1])
 		if room.kind=="mini":spawn_enemy(0,510,true)
 	hurt=0
@@ -546,7 +560,8 @@ func enter(id):
 		layer.modulate=Color(tint)
 	stage.scenery(zone)
 	reactions.twilight.sync(self)
-	if room.kind=="boss":stage.song("last-bid")
+	relics.enter(self,room.kind)
+	stage.room_song(zone,room.kind)
 	framing.reset(self)
 	lighting.rebuild()
 	message(Routes.ZONES[zone].title.to_upper())
@@ -684,6 +699,8 @@ func _physics_process(dt):
 	cards.flare=maxf(0,cards.flare-dt)
 	combat.advance_arrows(self,dt)
 	if ended or book.panel!="":return
+	relics.tick(self,dt)
+	if ended or book.panel!="":return
 	reactions.tick(self,dt)
 	if ended or book.panel!="":return
 	shake=move_toward(shake,0,dt*29)
@@ -709,7 +726,7 @@ func _physics_process(dt):
 	elif dash>0:hero.velocity=Vector2(510*face,0)
 	else:
 		if axis and swing<=0:face=signi(axis)
-		var speed=180.0
+		var speed=216.0 if relics.BOOTS in relics.owned else 180.0
 		if cards.slots[1]==2:speed*=1.30 if cards.evolved(1) else 1.18
 		if emo.active==2:speed*=0.78
 		hero.velocity.x=move_toward(clampf(hero.velocity.x,-speed,speed),axis*(45 if combat.holding else (85 if swing>0 else speed)),1700*dt)
@@ -767,7 +784,7 @@ func _physics_process(dt):
 			play("swap")
 			fx(6,token,1,2.0)
 			book.purse+=2
-			hp=mini(6,hp+1)
+			hp=mini(relics.max_hp(),hp+1)
 			tokens.erase(token)
 	if swing>0 and swing<=duration*(1-combat.TIMING[family()]) and not hit:
 		hit=true
@@ -824,6 +841,7 @@ func _draw():
 		for j in 25:
 			var pt=Vector2(14+j*78,258-fposmod(time*20+j*31,160))
 			draw_texture_rect_region(preload("res://fx/env_foundry_fx.png"),Rect2(pt,Vector2(32,32)),Rect2(((int(time*8)+j)%6)*32,0,32,32))
+	if book.node().kind=="treasure":relics.chest(self)
 	if empowered:draw_arc(hero.position-Vector2(0,33),34+sin(time*5)*3,0,TAU,32,Color("91ffff"),2)
 	for t in tokens:
 		var at=t+Vector2(0,round(3*sin(time*3+t.x)))
