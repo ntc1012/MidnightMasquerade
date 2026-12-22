@@ -86,7 +86,8 @@ func land(g):
 	g.shake=4.0
 	dive_recovery=0.13
 	g.accent("slam","fall",-11,0.95)
-	g.effect("ground-slam",impact_at,1.6,2.1)
+	if g.vfx.enabled:g.vfx.emit(g,g.vfx.SLAM,impact_at-Vector2(0,33),0.28,Vector2(248,150))
+	else:g.effect("ground-slam",impact_at,1.6,2.1)
 	var slam_hits={}
 	for m in g.mobs.duplicate():
 		var d=m.a.position-impact_at
@@ -97,7 +98,7 @@ func shoot(g,origin,power,crit):
 	var pierce=charged or g.combo==2
 	var offset=36 if g.visual.adventurer and g.visual.bow else 18
 	var nock=origin-Vector2(0,6 if aerial else 4)
-	arrows.append({"at":nock+Vector2(g.face*offset,0),"previous":nock,
+	arrows.append({"born":g.time,"at":nock+Vector2(g.face*offset,0),"previous":nock,
 		"dir":g.face,"left":g.book.REACH[3]-offset,"power":power,
 		"crit":crit,"pierce":pierce,"seen":[],"tone":g.stage.weapon_color()})
 
@@ -131,7 +132,9 @@ func tick(g,dt):
 			if charge>=CHARGE_TIME:
 				g.accent("charge","swap",-16,1.15)
 				var flash=Vector2(20,-38) if g.gear==3 else Vector2(-18,-48)
-				g.effect("weapon-charge-glint",g.hero.position+Vector2(flash.x*g.face,flash.y),1.0,1.9)
+				var point=g.hero.position+Vector2(flash.x*g.face,flash.y)
+				if g.vfx.enabled:g.vfx.emit(g,g.vfx.READY,point,0.23,Vector2.ONE*96,Color.WHITE,g.face,0,true)
+				else:g.effect("weapon-charge-glint",point,1.0,1.9)
 	dive_recovery=maxf(0,dive_recovery-dt)
 	shock=maxf(0,shock-dt)
 	for burst in bursts:burst[1]+=dt
@@ -142,6 +145,7 @@ func register_hit(at,amount,crit,dead,direction):
 	if bursts.size()>32:bursts.pop_front()
 
 func draw(c,g):
+	g.vfx.draw(c,g)
 	for arrow in arrows:
 		var v=Vector2(arrow.dir,0)
 		var tip=arrow.at

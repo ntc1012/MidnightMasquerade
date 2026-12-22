@@ -18,6 +18,7 @@ var duck=1.0
 var bgm=4
 var sfx=4
 var audio_hint=0.0
+var vfx_hint=0.0
 
 func setup_music():
 	if not players.is_empty():return
@@ -58,6 +59,9 @@ func adjust(key):
 	game.hud.queue_redraw()
 
 func blend(dt):
+	if vfx_hint>0:
+		vfx_hint=maxf(0,vfx_hint-dt)
+		game.hud.queue_redraw()
 	if audio_hint>0:
 		audio_hint=maxf(0,audio_hint-dt)
 		game.hud.queue_redraw()
@@ -263,6 +267,9 @@ func emblem(c,w,at,angle,size,el,color,base=Transform2D.IDENTITY):
 
 func overlay():
 	ui.overlay(game)
+	if vfx_hint>0:
+		game.rect(230,278,180,22,"130e23f7")
+		ui.center(230,293,180,"F4   VFX   /   "+("Eteru" if game.vfx.enabled else "Classic"),11,ui.JADE)
 	if audio_hint>0:
 		game.rect(176,302,288,22,"130e23f7")
 		ui.center(176,317,288,("Muted   /   " if game.muted else "")+"F2  Music %d%%     F3  Effects %d%%"%[bgm*25,sfx*25],11,ui.GOLD)

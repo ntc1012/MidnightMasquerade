@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.19.0 | Relics & Treasure
+# Midnight Masquerade v0.19.0.1 | Eteru Combat VFX
+
+Nhấn F4 để đổi giữa Eteru và Classic trong lúc chơi. Lựa chọn giữ qua các lượt trong cùng phiên. Eteru bổ sung vệt chém, cú đấm, đuôi tên, tích lực, dư ảnh lướt, né hoàn hảo, phá giáp, chí mạng và đòn bổ xuống. Đòn đánh thường vẫn giữ tia va chạm cũ. Kỹ năng, chiêu cuối và 28 phản ứng giữ nguyên ở phiên bản này.
+
+Game sử dụng một atlas đã kết xuất sẵn, không cần chạy Three.js. Nếu thiếu atlas hoặc kích thước sai, game chuyển về Classic. Xem [nguồn và cách kết xuất](ASSET_MANIFEST.md#eteru-combat-vfx-v01901).
 
 Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godot`, bấm F5 và chọn một vũ khí dùng suốt lượt. Tên thư mục lưu cũ được giữ nguyên.
 
@@ -99,6 +103,7 @@ Sau khống chế cứng, địch miễn khống chế 2,5 giây và nhận thê
 | I rồi Tab | Chuyển giữa cảm xúc và 28 phản ứng. Dùng phím mũi tên hoặc WASD để chọn, I hoặc Esc để đóng |
 | B, E | Xem cổ vật, mở rương ở gần |
 | F2, F3 | Chỉnh riêng nhạc nền và hiệu ứng theo nấc 25%, từ 0% quay về 100% |
+| F4 | Đổi VFX Eteru và Classic |
 | M, R, N | Âm thanh, chơi lại seed, lượt mới |
 
 Sổ phản ứng hiển thị hai nguyên tố và manh mối cho từng cặp. Dấu + cho biết cặp đang được trang bị. Kích hoạt lần đầu để mở tên, mô tả và hình động. Sổ lưu riêng trong `user://reactions.save` qua các lượt chơi. Xoáy Abyss co dần theo thời gian còn lại. Dấu cộng trong Phoenix Bloom và Blessed Tide biến mất sau khi nhận hồi máu.

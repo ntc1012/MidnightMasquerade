@@ -108,3 +108,9 @@ Giấy phép đi kèm nằm ở `art/cast/public-license.pdf` (Legacy Collection
 
 - Shikashi's Fantasy Icons Pack v2, transparent atlas, supplied by the project owner. The relic UI, passage symbols and animated chest reference 32 × 32 cells. Shikashi credits [Game-icons.net](https://game-icons.net/) for designs based on icons licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 - User-supplied tracks `full-ensemble.webm`, `thin-ocarina.webm` and `deep-drums.webm` were normalized, trimmed at the silent tails and converted to Ogg Vorbis at 44.1 kHz. Original WebM files remain outside the project. Source artist and distribution terms were not supplied with these tracks.
+
+## Eteru Combat VFX v0.19.0.1
+
+[SunneV / Eteru-ThreeJS-VFX](https://github.com/SunneV/Eteru-ThreeJS-VFX), supplied offline build 2026.12.14. See [Apache 2.0](fx/eteru-license.txt) and [upstream notices](fx/eteru-notice.txt). The game ships a transparent rendered atlas with fixed framing, custom timing windows, adjusted density and quantized alpha. No Eteru editor, JavaScript runtime or audio is bundled.
+
+Rows in `fx/eteru_combat.png` use preset IDs 251, 252, 256, 4033, 145, 286, 287, 317, 821, 320, 30 and 259 in that order. Each row has ten 96 × 96 frames. To regenerate, unpack the offline build's `dist/source.zip`, install its Three.js dependency (0.187.0), and run `node tools/bake_eteru.mjs "<source root>"` from the game root with Node 22+ and Chrome or Edge installed. The source root contains `src/api/index.js` and `mcp/render/browser.mjs`. Reimport with Godot after baking.

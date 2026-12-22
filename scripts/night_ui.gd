@@ -244,7 +244,7 @@ func bag():
 		else:
 			Paper.text(b,49,y+29,str(i+1),14,Paper.IVORY,46,HORIZONTAL_ALIGNMENT_CENTER)
 			Paper.text(b,110,y+27,"Find a treasure chest or defeat an elite patrol.",11,Paper.MUTED)
-	Paper.keys(b,[["B / Esc","Resume"],["F2","Music"],["F3","Effects"]])
+	Paper.keys(b,[["B / Esc","Resume"],["F2","Music"],["F3","SFX"],["F4","VFX"]])
 
 func journal():
 	if g.reactions.journal.opened:

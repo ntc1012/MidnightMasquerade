@@ -18,6 +18,7 @@ var fx_ids={}
 var sounds={}
 var hud=Control.new()
 var time=0.0
+var vfx=preload("res://scripts/eteru.gd").new()
 var relics=preload("res://scripts/relics.gd").new()
 var hp=6
 var kills=0
@@ -134,6 +135,7 @@ func _ready():
 		if arg.begins_with("seed=") and not get_tree().has_meta("night_seed"):run_id=clampi(arg.substr(5).to_int(),1,99999)
 	add_child(book)
 	stage.initialize(self)
+	vfx.setup(self)
 	add_child(lighting)
 	lighting.setup(self)
 	actor.material=lighting.surface
@@ -242,6 +244,9 @@ func _input(e):
 			if emo.full and emo.banner>0:combat.cancel()
 			else:combat.release(self)
 		return
+	if k==KEY_F4:
+		vfx.toggle(self)
+		return
 	if k in [KEY_M,KEY_F2,KEY_F3]:
 		if k==KEY_M:
 			muted=not muted
@@ -276,6 +281,7 @@ func _input(e):
 				play("dash")
 				if hero.is_on_floor():effect("skid-dust",hero.position,1.3,1.9).scale.x*=face
 				if cards.slots[1]==1:effect("frost-armor",hero.position,1.25,2.5)
+				elif vfx.enabled:vfx.emit(self,vfx.DASH,hero.position-Vector2(0,30),0.19,Vector2(128,70),stage.weapon_color(),face)
 				else:fx(0,hero.position-Vector2(0,26),-face)
 		KEY_L:combat.start_charge(self)
 		KEY_U:cards.cast(self,true)
@@ -334,7 +340,8 @@ func damage(fall=false):
 			lock=0.0
 			empowered=true
 			inv=0.28
-			effect("perfect-parry-flash",hero.position-Vector2(0,30),1.25,1.75)
+			if vfx.enabled:vfx.emit(self,vfx.PARRY,hero.position-Vector2(0,32),0.24,Vector2.ONE*112,Color.WHITE,face)
+			else:effect("perfect-parry-flash",hero.position-Vector2(0,30),1.25,1.75)
 			accent("parry","swap",-13)
 			message("PERFECT DODGE")
 			emo.event(self,1)
@@ -397,7 +404,8 @@ func strike():
 		combat.impact_at=hero.position
 		effect("hammer-smash",hero.position+Vector2(face*54,0),1.35,1.85).scale.x*=face
 	# Adventurer already carries the slash through the contact frames.
-	if w==4:
+	if vfx.enabled:vfx.swing(self,reach)
+	elif w==4:
 		effect("clash-sparks",origin+Vector2(face*anchor,0),1.0,2.2)
 	elif not visual.adventurer:
 		var slash=fx(DATA.WEAPON_START+w,origin+Vector2(face*anchor,0),face,2.8 if w==0 else 2.1)
@@ -482,8 +490,12 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		m.wait=maxf(stagger,(0.78 if m.boss else 0.35) if cracked else (0.23 if heavy else 0.12))
 	if not m.boss and (not m.mini or reaction_push) and m.get("cc","")!="pull":
 		m.a.position.x=clampf(m.a.position.x+push,25,WIDTH-25)
-	if cracked:effect("guard-crush-shatter",contact_point,1.25,1.65)
-	if critical:effect("crit-hit",contact_point,1.1,2.1)
+	if cracked:
+		if vfx.enabled:vfx.emit(self,vfx.BREAK,contact_point,0.24,Vector2.ONE*124)
+		else:effect("guard-crush-shatter",contact_point,1.25,1.65)
+	if critical:
+		if vfx.enabled:vfx.emit(self,vfx.CRIT,contact_point,0.16,Vector2.ONE*98)
+		else:effect("crit-hit",contact_point,1.1,2.1)
 	elif heavy and not cracked:effect("clash-sparks",contact_point,1.2,1.9)
 	elif not cracked:
 		var spark=fx(3,contact_point,face,2.5)
@@ -522,6 +534,7 @@ func enter(id):
 	cards.room_start()
 	reactions.reset()
 	combat.reset()
+	vfx.reset()
 	visual.cast_time=0
 	for m in mobs:m.a.queue_free()
 	mobs.clear()
@@ -695,6 +708,7 @@ func _physics_process(dt):
 	time+=dt
 	visual.cast_time=maxf(0,visual.cast_time-dt)
 	combat.tick(self,dt)
+	vfx.tick(self)
 	emo.tick(self,dt)
 	cards.flare=maxf(0,cards.flare-dt)
 	combat.advance_arrows(self,dt)
@@ -876,6 +890,7 @@ func _draw():
 			draw_rect(Rect2(at.x-14,at.y-53,28,3),Color("1b1026"))
 			draw_rect(Rect2(at.x-14,at.y-53,28.0*m.hp/m.maxhp,2),Color("ff595b"))
 
+	vfx.draw_ghosts(self)
 	reactions.draw(self)
 
 func label_at(x,y,txt,size=10,col=Color("fff0cd")):
