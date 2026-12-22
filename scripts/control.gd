@@ -4,7 +4,7 @@ const SPAN={"freeze":0.45,"stun":0.35,"lift":0.35,"pull":0.15}
 
 # The return value is guard damage to add to the triggering hit.
 func apply(g,m,kind,seconds=0.0,distance=0.0):
-	if m.boss or (m.mini and kind=="pull"):
+	if m.boss or m.has("champion") or (m.mini and kind=="pull"):
 		m.resist_until=g.time+0.55
 		g.reactions.stats.resisted+=1
 		if m.get("resist_guard",0.0)>g.time or m.immune>0:return 0

@@ -194,8 +194,8 @@ func pick():
 				var room=b.exits()[i]
 				var info=REWARDS[room.reward]
 				var mini=room.kind=="mini"
-				if mini and b.depth==2:info=[info[0],info[1]+" + relic",info[2],info[3]]
-				var x=card(i,num,info[3],info[0],info[1],("Mini-boss   /   " if mini else "")+g.Routes.ZONES[room.zone].title)
+				if mini:info=[g.champions.TITLES[int(b.depth==6)],info[1]+(" + relic" if b.depth==2 else ""),info[2],"ff9479"]
+				var x=card(i,num,info[3],info[0],info[1],("Boss   /   " if mini else "")+g.Routes.ZONES[room.zone].title)
 				if room.kind in ["shop","boss"]:
 					g.hud.draw_texture_rect_region(PORTRAITS,Rect2(x-32,114,64,80),Rect2(128 if room.kind=="shop" else 384,0,128,160))
 				else:reward_mark(room.reward,Vector2(x,152),25.0)
@@ -397,7 +397,14 @@ func overlay(game):
 		if id in [r.AEGIS,r.SKY]:left=r.ready[id]-g.time
 		if id==r.ECLIPSE:left=0
 		center(x+20,y+12,40,"%.1fs"%left if left>0 else trigger,9,GOLD if left>0 else JADE)
-	if not g.mobs.is_empty() and g.mobs[0].boss:
+	var leader=g.mobs.filter(func(m):return m.has("champion"))
+	if not leader.is_empty():
+		var chief=leader.front()
+		g.rect(218,5,202,34,"110e21ed")
+		center(218,20,202,chief.title.to_upper()+("   II" if chief.hp*2<=chief.maxhp else "   I"),11,GOLD)
+		g.rect(227,27,184.0*chief.hp/chief.maxhp,5,"ff5d7b")
+		if chief.state==1:center(218,52,202,chief.pattern.to_upper(),11,JADE if chief.pattern in g.enemies.RUNS+g.enemies.SHOTS else "ff8d70")
+	elif not g.mobs.is_empty() and g.mobs[0].boss:
 		g.rect(218,5,202,34,"110e21ed")
 		center(218,20,202,"MADAM MARKET",11,GOLD)
 		g.rect(227,27,184*g.mobs[0].hp/120.0,5,"ff5d7b")

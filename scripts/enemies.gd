@@ -82,6 +82,7 @@ func support_target(g,m):
 func prepare(g,m,d):
 	var action=m.profile[1]
 	if m.mini and m.beat%2==1:action=SECOND[g.zone]
+	if m.has("champion"):action=g.champions.move(m)
 	m.ally=null
 	if action in ["mend","ward"]:
 		var friend=support_target(g,m)
@@ -114,6 +115,7 @@ func prepare(g,m,d):
 		"rush","feint","sprint","jab":
 			m.speed={"rush":370,"feint":455,"sprint":487,"jab":132}[action]
 			m.travel={"rush":0.55,"feint":0.32,"sprint":0.44,"jab":0.18}[action]
+	if m.has("champion"):g.champions.prepare(g,m)
 	g.play("warn",-16)
 
 func launch(g,m):
@@ -121,7 +123,8 @@ func launch(g,m):
 	m.state=2
 	m.wait=0.2
 	m.beat+=1
-	if m.pattern in RUNS:
+	if m.pattern=="summon":g.champions.summon(g,m)
+	elif m.pattern in RUNS:
 		g.vfx.foes.emit(g.vfx.foes.JAB if m.pattern=="jab" else g.vfx.foes.RUSH,at+Vector2(m.dir*22,0),70,0.19)
 		m.wait=m.travel
 		g.play("swing",-13)
@@ -160,12 +163,15 @@ func tick(g,m,dt):
 		m.dir=1 if d.x>=0 else -1
 		var speed=p[3]*(1.34 if m.trait==0 else 1.0)
 		var action=SECOND[g.zone] if m.mini and m.beat%2==1 else p[1]
+		if m.has("champion"):action=g.champions.move(m)
 		var reach=p[2]
+		if action in ["axe","hook"]:reach=146
+		if action=="rush" and m.has("champion"):reach=254
 		if action=="bell":reach=120
 		if action=="slam":reach=132
 		if action=="press":reach=116
 		if action=="mend" and support_target(g,m)==null:reach=136
-		if distance>maxf(340,reach+45):
+		if distance>maxf(340,reach+45) and not m.has("champion"):
 			a.position.x=move_toward(a.position.x,m.home+sin(g.time*1.6+m.home)*31,dt*34)
 		elif p[1] in ["feint","twin"] and g.swing>0 and not g.hit and distance<103 and m.dodge<=0:
 			a.position.x-=m.dir*34
@@ -204,7 +210,7 @@ func tick(g,m,dt):
 func mark(c,m,labels):
 	var at=m.a.position
 	var tone=Color("ffc665") if m.elite else Color("e5e5fc")
-	var text=m.profile[0]
+	var text=m.get("title",m.profile[0])
 	if m.mini:text="◆ "+text+"  %d/%d"%[m.hp,m.maxhp]
 	elif m.elite:text=TRAITS[m.trait]+"  /  "+text
 	var width=ThemeDB.fallback_font.get_string_size(text,0,-1,10).x*c.render_scale/c.cam.zoom.x
@@ -246,7 +252,9 @@ func guide(g):
 	var b=g.book
 	var zone=g.zone
 	Paper.page(b,"FIELD NOTES",("NEXT  /  " if b.stop else "")+g.Routes.ZONES[zone].title.to_upper(),"FOE PATTERNS")
-	var roster=ROSTER[zone]
+	var roster=ROSTER[zone].duplicate()
+	for m in g.mobs:
+		if m.has("champion"):roster[3]=m.profile
 	for i in 4:
 		var y=58+i*47
 		var boss=i==3
@@ -254,7 +262,9 @@ func guide(g):
 		elif i>0:b.box(43,y,554,1,Paper.RULE)
 		Paper.image_at(b,Paper.SEAL,46,y+1,44,44)
 		Cast.portrait(g.hud,roster[i][0],y-2,68)
-		Paper.text(b,99,y+20,roster[i][0],13,Paper.IVORY if boss else Paper.INK)
+		var name=roster[i][0]
+		if boss and b.node().kind=="mini":name=g.champions.TITLES[int(b.depth==7)]
+		Paper.text(b,99,y+20,name,13,Paper.IVORY if boss else Paper.INK)
 		Paper.text(b,99,y+36,"MINI-BOSS" if boss else "WIND-UP   %.2f s"%roster[i][4],10,"ffdda1" if boss else Paper.TEAL)
 		Paper.text(b,234,y+28,roster[i][5],11,Paper.IVORY if boss else Paper.INK)
 	for i in 3:

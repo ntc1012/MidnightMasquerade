@@ -12,6 +12,7 @@ var actor=Sprite2D.new()
 var layers=[]
 var mobs=[]
 var enemies=preload("res://scripts/enemies.gd").new()
+var champions=preload("res://scripts/champions.gd").new()
 var arena=preload("res://scripts/arena.gd").new()
 var bolts=[]
 var clips=[]
@@ -196,6 +197,7 @@ func spawn_enemy(kind,x,mini=false):
 		a.position.y-=8
 	mobs.append({"a":a,"kind":kind,"elite":elite,"boss":false,"cap":4 if elite else 2,"guard":4 if elite else 2,"immune":0.0,"hp":points,"maxhp":points,"state":0,"wait":0.0,"cd":0.4,"dir":-1,"home":x})
 	enemies.setup(self,mobs.back(),mini)
+	champions.recruit(self,mobs.back())
 	vfx.foes.emit(vfx.foes.ELITE if mobs.back().elite else vfx.foes.ENTRY,a.position,95,0.45)
 
 func play(s,db=-9,pitch=1.0):
@@ -498,6 +500,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		vfx.foes.emit(vfx.foes.ROAR if m.hp==80 else vfx.foes.RAGE,m.a.position,186,0.68)
 		m.target=hero.position.x
 		m.beat=2
+		m.reprise=false
 		cracked=false
 		message("ACT II" if m.hp==80 else "ACT III")
 		play("warn")
@@ -539,6 +542,14 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 
 func defeat(m,allow_event=true,source={}):
 	if m not in mobs:return
+	if m.get("thrall",false):
+		vfx.foes.emit(vfx.foes.SOUL,m.a.position,90)
+		m.a.queue_free()
+		mobs.erase(m)
+		return
+	if m.has("champion"):
+		for add in mobs.duplicate():
+			if add.get("thrall",false):defeat(add,false)
 	if allow_event:reactions.on_kill(self,m,source)
 	if vfx.foes.enabled:vfx.foes.death(m)
 	else:fx(4,m.a.position,1,1.7)
@@ -637,11 +648,17 @@ func update_boss(m,dt):
 			m.state=1
 			m.beat+=1
 			m.target=hero.position.x
+			m.reprise=phase==3 and m.beat%4==0
 			m.wait=[0.88,0.72,0.56][phase-1]
+			if m.reprise:m.wait=0.94
 			m.wind=m.wait
 			play("warn",-9)
 	elif m.wait<=0:
-		if m.beat%2:
+		if m.get("reprise",false):
+			for side in [-1,1]:
+				bolts.append([Vector2(m.target+side*190,260),Vector2(-side*228,0),2.2])
+			play("bolt")
+		elif m.beat%2:
 			for shift in ([0] if phase==1 else [-86,0,86]):
 				var x=m.target+shift
 				if vfx.foes.enabled:vfx.foes.emit(vfx.foes.PILLAR,Vector2(x,248),95)
@@ -668,6 +685,7 @@ func draw_guard(m,labels):
 	var at=pos-Vector2(0,62 if not m.boss else 99)
 	var col=Color("ffc169")
 	if m.boss:
+		if m.state==1 and m.get("reprise",false):champions.reprise(self,m)
 		if m.state==1 and m.beat%2==1:
 			for shift in ([0] if m.hp>80 else [-86,0,86]):
 				draw_rect(Rect2(m.target+shift-30,210,60,78),Color("ff345f66"))

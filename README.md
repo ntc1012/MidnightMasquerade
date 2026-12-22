@@ -1,4 +1,6 @@
-# Midnight Masquerade v0.21.0 | Living arenas
+# Midnight Masquerade v0.22.0 | Three wardens
+
+Phòng 4 gặp Executioner, phòng 8 gặp Necromancer. Cả hai đổi chuỗi đòn khi còn nửa máu. Phòng 9 gặp Madam Market với loạt đạn kẹp hai phía ở hồi III. Các phòng Elite và XP có thể gặp Cutpurse, Stormcaller hoặc Gravedigger. Mở T để đọc gợi ý trong trận.
 
 Mỗi khu có địa hình và bẫy riêng. Dùng Lửa hoặc Nước với đèn dầu, Gió với tháp chuông, Sét hoặc Băng với kênh, Ánh sáng hoặc Bóng tối với gương. Băng khóa máy ép, Sét đảo băng chuyền. Nhấn C ở màn chọn đường để bật hoặc hủy giao ước đổi 1 HP tối đa lấy tiến hóa khi chọn đường, tối đa hai lần mỗi lượt.
 

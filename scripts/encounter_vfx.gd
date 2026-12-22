@@ -74,6 +74,7 @@ func draw(g):
 		if m.state==1:
 			var t=clampf(1-m.wait/m.get("wind",0.92),0,1)
 			if m.boss:
+				if m.get("reprise",false):continue
 				if m.beat%2:
 					for offset in ([0] if m.hp>80 else [-86,0,86]):
 						frame(g,WARNING,Vector2(m.target+offset,250),Vector2(60,78),t)

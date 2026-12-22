@@ -140,6 +140,8 @@ func _process(dt):
 
 func _draw():
 	if game.book.panel=="weapon":return
+	for m in game.mobs:
+		if m.has("champion"):game.champions.draw(self,m,game.time)
 	game.combat.draw(self,game)
 	if game.ended and game.hp<=0:return
 	game.emo.costume(self,game)
