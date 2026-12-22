@@ -13,6 +13,7 @@ var layers=[]
 var mobs=[]
 var enemies=preload("res://scripts/enemies.gd").new()
 var champions=preload("res://scripts/champions.gd").new()
+var report=preload("res://scripts/run_report.gd").new()
 var stall=preload("res://scripts/stall.gd").new()
 var arena=preload("res://scripts/arena.gd").new()
 var bolts=[]
@@ -263,7 +264,8 @@ func _input(e):
 		stage.adjust(k)
 		return
 	if ended and stall.settled and (hp>0 or combat.death>=1):
-		if k in [KEY_1,KEY_2,KEY_3]:stall.buy(self,k-KEY_1)
+		if k==KEY_TAB:report.visible=not report.visible
+		if not report.visible and k in [KEY_1,KEY_2,KEY_3]:stall.buy(self,k-KEY_1)
 		if k in [KEY_A,KEY_D]:stall.read(k)
 		if k==KEY_ENTER:k=KEY_N
 		if k not in [KEY_N,KEY_R]:
@@ -358,6 +360,7 @@ func damage(fall=false,incoming=0.0,cause="battle"):
 	if dash>0 and not fall:
 		if not perfect and dash>=0.045:
 			perfect=true
+			report.dodges+=1
 			cards.gain(15)
 			if relics.HOURGLASS in relics.owned:skill_cd=maxf(0,skill_cd-2)
 			cards.perfect(self)
@@ -381,6 +384,11 @@ func damage(fall=false,incoming=0.0,cause="battle"):
 		message("WARD")
 		return
 	hp=maxi(0,hp-(2 if not fall and emo.active==0 else 1))
+	var revive=hp==0 and relics.PHOENIX in relics.owned and not relics.phoenix_used
+	if revive:
+		relics.phoenix_used=true
+		hp=mini(2,relics.max_hp())
+		message("PHOENIX FEATHER")
 	if hp==0 and relics.MIRROR in relics.owned and not relics.mirror_used:
 		hp=1
 		relics.mirror_used=true
@@ -402,6 +410,7 @@ func damage(fall=false,incoming=0.0,cause="battle"):
 	chain=0
 	play("hurt")
 	fx(3,hero.position-Vector2(0,30),1,2)
+	if revive:relics.burst(self,0)
 	if hp<=0:
 		ended=true
 		emo.banner=0
@@ -470,6 +479,8 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		power+=cards.contact(self,m)
 		if relics.LENS in relics.owned and (m.elite or m.boss):power+=1
 		if cards.slots[0]==7:push=0
+	var element=source.get("element",cards.slots[0] if melee else (cards.slots[slot] if slot>=0 else -1))
+	if melee or slot>=0:power=relics.direct(self,m,element,power,critical,slot)
 	var guard_damage=2 if heavy else 1
 	if source.get("cleave",false):guard_damage+=2
 	if heavy and melee and relics.HAMMER in relics.owned:guard_damage+=1
@@ -515,6 +526,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		cracked=false
 		message("ACT II" if m.hp==80 else "ACT III")
 		play("warn")
+	report.hit(before-m.hp,element)
 	reactions.fields.record(self,m,before-m.hp)
 	if dot or (reaction_guard>=0 and not cracked):
 		if push!=0 and not m.boss:m.a.position.x=clampf(m.a.position.x+push,25,WIDTH-25)

@@ -1,4 +1,6 @@
-# Midnight Masquerade v0.23.0 | Auntie Ba’s Stall
+# Midnight Masquerade v0.24.0 | Relic tiers & night report
+
+Nhấn Tab tại quầy sau trận để xem sát thương, tám nguyên tố, phản ứng phổ biến nhất, đỡ và né chuẩn, bộ trang bị và kỷ lục. Đòn trực tiếp tính theo nguyên tố của ô kích hoạt, gồm thưởng phản ứng trên đòn đó. Sát thương còn lại không gắn nguyên tố nằm ở Other. 40 cổ vật chia bốn độ hiếm, nhãn CURSED chỉ món có đánh đổi. Tea Tin vẫn cần mở khóa.
 
 Sau mỗi đêm thắng hoặc thua, quầy Auntie Ba tự mở. Bạn nhận 1 tem, thêm 1 tem khi đến phòng 5 và 9, thêm 2 tem khi thắng. Phím A/D lật sáu chương truyện. R chơi lại cùng seed, Enter hoặc N bắt đầu đêm mới. Nhấn H ở màn chọn vũ khí để trở lại quầy. Tiến độ lưu riêng trong `user://auntie23.json`.
 
@@ -48,7 +50,7 @@ Thẻ đòn đánh đổi màu hiệu ứng và chọn mẫu kiếm theo nguyên
 
 ## Cổ vật và rương báu
 
-Mỗi lượt mang tối đa 4 cổ vật trong bộ 20 món ban đầu, thêm Tea Tin khi mở khóa. Phòng 2 và 7 có nhánh Elite với toàn bộ địch được cường hóa. Chiến thắng mỗi nhánh này và màn mini-boss ở phòng 4 cho phép chọn một trong ba cổ vật. Ở phòng 5 có thể chọn Treasure, đến gần rương và nhấn E để nhận 20 EXP cùng một lượt chọn cổ vật. Nếu lên cấp, hãy chọn thẻ trước. Phím B mở túi cổ vật. Khi bắt đầu lượt mới, túi trở về trống.
+Mỗi lượt mang tối đa 4 cổ vật trong bộ 39 món ban đầu, thêm Tea Tin khi mở khóa. Phòng 2 và 7 có nhánh Elite với toàn bộ địch được cường hóa. Chiến thắng mỗi nhánh này và màn mini-boss ở phòng 4 cho phép chọn một trong ba cổ vật. Ở phòng 5 có thể chọn Treasure, đến gần rương và nhấn E để nhận 20 EXP cùng một lượt chọn cổ vật. Nếu lên cấp, hãy chọn thẻ trước. Phím B mở túi cổ vật. Khi bắt đầu lượt mới, túi trở về trống.
 
 Blood Contract tăng 1 sát thương vũ khí nhưng giảm 1 HP tối đa. Greedy Coin tăng 2 coin mỗi mạng nhưng giá cửa hàng tăng 25%, làm tròn lên. Twin Core có 25% cơ hội lặp lại 40% sát thương của một lần trúng từ phản ứng sau 0,22 giây, tối thiểu 1. Đòn lặp không tạo thêm phản ứng.
 

@@ -68,6 +68,8 @@ func deflect(g,direction):
 	else:g.effect("perfect-parry-flash",point,1.25,1.75)
 	g.accent("parry","swap",-10,1.15)
 	if g.relics.TEA in g.relics.owned:g.cards.gain(15)
+	g.report.parries+=1
+	if g.relics.THUNDER in g.relics.owned:g.relics.burst(g,2)
 	g.message("PARRY")
 	return true
 

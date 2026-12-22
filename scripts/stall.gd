@@ -17,6 +17,7 @@ const AFTER=[
 	"A coin rolled uphill this morning. Straight into your bowl.",
 	"I heard a thirteenth chime. Did you hear it too?"]
 var file=""
+var records={}
 var stamps=0
 var runs=0
 var wins=0
@@ -44,6 +45,11 @@ func start(g):
 			best=int(data.best)
 			bits=int(data.bits)
 			line=data.line
+			var old=data.get("records",{})
+			if old is Dictionary:
+				for k in ["damage","parries","dodges","kills"]:
+					if typeof(old.get(k)) in [TYPE_FLOAT,TYPE_INT]:g.report.best[k]=maxi(0,int(old[k]))
+			records=g.report.best
 			seen=data.seen
 		else:
 			broken=true
@@ -52,7 +58,7 @@ func start(g):
 	apply_unlocks(g)
 
 func apply_unlocks(g):
-	if has(0) and g.relics.ITEMS.size()==g.relics.TEA:g.relics.ITEMS.append([183,"Tea Tin","+15 energy","On a successful parry"])
+	g.relics.tea_open=has(0)
 	if has(2):
 		var room=g.book.graph[4][1]
 		room.kind="vault"
@@ -75,7 +81,7 @@ func save():
 	var temp=file+".tmp"
 	var out=FileAccess.open(temp,FileAccess.WRITE)
 	if out:
-		out.store_string(JSON.stringify({"version":1,"stamps":stamps,"runs":runs,"wins":wins,"best":best,"bits":bits,"line":line,"seen":seen}))
+		out.store_string(JSON.stringify({"version":1,"records":records,"stamps":stamps,"runs":runs,"wins":wins,"best":best,"bits":bits,"line":line,"seen":seen}))
 		out.flush()
 		var ok=out.get_error()==OK
 		out.close()
@@ -86,6 +92,8 @@ func save():
 func finish(g,cause):
 	if settled:return
 	settled=true
+	g.report.finish(g,cause)
+	records=g.report.best
 	var won=g.hp>0
 	runs+=1
 	wins+=int(won)
@@ -154,6 +162,6 @@ func draw(g):
 		Paper.text(b,507,y+21,"Owned" if has(i) else "%d stamp%s"%[GOODS[i][2],"" if i==0 else "s"],11,Paper.TEAL)
 	Paper.text(b,48,290,status if status!="" else "Stamps carry over. Coins and cards stay here.",11,Paper.MUTED)
 	var keys=[["1 2 3","Unlock"],["A D","Stories"]]
-	if settled:keys.append_array([["R","Replay"],["Enter / N","New night"]])
+	if settled:keys.append_array([["Tab","Report"],["R","Replay"],["N","New night"]])
 	else:keys.append(["Esc","Weapons"])
 	Paper.keys(b,keys)

@@ -96,7 +96,7 @@ func tick(g,dt):
 		if g.time+0.0001<m.next_burn:continue
 		m.next_burn+=1.2
 		stats.burn_damage+=1
-		g.harm(m,1,0,false,false,false,{"dot":true,"burn_kill":m.get("direct_fire",false)})
+		g.harm(m,1,0,false,false,false,{"dot":true,"element":0,"burn_kill":m.get("direct_fire",false)})
 		if g.ended or g.book.panel!="":return
 
 func choose(g,m,incoming,power=0):
@@ -129,6 +129,7 @@ func begin(g,id,point,incoming):
 	ready[id]=g.time+COOLDOWN[id]
 	last[id]=g.time
 	stats.fires[id]+=1
+	g.report.fires[id]+=1
 	if g.relics.LYRE in g.relics.owned:g.cards.gain(12)
 	if journal.discover(self,id):
 		discovery=id
@@ -182,10 +183,10 @@ func poison_tick(g,m,dt):
 			m.marks.erase(2)
 			m.nerve_until=g.time+2.0
 			guard=control.apply(g,m,"stun")
-		var damage=m.venom
+		var damage=m.venom+int(m.venom>=2 and g.relics.VENOM in g.relics.owned)
 		if m.get("nerve_until",0)>g.time+0.0001:damage=ceili(damage*1.5)
 		stats.poison_damage+=damage
-		g.harm(m,damage,0,false,false,false,{"reaction_guard":guard,"poison_kill":m.direct_poison})
+		g.harm(m,damage,0,false,false,false,{"reaction_guard":guard,"element":6,"poison_kill":m.direct_poison})
 	if m.poison_left<=0.0001:clear_poison(m)
 
 func reduction(g):

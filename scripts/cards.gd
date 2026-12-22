@@ -159,7 +159,7 @@ func contact(g,m):
 					var arc=g.effect("chain-lightning",m.a.position,1.0,2.0)
 					arc.rotation=delta.angle()
 					arc.scale.x=delta.length()/160.0
-					g.harm(other,3,0,false)
+					g.harm(other,3,0,false,false,false,{"element":2})
 					break
 			return 2
 		3,7:
@@ -184,7 +184,7 @@ func cast(g,ultimate):
 		g.inv=maxf(g.inv,(3.0 if boosted else 1.5) if el==1 else 0.45)
 	else:
 		if g.skill_cd>0:return
-		g.skill_cd=4.0
+		g.skill_cd=5.0 if g.relics.INK in g.relics.owned else 4.0
 	var reach=900 if ultimate else [240 if boosted else 168,205,900 if boosted else 380,235,190,260,210,310][el]
 	var damage=[17,11,14,12,11,10,9,12][el] if ultimate else [7,4,5,5,5,4,3,5][el]
 	if boosted and el==0:damage+=6 if ultimate else 3

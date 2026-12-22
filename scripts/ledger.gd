@@ -35,7 +35,7 @@ var status=""
 var wager=false
 
 func pact():
-	if depth<1 or depth>=7 or g.relics.debt>=2:return []
+	if g.relics.max_hp()<=1 or depth<1 or depth>=7 or g.relics.debt>=2:return []
 	var slots=g.cards.slots
 	for i in 4:
 		if slots[i]>=0 and not g.cards.evolved(i):
@@ -49,6 +49,7 @@ func start(owner_node):
 	rng.seed=g.run_id*53
 	graph=g.Routes.graph(g.run_id)
 	g.relics.rng.seed=g.run_id*97
+	g.relics.spark_rng.seed=g.run_id*103
 	g.relics.echo_rng.seed=g.run_id*101
 	g.emo.start()
 	g.reactions.journal.start(g.emo.path.get_base_dir(),g.reactions)

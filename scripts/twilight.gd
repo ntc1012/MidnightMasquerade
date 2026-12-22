@@ -121,6 +121,7 @@ func raise_shade(g,m):
 func contact(g,m,slot,power):
 	var r=g.reactions
 	var extra=int(slot==0 and eclipse_at>=0 and not light)
+	if extra>0 and g.relics.ECLIPSE in g.relics.owned:extra+=3
 	if m.get("echo_until",0)>g.time:
 		m.erase("echo_until")
 		var shade=snapshot(g.actor,m.a.position-Vector2(32*g.face,0),0.4)

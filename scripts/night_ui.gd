@@ -228,9 +228,10 @@ func relic_pick():
 	for i in r.offers.size():
 		var id=r.offers[i]
 		var item=r.ITEMS[id]
-		var tint="ff827f" if id in [r.BLOOD,r.GREED] else GOLD
+		var tint="ff827f" if id in r.CURSED else r.COLORS[r.RANK[id]]
 		var x=card(i,3,tint,item[1],item[2],item[3])
-		var p=Vector2(x,152)
+		center(x-76,187,152,("CURSED  /  " if id in r.CURSED else "")+r.RARITY[r.RANK[id]].to_upper(),10,tint)
+		var p=Vector2(x,148)
 		for j in 4:g.hud.draw_circle(p,41-j*7,Color(tint,0.055))
 		g.hud.draw_arc(p,36,0,TAU,40,Color(tint,0.65),1)
 		r.icon(g.hud,id,p,52)
@@ -248,6 +249,7 @@ func bag():
 			var item=r.ITEMS[id]
 			r.icon(g.hud,id,Vector2(72,y+23),36)
 			Paper.text(b,110,y+18,item[1],14,Paper.RED)
+			Paper.text(b,289,y+18,("CURSED  /  " if id in r.CURSED else "")+r.RARITY[r.RANK[id]],11,Paper.TEAL)
 			Paper.text(b,110,y+38,item[2]+"   /   "+item[3],11,Paper.TEAL)
 			if id==r.MIRROR and r.mirror_used:Paper.text(b,511,y+18,"Spent",12,Paper.RED)
 			if id==r.FLASK:Paper.text(b,511,y+18,"%d / 5"%(r.kills%5),12,Paper.RED)
@@ -313,7 +315,8 @@ func overlay(game):
 	var e=g.emo
 	var a=g.cards
 	if b.panel=="stall" or (g.ended and g.stall.settled and (g.hp>0 or g.combat.death>=1)):
-		g.stall.draw(g)
+		if g.report.visible:g.report.draw(g)
+		else:g.stall.draw(g)
 		return
 	if not e.full or e.banner<=0:
 		match b.panel:

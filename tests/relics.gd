@@ -7,7 +7,7 @@ func run():
 	var g=current_scene
 	var b=g.book
 	var r=g.relics
-	assert(r.ITEMS.size()==20 and r.owned.is_empty())
+	assert(r.ITEMS.size()==40 and not r.eligible(r.TEA) and r.owned.is_empty())
 	for item in r.ITEMS:
 		assert(ThemeDB.fallback_font.get_string_size(item[2],0,-1,11).x<=168,item[1])
 	b.handle(KEY_1)

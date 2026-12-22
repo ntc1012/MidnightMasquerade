@@ -5,7 +5,17 @@ const LIMIT=4
 const CHEST=Vector2(286,288)
 enum { BLOOD, HOURGLASS, TWIN, GLASS, GREED, BOOTS, HAMMER, FANG, FEATHER, LENS, RING, LANTERN, HORN, LYRE, SPARK, SCROLL, FLASK, PEARL, MIRROR, CANDLE }
 # Atlas cell, title, effect, condition or cost.
-const TEA=20
+enum {TEA=20, PHOENIX, THUNDER, FROZEN, PACT, ECLIPSE, COAL, ICE, COIL, GALE, SHADE, SUN, VENOM, SHELL, TAX, INK, BELL, SHARD, PURSE, FUSE}
+const RARITY=["Common","Rare","Epic","Legendary"]
+const COLORS=["bde4d7","82c5ff","d7a2ff","ffd275"]
+const RANK=[1,1,2,1,0,0,1,1,0,1,1,0,1,2,0,0,1,0,2,2,1,3,3,2,3,3,0,1,1,1,1,1,0,1,2,2,0,1,0,2]
+const CURSED=[BLOOD,GREED,PACT,TAX,INK]
+var tea_open=false
+var phoenix_used=false
+var spark_rng=RandomNumberGenerator.new()
+var fraction=0.0
+var sun_ready=true
+var freeze_ready=0.0
 var ITEMS=[
 	[16,"Blood Contract","+1 weapon damage","Lose 1 maximum HP"],
 	[175,"Broken Hourglass","Cut K cooldown by 2s","On a perfect dodge"],
@@ -26,7 +36,27 @@ var ITEMS=[
 	[144,"Crimson Flask","Restore 1 HP","After every 5 kills"],
 	[135,"Prayer Beads","Stay invincible 0.5s longer","After taking damage"],
 	[177,"Moon Mirror","Survive a lethal hit at 1 HP","Once per run"],
-	[171,"Last Candle","Refund 20 energy","After casting ultimate U"]
+	[171,"Last Candle","Refund 20 energy","After casting ultimate U"],
+	[183,"Tea Tin","+15 energy","On a successful parry"],
+	[208,"Phoenix Feather","Revive and burst for 8","Once per night"],
+	[209,"Thunder Heart","Chain 4 shock damage","Parry / up to 3 foes"],
+	[210,"Frozen Crown","35% chance to freeze","Critical hit / 2.5s lock"],
+	[211,"Blood Pact","+40% direct damage","Lose 2 maximum HP"],
+	[212,"Twin Eclipse","+3 dark phase damage","With Shadow and Holy"],
+	[213,"Hot Coal","+1 Ember damage","Direct hits"],
+	[214,"Ice Chisel","+3 vs frozen targets","Before shatter"],
+	[215,"Copper Coil","+4 energy per Storm hit","Direct hits"],
+	[216,"Gale Ribbon","Cut dash lock by 0.2s","On Wind hits"],
+	[217,"Shade Needle","+2 Shadow damage","Target below half HP"],
+	[219,"Sun Seal","Gain 1 shield","First Holy hit per room"],
+	[220,"Venom Fang","+1 poison tick damage","At least 2 stacks"],
+	[221,"Tidal Shell","Cut K cooldown by 0.3s","On Tide hits"],
+	[222,"Tax Collector","+2 weapon damage","Lose 2 coins per kill"],
+	[223,"Forbidden Ink","+4 K damage","K cooldown +1s"],
+	[224,"Brass Bell","+1 coin per kill","All foes"],
+	[225,"Glass Shard","+2 damage on crit","Weapon hits"],
+	[226,"Velvet Purse","Shop costs 20% less","Rounded up"],
+	[227,"Short Fuse","+5 ultimate damage","All elements"]
 ]
 var owned=[]
 var offers=[]
@@ -39,20 +69,27 @@ var opening=-1.0
 var echoes=[]
 
 var debt=0
-func max_hp():return (5 if BLOOD in owned else 6)-debt
-func cost(price):return ceili(price*1.25) if GREED in owned else price
-func income(base):return base+2 if GREED in owned else base
+func max_hp():return maxi(1,6-int(BLOOD in owned)-debt-2*int(PACT in owned))
+func cost(price):return ceili(price*(1.25 if GREED in owned else 1.0)*(0.8 if PURSE in owned else 1.0))
+func income(base):return base+2*int(GREED in owned)+int(BELL in owned)-2*int(TAX in owned)
 
-func roll():
+func eligible(id):
+	return id not in owned and (id!=TEA or tea_open) and (id not in [PACT,BLOOD] or max_hp()>(2 if id==PACT else 1))
+
+func roll(minimum=0):
 	offers.clear()
 	var pool=[]
 	for id in ITEMS.size():
-		if id not in owned:pool.append(id)
-	for i in 3:offers.append(pool.pop_at(rng.randi_range(0,pool.size()-1)))
+		if eligible(id) and RANK[id]>=minimum:pool.append(id)
+	for i in mini(3,pool.size()):
+		var weights=PackedFloat32Array()
+		for id in pool:weights.append([10,6,3,1][RANK[id]])
+		offers.append(pool.pop_at(rng.rand_weighted(weights)))
 
 func take(g,index):
 	if index<0 or index>=offers.size() or owned.size()>=LIMIT:return false
 	var id=offers[index]
+	if not eligible(id):return false
 	offers.clear()
 	owned.append(id)
 	g.hp=mini(g.hp,max_hp())
@@ -61,12 +98,13 @@ func take(g,index):
 
 func enter(g,kind):
 	opening=-1
+	sun_ready=true
 	echoes.clear()
 	horn_end=g.time+3
 	if kind not in ["shop","treasure"] and LANTERN in owned:g.cards.gain(25)
 
 func weapon(g,charged):
-	var extra=int(BLOOD in owned)+int(GLASS in owned and g.hp==max_hp())
+	var extra=2*int(TAX in owned)+int(BLOOD in owned)+int(GLASS in owned and g.hp==max_hp())
 	if FANG in owned and g.hp<=2:extra+=2
 	if FEATHER in owned and not g.hero.is_on_floor():extra+=1
 	if RING in owned and charged:extra+=3
@@ -84,6 +122,42 @@ func kill(g):
 func echo(g,m,damage):
 	if TWIN not in owned or damage<=0 or echo_rng.randf()>=0.25:return
 	echoes.append({"at":g.time+0.22,"target":m.a.get_instance_id(),"power":maxi(1,roundi(damage*0.4))})
+
+func direct(g,m,el,power,crit,slot):
+	if crit and SHARD in owned:power+=2
+	if crit and FROZEN in owned and g.time>=freeze_ready and spark_rng.randf()<0.35:
+		g.reactions.control.apply(g,m,"freeze",0.32)
+		freeze_ready=g.time+2.5
+	if slot==2 and INK in owned:power+=4
+	if slot==3 and FUSE in owned:power+=5
+	if ICE in owned and m.get("cc","")=="freeze":power+=3
+	if el==0 and COAL in owned:power+=1
+	if el==2 and COIL in owned:g.cards.gain(4)
+	if el==3 and GALE in owned:g.lock=maxf(0,g.lock-0.2)
+	if el==4 and SHADE in owned and m.hp*2<m.maxhp:power+=2
+	if el==5 and SUN in owned and sun_ready:
+		sun_ready=false
+		g.cards.shields=mini(2,g.cards.shields+1)
+	if el==7 and SHELL in owned:g.skill_cd=maxf(0,g.skill_cd-0.3)
+	if PACT in owned:
+		fraction+=power*0.4
+		var extra=floori(fraction+0.00001)
+		power+=extra
+		fraction-=extra
+	return power
+
+func burst(g,el):
+	var count=0
+	var origin=g.hero.position-Vector2(0,30)
+	var targets=g.mobs.duplicate()
+	targets.sort_custom(func(a,b):return origin.distance_squared_to(a.a.position)<origin.distance_squared_to(b.a.position))
+	for m in targets:
+		if m not in g.mobs or m.hp<=0 or origin.distance_to(m.a.position)>205:continue
+		if g.vfx.magic.enabled:g.vfx.magic.contact(g,2,el,m.a.position)
+		else:g.effect("lightning-explosion" if el==2 else "fire-nova",m.a.position)
+		g.harm(m,4 if el==2 else 8,0,false,false,false,{"element":el,"dot":true})
+		count+=1
+		if g.ended or (el==2 and count>=3):break
 
 func near(g):
 	return g.hero.position.distance_to(CHEST)<70
