@@ -245,6 +245,9 @@ func _input(e):
 			if emo.full and emo.banner>0:combat.cancel()
 			else:combat.release(self)
 		return
+	if k==KEY_F6:
+		vfx.set_quality(self,vfx.quality-1)
+		return
 	if k==KEY_F4:
 		vfx.toggle(self)
 		return
@@ -872,22 +875,22 @@ func weather():
 	for i in range(floori(stroll/190)-1,ceili((stroll+800)/190)+1):
 		var phase=time*speed+i*0.73
 		var at=Vector2(i*190+sin(phase)*25,height+sin(phase*0.7)*22)
-		layer.frame(self,area+5,at-Vector2(0,48),Vector2(295,146),pingpong(phase*0.48,1.0),0.19)
+		if vfx.quality==2:layer.frame(self,area+5,at-Vector2(0,48),Vector2(295,146),pingpong(phase*0.48,1.0),0.19)
 		layer.frame(self,area,at,Vector2(217,165),pingpong(phase,1.0),0.42)
 	if area==1:
-		for i in 46:
+		for i in (46 if vfx.quality==2 else 18):
 			var y=fposmod(time*(265+i%4*32)+i*97,475)
 			var p=cam.position+Vector2(fposmod(i*139-y*0.41-stroll,850)-425,y-240)
 			draw_line(p,p+Vector2(-5,12),Color("acf2ff50"))
 
 func _draw():
 	if book.panel=="weapon":return
-	if vfx.weather.enabled:weather()
-	else:Places.atmosphere(self,"market" if book.stop else zone,time,stroll)
+	if vfx.quality>0 and vfx.weather.enabled:weather()
+	elif vfx.quality>0:Places.atmosphere(self,"market" if book.stop else zone,time,stroll)
 	if zone=="foundry":
 		for j in 11:
 			draw_texture_rect_region(preload("res://art/props_foundry.png"),Rect2(90+173*j,95 if j%3==0 else 224,64,64),Rect2((j%3)*64,0,64,64),Color("c4d8e8ba"))
-		for j in (0 if vfx.weather.enabled else 25):
+		for j in (0 if vfx.weather.enabled or vfx.quality==0 else 25):
 			var pt=Vector2(14+j*78,258-fposmod(time*20+j*31,160))
 			draw_texture_rect_region(preload("res://fx/env_foundry_fx.png"),Rect2(pt,Vector2(32,32)),Rect2(((int(time*8)+j)%6)*32,0,32,32))
 	if book.node().kind=="treasure":relics.chest(self)

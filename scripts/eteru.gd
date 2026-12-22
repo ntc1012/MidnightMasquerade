@@ -7,6 +7,9 @@ const PATH="res://fx/eteru_combat.png"
 const CELL=96
 const FRAMES=10
 const LIMIT=24
+const LEVELS=["Lite","Medium","Full"]
+var quality=2
+var budget=LIMIT
 var weather=preload("res://scripts/encounter_vfx.gd").new()
 var foes=preload("res://scripts/encounter_vfx.gd").new()
 var magic=preload("res://scripts/element_vfx.gd").new()
@@ -27,6 +30,7 @@ func setup(g):
 	foes.reset(enabled)
 	magic.setup()
 	magic.switch(enabled)
+	set_quality(g,g.get_tree().get_meta("night_quality",2))
 
 func reset():
 	foes.reset(enabled)
@@ -34,6 +38,19 @@ func reset():
 	live.clear()
 	ghosts.clear()
 	next_ghost=0
+
+func set_quality(g,index):
+	quality=posmod(index,3)
+	g.get_tree().set_meta("night_quality",quality)
+	budget=[8,16,LIMIT][quality]
+	magic.budget=[8,14,magic.LIMIT][quality]
+	foes.budget=[8,16,foes.LIMIT][quality]
+	for layer in [self,magic,foes]:
+		while layer.live.size()>layer.budget:layer.live.pop_front()
+	if quality==0:ghosts.clear()
+	g.stage.vfx_hint=1.6
+	g.queue_redraw()
+	g.hud.queue_redraw()
 
 func toggle(g):
 	reset()
@@ -49,7 +66,7 @@ func toggle(g):
 
 func emit(g,row,at,span,size,tint=Color.WHITE,dir=1,angle=0.0,follow=false):
 	if not enabled:return
-	if live.size()>=LIMIT:live.pop_front()
+	if live.size()>=budget:live.pop_front()
 	live.append({"row":row,"at":at-g.hero.position if follow else at,"start":g.time,
 		"span":span,"size":size,"tint":tint,"dir":dir,"angle":angle,"follow":follow})
 
@@ -76,7 +93,7 @@ func tick(g):
 	for i in range(live.size()-1,-1,-1):
 		if g.time-live[i].start>=live[i].span:live.remove_at(i)
 	while not ghosts.is_empty() and g.time-ghosts.front().start>=0.14:ghosts.pop_front()
-	if g.dash<=0 or g.time<next_ghost or not g.actor.texture:return
+	if quality==0 or g.dash<=0 or g.time<next_ghost or not g.actor.texture:return
 	next_ghost=g.time+0.045
 	var a=g.actor
 	var size=a.get_rect().size

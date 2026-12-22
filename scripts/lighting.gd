@@ -108,7 +108,7 @@ func refresh():
 	grade.material.set_shader_parameter("waterline",0.62+(156-g.cam.position.y)*0.00035)
 	for i in lamps.size():
 		var lamp=lamps[i]
-		lamp.visible=absf(lamp.position.x-g.cam.position.x)<560
+		lamp.visible=absf(lamp.position.x-g.cam.position.x)<[290,410,560][g.vfx.quality]
 		var pulse=maxf(0.0,1.0-absf(g.hero.position.x-lamp.position.x)/250.0)*g.stage.splash
 		lamp.color=tint.lerp(g.cards.light_color,pulse)
 		var weather_glow=0.0
@@ -117,14 +117,14 @@ func refresh():
 			weather_glow=0.16*beat+0.12*sin(g.time*13+i) if g.zone=="foundry" else 0.12*beat
 			if g.zone=="roofs":weather_glow+=0.34*pow(maxf(0,sin(g.time*0.8)),28)
 		lamp.energy=weather_glow+1.28+0.12*sin(g.time*4+i*7)+pulse*1.8
-	wave.visible=g.cards.flare>0
+	wave.visible=g.cards.flare>0 and g.vfx.quality>0
 	copy.visible=wave.visible
 	if wave.visible:
 		wave.position=grade.position
 		wave.material.set_shader_parameter("center",(g.cards.source-corner)/Vector2(800,450))
 		wave.material.set_shader_parameter("progress",1.0-g.cards.flare/g.cards.span)
 		wave.material.set_shader_parameter("hue",g.cards.light_color)
-	if g.dash>0 and g.time-last_sample>0.028:
+	if g.vfx.quality>0 and not g.vfx.enabled and g.dash>0 and g.time-last_sample>0.028:
 		last_sample=g.time
 		trail.append([g.time,g.actor.global_transform,g.actor.texture,g.actor.frame,g.actor.flip_h,Color(g.emo.tone()),g.actor.hframes,g.actor.vframes])
 	while not trail.is_empty() and g.time-trail[0][0]>0.2:trail.pop_front()
@@ -167,13 +167,13 @@ func shadow(p,width):
 
 func foreground():
 	if g.zone=="market":
-		for i in 72:
+		for i in [0,32,72][g.vfx.quality]:
 			var fall=fposmod(i*91.0+g.time*(270+i%4*33),480)
 			var x=fposmod(i*157.0-fall*0.24-g.stroll*1.16,840)-420
 			var p=g.cam.position+Vector2(x,fall-245)
 			front.draw_line(p,p+Vector2(-3,12),Color("bbdeff32"),1)
 	elif g.zone=="roofs" and not g.vfx.weather.enabled:
-		for i in 32:
+		for i in [0,16,32][g.vfx.quality]:
 			var x=fposmod(i*137.0+g.time*27-g.stroll*1.2,840)-420
 			var y=fposmod(i*73.0+g.time*(23+i%4*6),460)-230
 			var p=g.cam.position+Vector2(x+12*sin(i+g.time*1.7),y)

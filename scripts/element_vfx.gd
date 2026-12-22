@@ -14,6 +14,7 @@ const CAST=32
 const PULSE=40
 const PAIR=48
 const LIMIT=20
+var budget=LIMIT
 var sheets=[]
 var live=[]
 var enabled=false
@@ -38,7 +39,10 @@ func frame(canvas,row,at,size,t,opacity=1.0,dir=1):
 	canvas.draw_texture_rect_region(sheets[page],rect,src,Color(1,1,1,opacity))
 
 func emit(g,row,at,size,span,opacity=1.0,dir=1):
-	if live.size()>=LIMIT:live.pop_front()
+	if live.size()>=budget:
+		var index=live.find_custom(func(c):return c.row<PAIR)
+		if index<0 and row<PAIR:return
+		live.remove_at(maxi(0,index))
 	live.append({"row":row,"at":at,"size":size,"start":g.time,"span":span,"opacity":opacity,"dir":dir})
 
 func tick(clock):
@@ -49,10 +53,12 @@ func draw(g):
 	for clip in live:
 		var t=(g.time-clip.start)/clip.span
 		var pos=clip.at
+		if absf(pos.x-g.cam.position.x)>560:continue
 		if clip.row-PAIR in [g.reactions.FIREWHIRL,g.reactions.MIASMA]:
 			for zone in g.reactions.fields.active:
 				if zone.id==clip.row-PAIR:pos.x=zone.at.x
-		frame(g,clip.row,pos,clip.size,t,clip.opacity*(1-smoothstep(0.66,1.0,t)),clip.dir)
+		var density=0.65 if live.size()>6 and clip.row<PAIR else 1.0
+		frame(g,clip.row,pos,clip.size,t,density*clip.opacity*(1-smoothstep(0.66,1.0,t)),clip.dir)
 
 func passive(g,el,at):
 	if not enabled:return false

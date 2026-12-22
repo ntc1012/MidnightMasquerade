@@ -268,8 +268,8 @@ func emblem(c,w,at,angle,size,el,color,base=Transform2D.IDENTITY):
 func overlay():
 	ui.overlay(game)
 	if vfx_hint>0:
-		game.rect(230,278,180,22,"130e23f7")
-		ui.center(230,293,180,"F4   VFX   /   "+("Eteru" if game.vfx.enabled else "Classic"),11,ui.JADE)
+		game.rect(182,278,276,22,"130e23f7")
+		ui.center(182,293,276,"F4   "+("Eteru" if game.vfx.enabled else "Classic")+"      /      F6   "+game.vfx.LEVELS[game.vfx.quality],11,ui.JADE)
 	if audio_hint>0:
 		game.rect(176,302,288,22,"130e23f7")
 		ui.center(176,317,288,("Muted   /   " if game.muted else "")+"F2  Music %d%%     F3  Effects %d%%"%[bgm*25,sfx*25],11,ui.GOLD)

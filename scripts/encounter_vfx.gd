@@ -6,6 +6,7 @@ enum { ENTRY, ELITE, ARRIVAL, HIT, ARMOR, FALL, SOUL, FINALE,
 	PILLAR, VOLLEY, FIRE, ICE, SHOCK, POISON, STUN, CURSE,
 	GOLD, XP, LEVEL, TREASURE, PICKUP, SHATTER, VEIL, POWER }
 const LIMIT=24
+var budget=LIMIT
 var atlas:Texture2D
 var live=[]
 var clock=0.0
@@ -22,7 +23,11 @@ func reset(on):
 
 func emit(row,at,width,span=0.32):
 	if not enabled:return
-	if live.size()>=LIMIT:live.pop_front()
+	if budget==8 and row in [HIT,ENTRY]:return
+	if live.size()>=budget:
+		var index=live.find_custom(func(c):return c.row in [HIT,FALL,GOLD,XP,ENTRY])
+		if index<0 and row in [HIT,FALL,GOLD,XP,ENTRY]:return
+		live.remove_at(maxi(0,index))
 	live.append({"row":row,"at":at,"width":width,"start":clock,"span":span})
 
 func tick(dt):
@@ -52,6 +57,7 @@ func draw_clips(g):
 			pos=pos.lerp(g.hero.position-Vector2(0,30),t*t)
 			pos.y-=sin(PI*t)*(53 if clip.row==XP else 26)
 			g.draw_circle(pos,3,Color("ffcf54" if clip.row==GOLD else "71efff"))
+		if absf(pos.x-g.cam.position.x)>540:continue
 		frame(g,clip.row,pos,Vector2.ONE*clip.width,t,1-smoothstep(0.75,1.0,t))
 
 func draw(g):
@@ -59,6 +65,7 @@ func draw(g):
 	draw_clips(g)
 	for m in g.mobs:
 		var at=m.a.position
+		if absf(at.x-g.cam.position.x)>520 and m.state!=1:continue
 		var loop=pingpong(g.time*1.55+m.home,1.0)
 		if m.elite:
 			var aura=CROWN if m.mini else HASTE+maxi(m.trait,0)

@@ -1,4 +1,6 @@
-# Midnight Masquerade v0.19.0.4 | Night weather & loot
+# Midnight Masquerade v0.19.0.5 | VFX quality
+
+**F6** đổi Full → Medium → Lite. Lite tắt thời tiết và sóng biến dạng, giảm đèn và ưu tiên phản ứng khi có nhiều hiệu ứng cùng lúc. Cảnh báo đòn đánh luôn hiện.
 
 Đom đóm ở chợ, mưa trên mái nhà, sương kênh đào, bụi pha lê ở sân gương và tàn lửa trong xưởng. Rương và mảnh hồi máu có hiệu ứng khi nhặt.
 
@@ -110,6 +112,7 @@ Sau khống chế cứng, địch miễn khống chế 2,5 giây và nhận thê
 | B, E | Xem cổ vật, mở rương ở gần |
 | F2, F3 | Chỉnh riêng nhạc nền và hiệu ứng theo nấc 25%, từ 0% quay về 100% |
 | F4 | Đổi VFX Eteru và Classic |
+| F6 | Full / Medium / Lite |
 | M, R, N | Âm thanh, chơi lại seed, lượt mới |
 
 Sổ phản ứng hiển thị hai nguyên tố và manh mối cho từng cặp. Dấu + cho biết cặp đang được trang bị. Kích hoạt lần đầu để mở tên, mô tả và hình động. Sổ lưu riêng trong `user://reactions.save` qua các lượt chơi. Xoáy Abyss co dần theo thời gian còn lại. Dấu cộng trong Phoenix Bloom và Blessed Tide biến mất sau khi nhận hồi máu.
