@@ -114,3 +114,11 @@ Giấy phép đi kèm nằm ở `art/cast/public-license.pdf` (Legacy Collection
 [SunneV / Eteru-ThreeJS-VFX](https://github.com/SunneV/Eteru-ThreeJS-VFX), supplied offline build 2026.12.14. See [Apache 2.0](fx/eteru-license.txt) and [upstream notices](fx/eteru-notice.txt). The game ships a transparent rendered atlas with fixed framing, custom timing windows, adjusted density and quantized alpha. No Eteru editor, JavaScript runtime or audio is bundled.
 
 Rows in `fx/eteru_combat.png` use preset IDs 251, 252, 256, 4033, 145, 286, 287, 317, 821, 320, 30 and 259 in that order. Each row has ten 96 × 96 frames. To regenerate, unpack the offline build's `dist/source.zip`, install its Three.js dependency (0.187.0), and run `node tools/bake_eteru.mjs "<source root>"` from the game root with Node 22+ and Chrome or Edge installed. The source root contains `src/api/index.js` and `mcp/render/browser.mjs`. Reimport with Godot after baking.
+
+## Eteru Element VFX v0.19.0.2
+
+Same SunneV offline source, license and prerequisites as [Eteru Combat VFX](#eteru-combat-vfx-v01901). Run `node tools/bake_magic.mjs "<source root>"` and reimport in Godot. [The exporter](tools/bake_magic.mjs) lists the preset IDs, framing, timing and palette adjustments. Each row contains ten 96 × 96 frames with quantized alpha.
+
+- `fx/eteru_cards.png` has eight rows per slot in attack, passive, skill and ultimate order.
+- `fx/eteru_casts.png` has eight cast flashes followed by eight pulses. Both sheets follow `cards.gd` element order.
+- `fx/eteru_pairs.png` follows the 28 reaction IDs in `reactions.gd`.

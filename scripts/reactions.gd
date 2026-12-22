@@ -337,7 +337,8 @@ func resolve(g,m,id,incoming,freezes):
 		if id==2:
 			mark(g,other,1,true)
 			arc(g,point,other.a.position)
-		g.effect(FX[id],other.a.position,0.78,2.0)
+		if g.vfx.magic.enabled:g.vfx.magic.reaction(g,id,other.a.position,true)
+		else:g.effect(FX[id],other.a.position,0.78,2.0)
 		g.harm(other,scaled(amount,scale),knock(g,other,point) if id==1 else 0,false,false,false,{"reaction_guard":2 if id==1 else 0})
 	return bonus
 
@@ -365,7 +366,8 @@ func feedback(g,point,id,incoming):
 	if ticks>0:
 		g.hit_stop(ticks)
 		g.shake=maxf(g.shake,3.2)
-	g.effect(FX[id],point,1.5,1.75)
+	if g.vfx.magic.enabled:g.vfx.magic.reaction(g,id,point)
+	else:g.effect(FX[id],point,1.5,1.75)
 	var pair=PAIRS[id]
 	var outer=pair[1] if pair[1] in incoming else pair[0]
 	flashes.append({"id":id,"point":point,"until":g.time+0.75,"outer":outer,"inner":pair[0]+pair[1]-outer})

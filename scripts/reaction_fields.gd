@@ -128,13 +128,15 @@ func tick(g,dt):
 				f.veil=r.twilight.heal(g,f.id)
 			if f.id==r.PHOENIX:continue
 		if f.id==r.ABYSS and end:
-			g.effect("shadow-explosion",f.at,1.5,2)
+			if g.vfx.magic.enabled:g.vfx.magic.emit(g,g.vfx.magic.PULSE+4,f.at,Vector2.ONE*168,0.28)
+			else:g.effect("shadow-explosion",f.at,1.5,2)
 			g.hit_stop(7)
 			r.stats.stop_requested+=7.0/60
 			g.shake=maxf(g.shake,3.2)
 		if f.id==r.STEP:
 			if not end:continue
-			g.effect("lightning-explosion",f.at,1.25,2)
+			if g.vfx.magic.enabled:g.vfx.magic.emit(g,g.vfx.magic.PULSE+2,f.at,Vector2.ONE*132,0.28)
+			else:g.effect("lightning-explosion",f.at,1.25,2)
 		if f.id in [r.MIASMA,r.FIREWHIRL]:
 			f.at.x=f.start.x+f.age*f.face*(50 if f.id==r.MIASMA else 160)
 		if f.id==r.STEAM and not f.veil and f.at.distance_to(g.hero.position-Vector2(0,30))<=f.radius:
@@ -165,6 +167,7 @@ func draw(g):
 		var b=Color(g.cards.COLORS[pair[1]])
 		var t=f.age
 		var radius=f.radius
+		if g.vfx.magic.enabled:g.vfx.magic.field(g,f)
 		if f.id==r.GLACIER:
 			var x=maxf(f.floor.x,f.at.x-t*400)
 			var end=minf(f.floor.y,f.at.x+t*400)

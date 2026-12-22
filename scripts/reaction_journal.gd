@@ -102,10 +102,15 @@ func draw(ui,g):
 	g.rect(45,219,550,1,Paper.RULE)
 	g.rect(46,229,72,72,"24182f")
 	if seen:
-		var frames=g.clips[g.fx_ids[r.FX[cursor]]]
-		var span=frames.get_frame_count("default")/frames.get_animation_speed("default")
-		var elapsed=fposmod(Time.get_ticks_msec()*0.00065,span)
-		ui.preview(r.FX[cursor],Vector2(82,265),70,elapsed)
+		var span=0.85
+		var elapsed=fposmod(Time.get_ticks_msec()*0.001,span)
+		if g.vfx.magic.enabled:
+			g.vfx.magic.frame(g.hud,g.vfx.magic.PAIR+cursor,Vector2(82,265),Vector2.ONE*70,elapsed/span)
+		else:
+			var frames=g.clips[g.fx_ids[r.FX[cursor]]]
+			span=frames.get_frame_count("default")/frames.get_animation_speed("default")
+			elapsed=fposmod(Time.get_ticks_msec()*0.00065,span)
+			ui.preview(r.FX[cursor],Vector2(82,265),70,elapsed)
 		for j in 2:
 			var p=Vector2(82,265)+Vector2.RIGHT.rotated(elapsed/span*TAU+PI*j)*29
 			g.hud.draw_circle(p,2,Color(a.COLORS[pair[j]]))

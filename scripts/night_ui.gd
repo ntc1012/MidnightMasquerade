@@ -176,7 +176,9 @@ func pick():
 				center(x+21,123,64,"EVOLVE   II" if upgrade else "RANK   I",10,GOLD if upgrade else "c0b1ce")
 				var elapsed=(Time.get_ticks_msec()-a.revealed)/1000.0
 				var pos=Vector2(x,155)
-				preview(a.NOVA[el],pos,92.0,fmod(elapsed+i*0.3,1.5),0.62)
+				if g.vfx.magic.enabled:
+					g.vfx.magic.frame(g.hud,slot*8+el,pos,Vector2.ONE*90,fmod(elapsed+i*0.3,1.0),0.78)
+				else:preview(a.NOVA[el],pos,92.0,fmod(elapsed+i*0.3,1.5),0.62)
 				icon(pos,slot,el,48)
 				if added>0:center(x-81,151,53,"+%d LINK%s"%[added,"S" if added>1 else ""],9,JADE)
 				preview("card-reveal-flash",pos,76.0,elapsed*1.3,0.7)

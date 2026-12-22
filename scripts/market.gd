@@ -280,7 +280,8 @@ func _input(e):
 				queued=0
 				play("dash")
 				if hero.is_on_floor():effect("skid-dust",hero.position,1.3,1.9).scale.x*=face
-				if cards.slots[1]==1:effect("frost-armor",hero.position,1.25,2.5)
+				if cards.slots[1]==1:
+					if not vfx.magic.passive(self,1,hero.position-Vector2(0,26)):effect("frost-armor",hero.position,1.25,2.5)
 				elif vfx.enabled:vfx.emit(self,vfx.DASH,hero.position-Vector2(0,30),0.19,Vector2(128,70),stage.weapon_color(),face)
 				else:fx(0,hero.position-Vector2(0,26),-face)
 		KEY_L:combat.start_charge(self)
@@ -350,7 +351,8 @@ func damage(fall=false):
 	if not fall and (cards.shields>0 or not reactions.twilight.wards.is_empty()):
 		if not reactions.twilight.absorb(self):cards.shields-=1
 		inv=0.55
-		effect("aegis-ward",hero.position-Vector2(0,30),1.5,1.6)
+		if cards.slots[1]!=5 or not vfx.magic.passive(self,5,hero.position-Vector2(0,30)):
+			effect("aegis-ward",hero.position-Vector2(0,30),1.5,1.6)
 		play("swap")
 		message("WARD")
 		return
@@ -365,7 +367,7 @@ func damage(fall=false):
 	inv=1.05
 	if cards.slots[1]==4 and not fall:
 		inv=2.0 if cards.evolved(1) else 1.5
-		effect("shadow-step",hero.position-Vector2(0,25),1.1,1.65)
+		if not vfx.magic.passive(self,4,hero.position-Vector2(0,25)):effect("shadow-step",hero.position-Vector2(0,25),1.1,1.65)
 	if relics.PEARL in relics.owned:inv+=0.5
 	hurt=0.17
 	flash=0.19
@@ -750,14 +752,15 @@ func _physics_process(dt):
 			reactions.twilight.wing=true
 			hero.velocity.y=-228
 			if cards.slots[1]==3:hero.velocity.y*=1.22 if cards.evolved(1) else 1.12
-			effect("angel-feathers",hero.position,1.2,2.0)
+			if vfx.magic.enabled:vfx.magic.reaction(self,reactions.SKY,hero.position)
+			else:effect("angel-feathers",hero.position,1.2,2.0)
 			play("jump",-15)
 			buffer=0
 		elif buffer>0 and air>0:
 			hero.velocity.y=(-313 if air==2 else -285)
 			if cards.slots[1]==3:
 				hero.velocity.y*=1.22 if cards.evolved(1) else 1.12
-				effect("angel-feathers",hero.position,0.9,2.0)
+				if not vfx.magic.passive(self,3,hero.position):effect("angel-feathers",hero.position,0.9,2.0)
 			if air==1:fx(1,hero.position)
 			play("jump",-15)
 			cards.wind_jump=false
@@ -769,8 +772,9 @@ func _physics_process(dt):
 	var falling=hero.velocity.y>110
 	hero.move_and_slide()
 	if cards.slots[1]==2 and absf(hero.velocity.x)>80 and time>=cards.next_trail:
-		var trail=effect("volt-step-trail",hero.position-Vector2(0,10),0.8,2.6)
-		trail.scale.x*=face
+		if not vfx.magic.passive(self,2,hero.position-Vector2(0,12)):
+			var trail=effect("volt-step-trail",hero.position-Vector2(0,10),0.8,2.6)
+			trail.scale.x*=face
 		cards.next_trail=time+0.14
 	if hero.position.y>FLOOR_Y+52:
 		var gap=Routes.GAP
@@ -865,6 +869,9 @@ func _draw():
 		draw_circle(at,11,Color("55ffed24"))
 		draw_colored_polygon(PackedVector2Array([at+Vector2(0,-8),at+Vector2(5,-1),at+Vector2(0,8),at+Vector2(-5,1)]),Color("78feda"))
 		draw_line(at+Vector2(0,-5),at+Vector2(0,5),Color("22415a"),2)
+	if vfx.magic.enabled:
+		vfx.magic.draw(self)
+		reactions.draw(self)
 	for b in bolts:
 		draw_circle(b[0],7,Color("ff314b"))
 		draw_circle(b[0],4,Color("fff6c0"))
@@ -891,7 +898,7 @@ func _draw():
 			draw_rect(Rect2(at.x-14,at.y-53,28.0*m.hp/m.maxhp,2),Color("ff595b"))
 
 	vfx.draw_ghosts(self)
-	reactions.draw(self)
+	if not vfx.magic.enabled:reactions.draw(self)
 
 func label_at(x,y,txt,size=10,col=Color("fff0cd")):
 	hud.draw_string(ThemeDB.fallback_font,Vector2(x,y),txt,HORIZONTAL_ALIGNMENT_LEFT,-1,size,col)

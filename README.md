@@ -1,8 +1,10 @@
-# Midnight Masquerade v0.19.0.1 | Eteru Combat VFX
+# Midnight Masquerade v0.19.0.2 | Eteru Element VFX
 
-Nhấn F4 để đổi giữa Eteru và Classic trong lúc chơi. Lựa chọn giữ qua các lượt trong cùng phiên. Eteru bổ sung vệt chém, cú đấm, đuôi tên, tích lực, dư ảnh lướt, né hoàn hảo, phá giáp, chí mạng và đòn bổ xuống. Đòn đánh thường vẫn giữ tia va chạm cũ. Kỹ năng, chiêu cuối và 28 phản ứng giữ nguyên ở phiên bản này.
+Nhấn **F4** trong lúc chơi để đổi giữa Eteru và Classic. Lựa chọn được giữ qua các lượt trong cùng phiên.
 
-Game sử dụng một atlas đã kết xuất sẵn, không cần chạy Three.js. Nếu thiếu atlas hoặc kích thước sai, game chuyển về Classic. Xem [nguồn và cách kết xuất](ASSET_MANIFEST.md#eteru-combat-vfx-v01901).
+Cả 8 nguyên tố đều có hiệu ứng cho đòn đánh, nội tại, kỹ năng K và chiêu cuối U. Xem trước hiệu ứng trên thẻ và trong sổ 28 phản ứng. Game giữ đường nối sét, viền vùng tác dụng và các dấu báo thời điểm kích hoạt để bạn dễ theo dõi khi nhiều hiệu ứng chồng lên nhau.
+
+Godot dùng atlas đã kết xuất sẵn. Nếu thiếu một trong ba atlas nguyên tố hoặc kích thước sai, nhóm này dùng Classic. Xem [nguồn và cách kết xuất](ASSET_MANIFEST.md#eteru-element-vfx-v01902).
 
 Roguelite hành động theo phòng, chạy bằng Godot 4.8. Mở `project.godot`, bấm F5 và chọn một vũ khí dùng suốt lượt. Tên thư mục lưu cũ được giữ nguyên.
 

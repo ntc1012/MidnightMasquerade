@@ -114,17 +114,17 @@ func passive_kill(g):
 		feast+=1
 		if feast%(3 if evolved(1) else 4)==0 and g.hp<g.relics.max_hp():
 			g.hp+=1
-			g.effect(CLIPS[1][0],g.hero.position,1.3,1.7)
+			if not g.vfx.magic.passive(g,0,g.hero.position-Vector2(0,26)):g.effect(CLIPS[1][0],g.hero.position,1.3,1.7)
 	if slots[1]==7 and g.skill_cd>0:
 		g.skill_cd=maxf(0,g.skill_cd-(2 if evolved(1) else 1))
-		g.effect("healing-wave",g.hero.position,1.0,1.8)
+		if not g.vfx.magic.passive(g,7,g.hero.position-Vector2(0,26)):g.effect("healing-wave",g.hero.position,1.0,1.8)
 
 func perfect(g):
 	if slots[1]!=6:return
 	for m in g.mobs:
 		if m.a.position.distance_to(g.hero.position)<180:
 			g.reactions.poison(g,m,false,2 if evolved(1) else 1)
-			g.effect("poisoned",m.a.position+Vector2(0,24),0.85,1.7)
+			if not g.vfx.magic.passive(g,6,m.a.position+Vector2(0,22)):g.effect("poisoned",m.a.position+Vector2(0,24),0.85,1.7)
 
 func gain(amount):
 	energy=mini(100,energy+amount)
@@ -143,8 +143,10 @@ func contact(g,m):
 	var boosted=evolved(0)
 	if el==2 and strikes%(2 if boosted else 3)!=0:return 0
 	var point=m.a.position+Vector2(0,0 if el in [2,3,4] else 25)
-	var effect=g.effect(CLIPS[0][el],point,0.85,2.4)
-	if el==3:effect.scale.x*=g.face
+	if g.vfx.magic.enabled:g.vfx.magic.contact(g,0,el,m.a.position,boosted)
+	else:
+		var effect=g.effect(CLIPS[0][el],point,0.85,2.4)
+		if el==3:effect.scale.x*=g.face
 	if g.time>=next_sound:
 		sound(g,"attack",el)
 		next_sound=g.time+0.24
@@ -191,9 +193,11 @@ func cast(g,ultimate):
 	g.stage.splash=0.55
 	light_color=Color(COLORS[el])
 	sound(g,"ultimate" if ultimate else "skill",el)
-	var flash=g.effect(CAST[el],g.hero.position+Vector2(23*g.face,-32),1.1,1.65)
-	flash.scale.x*=g.face
-	if ultimate or boosted:g.effect(NOVA[el],g.hero.position-Vector2(0,22),1.9 if ultimate else 1.1,1.3)
+	if g.vfx.magic.enabled:g.vfx.magic.cast(g,el,ultimate,boosted)
+	else:
+		var flash=g.effect(CAST[el],g.hero.position+Vector2(23*g.face,-32),1.1,1.65)
+		flash.scale.x*=g.face
+		if ultimate or boosted:g.effect(NOVA[el],g.hero.position-Vector2(0,22),1.9 if ultimate else 1.1,1.3)
 	match el:
 		3:
 			g.bolts.clear()
@@ -214,7 +218,8 @@ func cast(g,ultimate):
 		var power=damage+g.book.magic
 		if not ultimate and g.relics.SCROLL in g.relics.owned:power+=2
 		var point=m.a.position+Vector2(0,24)
-		g.effect(CLIPS[slot][el],point,2.0 if ultimate else 1.35,1.0 if ultimate and el==2 else 1.6)
+		if g.vfx.magic.enabled:g.vfx.magic.contact(g,slot,el,m.a.position,boosted)
+		else:g.effect(CLIPS[slot][el],point,2.0 if ultimate else 1.35,1.0 if ultimate and el==2 else 1.6)
 		match el:
 			3:
 				if ultimate and boosted:m.slow_until=g.time+3.0

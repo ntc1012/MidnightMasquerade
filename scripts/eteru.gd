@@ -7,6 +7,7 @@ const PATH="res://fx/eteru_combat.png"
 const CELL=96
 const FRAMES=10
 const LIMIT=24
+var magic=preload("res://scripts/element_vfx.gd").new()
 var atlas:Texture2D
 var enabled=false
 var live=[]
@@ -18,8 +19,11 @@ func setup(g):
 		var texture=load(PATH)
 		if texture is Texture2D and texture.get_size()==Vector2(CELL*FRAMES,CELL*12):atlas=texture
 	enabled=atlas!=null and g.get_tree().get_meta("eteru_enabled",true)
+	magic.setup()
+	magic.switch(enabled)
 
 func reset():
+	magic.live.clear()
 	live.clear()
 	ghosts.clear()
 	next_ghost=0
@@ -28,6 +32,7 @@ func toggle(g):
 	reset()
 	enabled=atlas!=null and not enabled
 	g.get_tree().set_meta("eteru_enabled",enabled)
+	magic.switch(enabled)
 	g.stage.vfx_hint=1.4
 	g.hud.queue_redraw()
 	g.stage.queue_redraw()
@@ -58,6 +63,7 @@ func swing(g,reach):
 
 func tick(g):
 	if not enabled:return
+	magic.tick(g.time)
 	for i in range(live.size()-1,-1,-1):
 		if g.time-live[i].start>=live[i].span:live.remove_at(i)
 	while not ghosts.is_empty() and g.time-ghosts.front().start>=0.14:ghosts.pop_front()

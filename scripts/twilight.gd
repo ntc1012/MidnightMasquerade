@@ -208,7 +208,8 @@ func tick(g,dt):
 		if g.time>=m.black_end:m.erase("black_next")
 		elif g.time+0.00001>=m.black_next:
 			m.black_next+=0.8
-			g.effect("soul-harvest",m.a.position,0.7,2)
+			if g.vfx.magic.enabled:g.vfx.magic.reaction(g,g.reactions.BLACKFLAME,m.a.position,true)
+			else:g.effect("soul-harvest",m.a.position,0.7,2)
 			strike(g,m,m.black_power)
 			if g.ended or g.book.panel!="":return
 
