@@ -122,9 +122,11 @@ func launch(g,m):
 	m.wait=0.2
 	m.beat+=1
 	if m.pattern in RUNS:
+		g.vfx.foes.emit(g.vfx.foes.JAB if m.pattern=="jab" else g.vfx.foes.RUSH,at+Vector2(m.dir*22,0),70,0.19)
 		m.wait=m.travel
 		g.play("swing",-13)
 	elif m.pattern in SHOTS:
+		g.vfx.foes.emit(g.vfx.foes.SHOT,at+m.aim*16,45,0.16)
 		for angle in m.angles:
 			g.bolts.append([at,m.aim.rotated(angle)*(282 if m.pattern=="ray" else 172),2.9])
 		g.play("bolt",-15)
@@ -133,7 +135,8 @@ func launch(g,m):
 			if ally.a!=m.ally or at.distance_to(ally.a.position)>390:continue
 			if m.pattern=="mend":ally.hp=mini(ally.maxhp,ally.hp+2)
 			elif ally.immune<=0:ally.guard=ally.cap
-			g.fx(6,ally.a.position,1,2)
+			if g.vfx.foes.enabled:g.vfx.foes.emit(g.vfx.foes.MEND if m.pattern=="mend" else g.vfx.foes.WARD,ally.a.position,78)
+			else:g.fx(6,ally.a.position,1,2)
 			g.play("swap",-16)
 	else:
 		for box in m.zones:

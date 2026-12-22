@@ -60,6 +60,7 @@ func gain(amount):
 
 func offer():
 	panel="level"
+	g.vfx.foes.emit(g.vfx.foes.LEVEL,g.hero.position-Vector2(0,48),130,0.65)
 	choices=g.cards.deal(rng)
 	g.cards.revealed=Time.get_ticks_msec()
 	g.play("win",-14)

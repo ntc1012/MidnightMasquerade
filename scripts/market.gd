@@ -195,6 +195,7 @@ func spawn_enemy(kind,x,mini=false):
 		a.position.y-=8
 	mobs.append({"a":a,"kind":kind,"elite":elite,"boss":false,"cap":4 if elite else 2,"guard":4 if elite else 2,"immune":0.0,"hp":points,"maxhp":points,"state":0,"wait":0.0,"cd":0.4,"dir":-1,"home":x})
 	enemies.setup(self,mobs.back(),mini)
+	vfx.foes.emit(vfx.foes.ELITE if mobs.back().elite else vfx.foes.ENTRY,a.position,95,0.45)
 
 func play(s,db=-9,pitch=1.0):
 	if muted or stage.sfx==0 or DisplayServer.get_name()=="headless":return
@@ -469,12 +470,15 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	if power==0 and not cracked:return
 	var before=m.hp
 	m.hp=maxi(0,m.hp-power)
+	if not dot and m.hp>0:vfx.foes.emit(vfx.foes.ARMOR if cracked else vfx.foes.HIT,contact_point,62 if cracked else 36,0.14)
 	if m.boss and ((before>80 and m.hp<=80) or (before>40 and m.hp<=40)):
 		m.hp=80 if before>80 else 40
 		m.guard=m.cap
 		m.immune=1.3
 		m.state=1
 		m.wait=0.92
+		m.wind=m.wait
+		vfx.foes.emit(vfx.foes.ROAR if m.hp==80 else vfx.foes.RAGE,m.a.position,186,0.68)
 		m.target=hero.position.x
 		m.beat=2
 		cracked=false
@@ -519,7 +523,8 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 func defeat(m,allow_event=true,source={}):
 	if m not in mobs:return
 	if allow_event:reactions.on_kill(self,m,source)
-	fx(4,m.a.position,1,1.7)
+	if vfx.foes.enabled:vfx.foes.death(m)
+	else:fx(4,m.a.position,1,1.7)
 	play("fall")
 	m.a.queue_free()
 	mobs.erase(m)
@@ -589,6 +594,8 @@ func spawn_madam():
 	add_child(a)
 	mobs.append({"a":a,"kind":0,"hp":120,"maxhp":120,"boss":true,"mini":false,"elite":false,"guard":6,"cap":6,"immune":0.0,"state":0,"wait":0.0,"target":400,"beat":0,"cd":1.1,"home":480,"dir":-1})
 
+	vfx.foes.emit(vfx.foes.ARRIVAL,a.position,160,0.65)
+
 func update_boss(m,dt):
 	var a=m.a
 	var phase=1 if m.hp>80 else (2 if m.hp>40 else 3)
@@ -612,15 +619,18 @@ func update_boss(m,dt):
 			m.beat+=1
 			m.target=hero.position.x
 			m.wait=[0.88,0.72,0.56][phase-1]
+			m.wind=m.wait
 			play("warn",-9)
 	elif m.wait<=0:
 		if m.beat%2:
 			for shift in ([0] if phase==1 else [-86,0,86]):
 				var x=m.target+shift
-				fx(7,Vector2(x,280),1,2.0)
+				if vfx.foes.enabled:vfx.foes.emit(vfx.foes.PILLAR,Vector2(x,248),95)
+				else:fx(7,Vector2(x,280),1,2.0)
 				if absf(hero.position.x-x)<30 and hero.position.y>216:damage()
 			play("impact")
 		else:
+			vfx.foes.emit(vfx.foes.VOLLEY,a.position,107)
 			var aim=(hero.position-Vector2(0,26)-a.position).normalized()
 			for j in range(-phase,phase+1):
 				bolts.append([a.position,aim.rotated(0.34*j)*154,3.5])
@@ -675,6 +685,9 @@ func update_mobs(dt):
 		elif bolt[2]<=0:bolts.erase(bolt)
 
 func _physics_process(dt):
+	if vfx.foes.enabled and not vfx.foes.live.is_empty() and (ended or book.panel in ["level","route","relic"] or (book.panel=="" and frozen<=0 and not (emo.banner>0 and emo.full))):
+		vfx.foes.tick(dt)
+		queue_redraw()
 	if emo.banner>0:
 		emo.banner=maxf(0,emo.banner-dt)
 		hud.queue_redraw()
@@ -872,6 +885,7 @@ func _draw():
 	if vfx.magic.enabled:
 		vfx.magic.draw(self)
 		reactions.draw(self)
+	vfx.foes.draw(self)
 	for b in bolts:
 		draw_circle(b[0],7,Color("ff314b"))
 		draw_circle(b[0],4,Color("fff6c0"))

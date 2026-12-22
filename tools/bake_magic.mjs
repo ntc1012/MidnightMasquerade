@@ -93,7 +93,18 @@ async function sheet(name,ids,colors){
   }
   await writeFile('fx/eteru_'+name+'.png',await api.encodePng({width,height,data}))
 }
+const extras={
+  foes:[
+    [868,4,7],[869,0,4],[866,5,4],[314,0,5],[319,4,5],[304,4,0],[755,4,5],[865,5,4],
+    [936,0,5],[773,1,4],[933,4,0],[937,0,4],[969,0,5],[970,0,5],[971,0,5],[744,3,5],
+    [273,0,0],[296,0,5],[614,0,4],[734,3,5],[718,1,5],[966,5,0],[968,4,0],[522,0,5],
+    [620,0,5],[641,4,0],[774,0,5],[457,1,7],[906,2,1],[903,6,3],[908,5,5],[924,4,2],
+    [137,5,5],[130,1,3],[982,5,1],[986,5,4],[693,1,5],[797,4,0],[940,4,1],[283,5,0]
+  ]
+}
 try {
+  const extra=extras[process.argv[3]]
+  if(extra)await sheet(process.argv[3],extra.map(x=>x[0]),extra.map(x=>x.slice(1)))
   for (const [name,ids] of [['cards',cards.slice(0,4).flat()],['casts',cards.slice(4).flat()],['pairs',pairs]]) {
     if(!process.argv[3]||process.argv[3]===name)
       await sheet(name,ids,name==='pairs'?elements:ids.map((_,i)=>[i%8,i%8]))

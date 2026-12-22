@@ -122,3 +122,7 @@ Same SunneV offline source, license and prerequisites as [Eteru Combat VFX](#ete
 - `fx/eteru_cards.png` has eight rows per slot in attack, passive, skill and ultimate order.
 - `fx/eteru_casts.png` has eight cast flashes followed by eight pulses. Both sheets follow `cards.gd` element order.
 - `fx/eteru_pairs.png` follows the 28 reaction IDs in `reactions.gd`.
+
+## Encounter VFX v0.19.0.3
+
+Same Eteru build and license as above. Run `node tools/bake_magic.mjs "<source root>" foes` for `fx/eteru_foes.png`. The 40 rows match the enum in `scripts/encounter_vfx.gd`, including two reward rows for chest and shard pickups.

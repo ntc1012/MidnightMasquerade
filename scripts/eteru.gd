@@ -7,6 +7,7 @@ const PATH="res://fx/eteru_combat.png"
 const CELL=96
 const FRAMES=10
 const LIMIT=24
+var foes=preload("res://scripts/encounter_vfx.gd").new()
 var magic=preload("res://scripts/element_vfx.gd").new()
 var atlas:Texture2D
 var enabled=false
@@ -19,10 +20,13 @@ func setup(g):
 		var texture=load(PATH)
 		if texture is Texture2D and texture.get_size()==Vector2(CELL*FRAMES,CELL*12):atlas=texture
 	enabled=atlas!=null and g.get_tree().get_meta("eteru_enabled",true)
+	foes.setup("res://fx/eteru_foes.png",40)
+	foes.reset(enabled)
 	magic.setup()
 	magic.switch(enabled)
 
 func reset():
+	foes.reset(enabled)
 	magic.live.clear()
 	live.clear()
 	ghosts.clear()
@@ -33,6 +37,7 @@ func toggle(g):
 	enabled=atlas!=null and not enabled
 	g.get_tree().set_meta("eteru_enabled",enabled)
 	magic.switch(enabled)
+	foes.reset(enabled)
 	g.stage.vfx_hint=1.4
 	g.hud.queue_redraw()
 	g.stage.queue_redraw()

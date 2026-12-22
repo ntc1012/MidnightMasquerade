@@ -1,4 +1,6 @@
-# Midnight Masquerade v0.19.0.2 | Eteru Element VFX
+# Midnight Masquerade v0.19.0.3 | Encounter VFX
+
+Quái báo đòn theo nhịp tấn công. Elite có hào quang theo đặc tính. Madam Market báo hướng đạn và chuyển pha. Xu và XP bay về nhân vật khi hạ quái, phần thưởng vẫn được cộng ngay.
 
 Nhấn **F4** trong lúc chơi để đổi giữa Eteru và Classic. Lựa chọn được giữ qua các lượt trong cùng phiên.
 
