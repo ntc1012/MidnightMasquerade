@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.24.2 | Night encounters
+# Midnight Masquerade v0.24.3 | Build synergies
+
+Trong trận nhấn **B → Tab** xem 8 tổ hợp cổ vật – nguyên tố và 4 cặp cổ vật. A/D chuyển trang. Dấu + và − trên thẻ báo tổ hợp mới và tổ hợp sắp mất. Tăng tốc kiếm ngắn và cung, giới hạn thưởng Unbroken Flow ở +2. Sau trận nhấn Tab để mở báo cáo, Tab lần nữa trở về quầy.
+
+Đo nhịp đánh bằng `godot --headless --fixed-fps 60 --script tools/balance.gd -- test fresh seed=48126 paths` cho ba mục tiêu 40 HP đứng yên. Thêm `solo` để đo một mục tiêu. Bài đo dùng J liên tục, không đánh giá né hay phản công.
 
 Các phòng 3, 5 và 7 có một nhánh dấu hỏi. Mỗi seed chọn ba sự kiện không trùng từ Blood Altar, Blacksmith, Gambler, Forgotten Shrine, Veiled Merchant và Rest Site. Chọn một lần bằng phím số, Enter để tiếp tục hoặc bỏ qua. XP bằng số quái thường của phòng gốc nhân 10.
 

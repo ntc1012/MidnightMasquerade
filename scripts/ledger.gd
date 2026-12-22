@@ -1,6 +1,6 @@
 extends Node
 const Paper=preload("res://scripts/paper.gd")
-const SPEED=[1.0,1.48,0.72,1.32,0.86]
+const SPEED=[0.90,1.48,0.72,1.22,0.86]
 const REACH=[83,111,62,440,54]
 const ATK=[[1,1,3],[3,3,5],[1,1,2],[2,2,4],[1,2,3]]
 const NAMES=["Short Sword","Greatsword","Twin Blades","Longbow","Iron Fists"]
@@ -91,6 +91,7 @@ func defeat(m):
 	gain(20 if m.mini else 10)
 	if not g.mobs.is_empty():return
 	g.bolts.clear()
+	if g.bonds.on(g,g.bonds.SALVAGE):purse+=4
 	cleared=true
 	match node().reward:
 		"coin":purse+=9
@@ -187,6 +188,13 @@ func handle(k):
 			if g.relics.take(g,i):panel="route"
 		"bag":
 			if k in [KEY_B,KEY_ESCAPE]:panel=""
+			elif k==KEY_TAB:
+				g.bonds.page=0
+				panel="bonds"
+		"bonds":
+			if k in [KEY_B,KEY_ESCAPE]:panel=""
+			elif k==KEY_TAB:panel="bag"
+			elif k in [KEY_A,KEY_D]:g.bonds.page=1-g.bonds.page
 		"route":
 			if k==KEY_C and not pact().is_empty():wager=not wager
 			if i>=0 and i<node().next.size():

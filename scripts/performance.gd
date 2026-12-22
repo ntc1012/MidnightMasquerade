@@ -66,7 +66,7 @@ func blend(dt):
 		audio_hint=maxf(0,audio_hint-dt)
 		game.hud.queue_redraw()
 	if players.is_empty():return
-	duck=move_toward(duck,0.45 if game.book.panel in ["level","relic","journal","bag","map","guide"] else 1.0,dt*2.5)
+	duck=move_toward(duck,0.45 if game.book.panel in ["level","relic","journal","bag","bonds","event","mastery","map","guide"] else 1.0,dt*2.5)
 	var phase=0
 	if track=="last-bid" and not game.mobs.is_empty() and game.mobs[0].boss:
 		phase=2 if game.mobs[0].hp<=40 else (1 if game.mobs[0].hp<=80 else 0)

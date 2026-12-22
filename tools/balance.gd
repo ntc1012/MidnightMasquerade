@@ -9,17 +9,24 @@ func run():
 	var g=current_scene
 	g.book.handle(KEY_1)
 	for i in 5:await physics_frame
-	var durable="durable" in OS.get_cmdline_user_args()
+	var args=OS.get_cmdline_user_args()
+	var durable="durable" in args or "paths" in args
+	var count=1 if "solo" in args else 3
 	var builds=[[-1,-1,-1,-1],[0,1,-1,-1],[0,2,-1,-1],[1,2,-1,-1],[0,3,-1,-1],[6,0,-1,-1],[6,7,-1,-1],[3,7,-1,-1],[0,4,-1,-1],[2,5,-1,-1],[4,5,-1,-1],[4,7,-1,-1]]
-	if durable:
+	if "paths" in args:
+		builds=[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]]
+	elif durable:
 		builds=[[-1,-1,-1,-1]]
 		for pair in g.reactions.PAIRS:
 			builds.append(pair+[-1,-1])
-	for loadout in builds:
+	for index in builds.size():
+		var loadout=builds[index]
+		var path=index-1 if "paths" in args else -1
 		var times=[]
 		var fires=[]
 		for w in 5:
 			g.gear=w
+			g.mastery.branch=2*w+path if path>=0 else -1
 			g.book.panel=""
 			g.book.cleared=false
 			g.book.xp=0
@@ -30,7 +37,7 @@ func run():
 			g.enter("market")
 			for m in g.mobs:m.a.queue_free()
 			g.mobs.clear()
-			for kind in 3:
+			for kind in count:
 				g.spawn_enemy(kind,118+kind*8)
 				var m=g.mobs.back()
 				if durable:
@@ -56,5 +63,5 @@ func run():
 				return
 			fires.append(g.reactions.stats.fires.reduce(func(x,y):return x+y))
 			times.append(snappedf(frames/60.0,0.01))
-		print(loadout," seconds ",times," reactions ",fires)
+		print(["Base","Path A","Path B"][index] if "paths" in args else loadout," seconds ",times," reactions ",fires)
 	quit()

@@ -130,6 +130,7 @@ func begin(g,id,point,incoming):
 	last[id]=g.time
 	stats.fires[id]+=1
 	g.report.fires[id]+=1
+	if g.bonds.on(g,g.bonds.CONCERTO):g.skill_cd=maxf(0,g.skill_cd-0.4)
 	if g.relics.LYRE in g.relics.owned:g.cards.gain(12)
 	if journal.discover(self,id):
 		discovery=id

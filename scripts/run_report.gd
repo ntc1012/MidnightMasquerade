@@ -7,6 +7,7 @@ var parries=0
 var dodges=0
 var visible=false
 var result=""
+var detail=""
 var best={}
 
 func _init():
@@ -21,6 +22,7 @@ func hit(amount,el):
 
 func finish(g,cause):
 	result={"dawn":"Victory","fall":"Fell into the gap","attack":"Rush or projectile","hazard":"Arena hazard","battle":"Area attack"}.get(cause,"Battle")
+	if cause!="dawn" and detail not in ["","battle"]:result=detail
 	for k in ["damage","parries","dodges","kills"]:
 		best[k]=maxi(best.get(k,0),g.kills if k=="kills" else get(k))
 
@@ -45,11 +47,11 @@ func draw(g):
 		i+=1
 	var top=fires.max()
 	Paper.text(b,341,173,"Top reaction    "+(g.reactions.NAMES[fires.find(top)]+" ×"+str(top) if top else "None"),11,Paper.RED)
-	Paper.text(b,341,197,b.NAMES[g.gear]+("   /   Swift" if g.stall.swift else "")+"   /   Lv "+str(b.level),12)
+	Paper.text(b,341,205,b.NAMES[g.gear]+("   /   Swift" if g.stall.swift else "")+"   /   Lv "+str(b.level),12)
 	for j in 4:
 		var el=g.cards.slots[j]
-		if el>=0:g.stage.ui.icon(Vector2(361+54*j,227),j,el,31)
-	Paper.text(b,462,197,g.mastery.chosen(),11,Paper.TEAL)
+		if el>=0:g.stage.ui.icon(Vector2(361+54*j,228),j,el,31)
+	Paper.text(b,341,190,g.mastery.chosen(),10,Paper.TEAL)
 	b.box(46,249,548,1,Paper.RULE)
 	for j in g.relics.owned.size():
 		var id=g.relics.owned[j]

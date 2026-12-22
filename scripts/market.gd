@@ -13,6 +13,7 @@ var layers=[]
 var mobs=[]
 var enemies=preload("res://scripts/enemies.gd").new()
 var champions=preload("res://scripts/champions.gd").new()
+var bonds=preload("res://scripts/bonds.gd").new()
 var mastery=preload("res://scripts/mastery.gd").new()
 var report=preload("res://scripts/run_report.gd").new()
 var stall=preload("res://scripts/stall.gd").new()
@@ -363,6 +364,9 @@ func damage(fall=false,incoming=0.0,cause="battle"):
 		if not perfect and dash>=0.045:
 			perfect=true
 			report.dodges+=1
+			if bonds.grace and bonds.on(self,bonds.GRACE):
+				bonds.grace=false
+				cards.shields=mini(2,cards.shields+1)
 			cards.gain(15)
 			if relics.HOURGLASS in relics.owned:skill_cd=maxf(0,skill_cd-2)
 			cards.perfect(self)
@@ -416,6 +420,7 @@ func damage(fall=false,incoming=0.0,cause="battle"):
 	if hp<=0:
 		ended=true
 		emo.banner=0
+		report.detail="Fell into the gap" if fall else (arena.NAMES.get(zone,"Arena hazard") if cause=="hazard" else cause)
 		stall.finish(self,"fall" if fall else ("attack" if incoming!=0 else cause))
 
 func strike():
@@ -470,7 +475,7 @@ func strike():
 		if w==4:
 			knock=face*55 if combo==2 or combat.charged else 0
 		var extra=2 if w==4 and m.guard<=0 else 0
-		harm(m,power+extra,knock,combo==2 or w==1 or combat.charged,critical,true,{"attack":swing_hits,"cleave":combat.counter and w==1})
+		harm(m,power+extra,knock,combo==2 or w==1 or combat.charged,critical,true,{"attack":swing_hits,"charged":combat.charged,"cleave":combat.counter and w==1})
 	if sweep and mastery.branch==mastery.QUAKE and not ended:mastery.wave(self)
 
 func harm(m,power,push,heavy,critical=false,melee=false,source={}):
@@ -479,6 +484,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	var dot=source.get("dot",false)
 	if not (m in mobs):return
 	if melee:
+		if not hero.is_on_floor() and bonds.on(self,bonds.TAILWIND):lock=maxf(0,lock-0.1)
 		var extra=mastery.impact(self,m)
 		if extra>0 and mastery.branch==mastery.KEEN:critical=true
 		power+=extra+cards.contact(self,m)
@@ -487,6 +493,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	var element=source.get("element",cards.slots[0] if melee else (cards.slots[slot] if slot>=0 else -1))
 	if melee or slot>=0:power=relics.direct(self,m,element,power,critical,slot)
 	var guard_damage=2 if heavy else 1
+	if source.get("charged",false) and bonds.on(self,bonds.TEMPER):guard_damage+=1
 	if melee and mastery.branch==mastery.SUNDER:guard_damage+=2
 	if source.get("cleave",false):guard_damage+=2
 	if heavy and melee and relics.HAMMER in relics.owned:guard_damage+=1
@@ -509,6 +516,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 			cracked=true
 			m.guard=0
 			m.immune=2.1
+			if bonds.on(self,bonds.RIME):m.slow_until=maxf(m.get("slow_until",0),time+1.4)
 			book.encore=1.35
 			message("BREAK")
 			emo.event(self,2)
@@ -599,6 +607,7 @@ func enter(id):
 	reactions.reset()
 	combat.reset()
 	mastery.reset()
+	bonds.grace=true
 	actor.position.x=0
 	vfx.reset()
 	visual.cast_time=0
@@ -696,7 +705,7 @@ func update_boss(m,dt):
 				var x=m.target+shift
 				if vfx.foes.enabled:vfx.foes.emit(vfx.foes.PILLAR,Vector2(x,248),95)
 				else:fx(7,Vector2(x,280),1,2.0)
-				if absf(hero.position.x-x)<30 and hero.position.y>216:damage()
+				if absf(hero.position.x-x)<30 and hero.position.y>216:damage(false,0,"Madam / Pillar")
 			play("impact")
 		else:
 			vfx.foes.emit(vfx.foes.VOLLEY,a.position,107)
@@ -760,7 +769,7 @@ func update_mobs(dt):
 						harm(target,4,0,true)
 						break
 		elif bolt[0].distance_to(hero.position-Vector2(0,28))<19:
-			damage(false,-bolt[1].x)
+			damage(false,-bolt[1].x,"Reflected shot" if bolt.size()>3 else "Projectile")
 			bolts.erase(bolt)
 		elif bolt[2]<=0:bolts.erase(bolt)
 

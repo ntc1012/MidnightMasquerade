@@ -38,25 +38,25 @@ var ITEMS=[
 	[177,"Moon Mirror","Survive a lethal hit at 1 HP","Once per run"],
 	[171,"Last Candle","Refund 20 energy","After casting ultimate U"],
 	[183,"Tea Tin","+15 energy","On a successful parry"],
-	[208,"Phoenix Feather","Revive and burst for 8","Once per night"],
-	[209,"Thunder Heart","Chain 4 shock damage","Parry / up to 3 foes"],
-	[210,"Frozen Crown","35% chance to freeze","Critical hit / 2.5s lock"],
-	[211,"Blood Pact","+40% direct damage","Lose 2 maximum HP"],
-	[212,"Twin Eclipse","+3 dark phase damage","With Shadow and Holy"],
-	[213,"Hot Coal","+1 Ember damage","Direct hits"],
-	[214,"Ice Chisel","+3 vs frozen targets","Before shatter"],
-	[215,"Copper Coil","+4 energy per Storm hit","Direct hits"],
-	[216,"Gale Ribbon","Cut dash lock by 0.2s","On Wind hits"],
-	[217,"Shade Needle","+2 Shadow damage","Target below half HP"],
-	[219,"Sun Seal","Gain 1 shield","First Holy hit per room"],
-	[220,"Venom Fang","+1 poison tick damage","At least 2 stacks"],
-	[221,"Tidal Shell","Cut K cooldown by 0.3s","On Tide hits"],
-	[222,"Tax Collector","+2 weapon damage","Lose 2 coins per kill"],
-	[223,"Forbidden Ink","+4 K damage","K cooldown +1s"],
-	[224,"Brass Bell","+1 coin per kill","All foes"],
-	[225,"Glass Shard","+2 damage on crit","Weapon hits"],
-	[226,"Velvet Purse","Shop costs 20% less","Rounded up"],
-	[227,"Short Fuse","+5 ultimate damage","All elements"]
+	[136,"Phoenix Feather","Revive and burst for 8","Once per night"],
+	[8,"Thunder Heart","Chain 4 shock damage","Parry / up to 3 foes"],
+	[4,"Frozen Crown","35% chance to freeze","Critical hit / 2.5s lock"],
+	[219,"Blood Pact","+40% direct damage","Lose 2 maximum HP"],
+	[346,"Twin Eclipse","+3 dark phase damage","With Shadow and Holy"],
+	[66,"Hot Coal","+1 Ember damage","Direct hits"],
+	[347,"Ice Chisel","+3 vs frozen targets","Before shatter"],
+	[270,"Copper Coil","+4 energy per Storm hit","Direct hits"],
+	[126,"Gale Ribbon","Cut dash lock by 0.2s","On Wind hits"],
+	[87,"Shade Needle","+2 Shadow damage","Target below half HP"],
+	[345,"Sun Seal","Gain 1 shield","First Holy hit per room"],
+	[1,"Venom Fang","+1 poison tick damage","At least 2 stacks"],
+	[190,"Tidal Shell","Cut K cooldown by 0.3s","On Tide hits"],
+	[202,"Tax Collector","+2 weapon damage","Lose 2 coins per kill"],
+	[215,"Forbidden Ink","+4 K damage","K cooldown +1s"],
+	[57,"Brass Bell","+1 coin per kill","All foes"],
+	[276,"Glass Shard","+2 damage on crit","Weapon hits"],
+	[203,"Velvet Purse","Shop costs 20% less","Rounded up"],
+	[172,"Short Fuse","+5 ultimate damage","All elements"]
 ]
 var owned=[]
 var offers=[]
@@ -101,7 +101,7 @@ func enter(g,kind):
 	sun_ready=true
 	echoes.clear()
 	horn_end=g.time+3
-	if kind not in ["shop","event","vault","treasure"] and LANTERN in owned:g.cards.gain(25)
+	if kind not in ["shop","event","vault","treasure"] and LANTERN in owned:g.cards.gain(40 if g.bonds.on(g,g.bonds.RIPPLE) else 25)
 
 func weapon(g,charged):
 	var extra=2*int(TAX in owned)+int(BLOOD in owned)+int(GLASS in owned and g.hp==max_hp())
@@ -112,10 +112,10 @@ func weapon(g,charged):
 	return extra
 
 func kill(g):
-	if SPARK in owned:g.cards.gain(10)
+	if SPARK in owned:g.cards.gain(15 if g.bonds.on(g,g.bonds.KINDLE) else 10)
 	if FLASK in owned:
 		kills+=1
-		if kills%5==0 and g.hp<max_hp():
+		if kills%(4 if g.bonds.on(g,g.bonds.HARVEST) else 5)==0 and g.hp<max_hp():
 			g.hp+=1
 			g.effect("healing-wave",g.hero.position,1,2)
 
@@ -125,6 +125,8 @@ func echo(g,m,damage):
 
 func direct(g,m,el,power,crit,slot):
 	if crit and SHARD in owned:power+=2
+	if crit and m.hp*2<m.maxhp and g.bonds.on(g,g.bonds.AMBUSH):power+=2
+	if crit and g.hp==max_hp() and g.bonds.on(g,g.bonds.REPRISAL):power+=2
 	if crit and FROZEN in owned and g.time>=freeze_ready and spark_rng.randf()<0.35:
 		g.reactions.control.apply(g,m,"freeze",0.32)
 		freeze_ready=g.time+2.5

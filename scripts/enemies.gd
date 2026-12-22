@@ -144,7 +144,7 @@ func launch(g,m):
 	else:
 		for box in m.zones:
 			g.fx(7,box.get_center(),m.dir,2)
-			if box.has_point(g.hero.position-Vector2(0,5)):g.damage()
+			if box.has_point(g.hero.position-Vector2(0,5)):g.damage(false,0,m.pattern.capitalize())
 		g.play("impact",-13)
 	if m.trait==2:g.bolts.append([at,m.aim*132,2.5])
 
@@ -187,7 +187,7 @@ func tick(g,m,dt):
 	elif m.state==2:
 		if m.pattern in RUNS:
 			a.position.x+=m.dir*m.speed*dt
-			if distance<(48 if m.pattern=="jab" else 34) and absf(d.y)<39:g.damage(false,-m.dir)
+			if distance<(48 if m.pattern=="jab" else 34) and absf(d.y)<39:g.damage(false,-m.dir,m.pattern.capitalize())
 		if m.wait<=0:
 			m.state=0
 			m.cd=0.7 if m.trait==0 or m.mini else (1.55 if m.pattern=="press" else 1.15)

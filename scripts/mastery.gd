@@ -10,7 +10,7 @@ const PATHS=[
 	["Crimson Thread","Bleed for 3 damage","Cuts refresh duration"],
 	["Needle Rain","All arrows pierce","Extra 1 per target hit"],
 	["Split Sky","Fire three arrows","Side shots deal half"],
-	["Unbroken Flow","Chain hits add 1 to 3","Keep hitting within 1s"],
+	["Unbroken Flow","Chain hits add 1 to 2","Keep hitting within 1s"],
 	["Rising Palm","Launch on finisher","Expose for 2 seconds"]]
 var branch=-1
 var streak=0
@@ -36,7 +36,7 @@ func impact(g,m):
 			if m.get("bleed",0)==0:m.next_bleed=g.time+0.5
 			m.bleed=3
 		FLOW:
-			streak=mini(3,streak+1) if g.time<until else 0
+			streak=mini(2,streak+1) if g.time<until else 0
 			until=g.time+1.0
 			return streak
 		RISE:

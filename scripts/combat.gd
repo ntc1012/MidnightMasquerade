@@ -69,6 +69,7 @@ func deflect(g,direction):
 	g.accent("parry","swap",-10,1.15)
 	if g.relics.TEA in g.relics.owned:g.cards.gain(15)
 	g.report.parries+=1
+	if g.bonds.on(g,g.bonds.CAPACITOR):g.skill_cd=maxf(0,g.skill_cd-1)
 	if g.relics.THUNDER in g.relics.owned:g.relics.burst(g,2)
 	g.message("PARRY")
 	return true
@@ -146,7 +147,7 @@ func shoot(g,origin,power,crit):
 	var offset=36 if g.visual.adventurer and g.visual.bow else 18
 	var nock=origin-Vector2(0,6 if aerial else 4)
 	arrows.append({"born":g.time,"at":nock+Vector2(g.face*offset,0),"previous":nock,
-		"slope":0.0,"element":g.cards.slots[0],"speed":880 if counter else 580,"dir":g.face,"left":g.book.REACH[3]-offset,"power":power,
+		"charged":charged,"slope":0.0,"element":g.cards.slots[0],"speed":880 if counter else 580,"dir":g.face,"left":g.book.REACH[3]-offset,"power":power,
 		"crit":crit,"pierce":pierce,"seen":[],"tone":g.stage.weapon_color()})
 
 	if g.mastery.branch==g.mastery.FAN:
@@ -177,7 +178,7 @@ func advance_arrows(g,dt):
 			if not arrow.pierce:arrows.erase(arrow)
 			arrow.seen.append(m.a.get_instance_id())
 			var bonus=arrow.seen.size()-1 if g.mastery.branch==g.mastery.PIERCE else 0
-			g.harm(m,arrow.power+bonus,arrow.dir*9,arrow.pierce,arrow.crit,true,{"attack":arrow,"direction":arrow.dir})
+			g.harm(m,arrow.power+bonus,arrow.dir*9,arrow.pierce,arrow.crit,true,{"attack":arrow,"charged":arrow.charged,"direction":arrow.dir})
 			if g.ended or g.book.panel!="":return
 			if not arrow.pierce:break
 		if arrow.left<=0:arrows.erase(arrow)

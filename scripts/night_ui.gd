@@ -186,6 +186,8 @@ func pick():
 				else:preview(a.NOVA[el],pos,92.0,fmod(elapsed+i*0.3,1.5),0.62)
 				icon(pos,slot,el,48)
 				if added>0:center(x-81,151,53,"+%d LINK%s"%[added,"S" if added>1 else ""],9,JADE)
+				var change=g.bonds.preview(g,slot,el)
+				if change!="":center(x-89,279,178,change,10,JADE if change.begins_with("+") else "ff9191")
 				preview("card-reveal-flash",pos,76.0,elapsed*1.3,0.7)
 			for slot in 4:
 				var el=a.slots[slot]
@@ -236,10 +238,11 @@ func relic_pick():
 		var tint="ff827f" if id in r.CURSED else r.COLORS[r.RANK[id]]
 		var x=card(i,3,tint,item[1],item[2],item[3])
 		center(x-76,187,152,("CURSED  /  " if id in r.CURSED else "")+r.RARITY[r.RANK[id]].to_upper(),10,tint)
-		var p=Vector2(x,148)
-		for j in 4:g.hud.draw_circle(p,41-j*7,Color(tint,0.055))
-		g.hud.draw_arc(p,36,0,TAU,40,Color(tint,0.65),1)
-		r.icon(g.hud,id,p,52)
+		var p=Vector2(x,143)
+		for j in 4:g.hud.draw_circle(p,34-j*6,Color(tint,0.055))
+		g.hud.draw_arc(p,32,0,TAU,40,Color(tint,0.65),1)
+		r.icon(g.hud,id,p,46)
+		center(x-87,278,174,g.bonds.preview(g,-1,-1,id),10,JADE)
 	center(0,320,640,"Press 1, 2 or 3 to keep one relic",12)
 
 func bag():
@@ -256,12 +259,14 @@ func bag():
 			Paper.text(b,110,y+18,item[1],14,Paper.RED)
 			Paper.text(b,289,y+18,("CURSED  /  " if id in r.CURSED else "")+r.RARITY[r.RANK[id]],11,Paper.TEAL)
 			Paper.text(b,110,y+38,item[2]+"   /   "+item[3],11,Paper.TEAL)
-			if id==r.MIRROR and r.mirror_used:Paper.text(b,511,y+18,"Spent",12,Paper.RED)
-			if id==r.FLASK:Paper.text(b,511,y+18,"%d / 5"%(r.kills%5),12,Paper.RED)
+			if (id==r.MIRROR and r.mirror_used) or (id==r.PHOENIX and r.phoenix_used):Paper.text(b,511,y+18,"Spent",12,Paper.RED)
+			if id==r.FLASK:
+				var interval=4 if g.bonds.on(g,g.bonds.HARVEST) else 5
+				Paper.text(b,511,y+18,"%d / %d"%[r.kills%interval,interval],12,Paper.RED)
 		else:
 			Paper.text(b,49,y+29,str(i+1),14,Paper.IVORY,46,HORIZONTAL_ALIGNMENT_CENTER)
 			Paper.text(b,110,y+27,"Find a treasure chest or defeat an elite patrol.",11,Paper.MUTED)
-	Paper.keys(b,[["B / Esc","Resume"],["F2","Music"],["F3","SFX"],["F4","VFX"]])
+	Paper.keys(b,[["B / Esc","Resume"],["Tab","Synergies"],["F2","Music"],["F3","SFX"],["F4","VFX"]])
 
 func journal():
 	if g.reactions.journal.opened:
@@ -336,6 +341,9 @@ func overlay(game):
 				return
 			"relic":
 				relic_pick()
+				return
+			"bonds":
+				g.bonds.draw(g)
 				return
 			"bag":
 				bag()
