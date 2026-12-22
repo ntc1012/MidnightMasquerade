@@ -5,7 +5,8 @@ const LIMIT=4
 const CHEST=Vector2(286,288)
 enum { BLOOD, HOURGLASS, TWIN, GLASS, GREED, BOOTS, HAMMER, FANG, FEATHER, LENS, RING, LANTERN, HORN, LYRE, SPARK, SCROLL, FLASK, PEARL, MIRROR, CANDLE }
 # Atlas cell, title, effect, condition or cost.
-const ITEMS=[
+const TEA=20
+var ITEMS=[
 	[16,"Blood Contract","+1 weapon damage","Lose 1 maximum HP"],
 	[175,"Broken Hourglass","Cut K cooldown by 2s","On a perfect dodge"],
 	[206,"Twin Core","25% to echo 40% damage","Reaction hits only"],

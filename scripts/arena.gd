@@ -18,7 +18,7 @@ var period=4.5
 var active=false
 
 func setup(g,room):
-	zone="" if room.kind in ["shop","treasure","boss"] else g.zone
+	zone="" if room.kind in ["shop","treasure","vault","boss"] else g.zone
 	elapsed=0
 	mode=""
 	remaining=0
@@ -79,7 +79,7 @@ func tick(g,dt):
 	delay=0.55 if zone=="roofs" else 0.8
 	if inside(pos):
 		if zone=="roofs":g.hero.velocity.y=-485
-		else:g.damage()
+		else:g.damage(false,0,"hazard")
 	if g.ended:return
 	for m in g.mobs.duplicate():
 		if m not in g.mobs or not inside(m.a.position):continue

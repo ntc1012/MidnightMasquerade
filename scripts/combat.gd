@@ -67,6 +67,7 @@ func deflect(g,direction):
 	if g.vfx.enabled:g.vfx.emit(g,g.vfx.PARRY,point,0.24,Vector2.ONE*108,Color.WHITE,g.face)
 	else:g.effect("perfect-parry-flash",point,1.25,1.75)
 	g.accent("parry","swap",-10,1.15)
+	if g.relics.TEA in g.relics.owned:g.cards.gain(15)
 	g.message("PARRY")
 	return true
 

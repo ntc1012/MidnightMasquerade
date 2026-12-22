@@ -1,4 +1,12 @@
-# Midnight Masquerade v0.22.0 | Three wardens
+# Midnight Masquerade v0.23.0 | Auntie Ba’s Stall
+
+Sau mỗi đêm thắng hoặc thua, quầy Auntie Ba tự mở. Bạn nhận 1 tem, thêm 1 tem khi đến phòng 5 và 9, thêm 2 tem khi thắng. Phím A/D lật sáu chương truyện. R chơi lại cùng seed, Enter hoặc N bắt đầu đêm mới. Nhấn H ở màn chọn vũ khí để trở lại quầy. Tiến độ lưu riêng trong `user://auntie23.json`.
+
+| Phím | Giá | Mở khóa vĩnh viễn |
+|---|---|---|
+| 1 | 1 tem | Tea Tin vào danh sách cổ vật có thể rơi. Khi mang theo, đỡ thành công cộng 15 năng lượng. |
+| 2 | 3 tem | Red Thread cho phép bật thế Swift bằng Q ở màn chọn vũ khí. Thời gian đánh thường và phản công ngắn hơn 18%, đòn kết thúc giảm tối đa 2 sát thương. |
+| 3 | 4 tem | Brass Key thay nhánh Insight ở phòng 5 bằng Hidden Vault. Thu đủ ba ấn để nhận 28 XP và chọn một cổ vật. |
 
 Phòng 4 gặp Executioner, phòng 8 gặp Necromancer. Cả hai đổi chuỗi đòn khi còn nửa máu. Phòng 9 gặp Madam Market với loạt đạn kẹp hai phía ở hồi III. Các phòng Elite và XP có thể gặp Cutpurse, Stormcaller hoặc Gravedigger. Mở T để đọc gợi ý trong trận.
 
@@ -40,7 +48,7 @@ Thẻ đòn đánh đổi màu hiệu ứng và chọn mẫu kiếm theo nguyên
 
 ## Cổ vật và rương báu
 
-Mỗi lượt mang tối đa 4 cổ vật trong bộ 20 món. Phòng 2 và 7 có nhánh Elite với toàn bộ địch được cường hóa. Chiến thắng mỗi nhánh này và màn mini-boss ở phòng 4 cho phép chọn một trong ba cổ vật. Ở phòng 5 có thể chọn Treasure, đến gần rương và nhấn E để nhận 20 EXP cùng một lượt chọn cổ vật. Nếu lên cấp, hãy chọn thẻ trước. Phím B mở túi cổ vật. Khi bắt đầu lượt mới, túi trở về trống.
+Mỗi lượt mang tối đa 4 cổ vật trong bộ 20 món ban đầu, thêm Tea Tin khi mở khóa. Phòng 2 và 7 có nhánh Elite với toàn bộ địch được cường hóa. Chiến thắng mỗi nhánh này và màn mini-boss ở phòng 4 cho phép chọn một trong ba cổ vật. Ở phòng 5 có thể chọn Treasure, đến gần rương và nhấn E để nhận 20 EXP cùng một lượt chọn cổ vật. Nếu lên cấp, hãy chọn thẻ trước. Phím B mở túi cổ vật. Khi bắt đầu lượt mới, túi trở về trống.
 
 Blood Contract tăng 1 sát thương vũ khí nhưng giảm 1 HP tối đa. Greedy Coin tăng 2 coin mỗi mạng nhưng giá cửa hàng tăng 25%, làm tròn lên. Twin Core có 25% cơ hội lặp lại 40% sát thương của một lần trúng từ phản ứng sau 0,22 giây, tối thiểu 1. Đòn lặp không tạo thêm phản ứng.
 
@@ -50,7 +58,7 @@ Full Ensemble phát ở chợ và cửa hàng, Thin Ocarina ở kênh đào và 
 
 ## Một đêm ở chợ
 
-Đi qua tám phòng rồi đấu Madam Market. Mỗi lượt có hai lần được chọn ghé Auntie Ba ở phòng 3 và 6. Phòng 4 và 8 có mini-boss. Dùng phím số để chọn lối. Biểu tượng săn màu hồng cho biết phòng săn hồi 1 HP, đồng vàng thưởng 9 coin, hai mũi tên thưởng 8 EXP. Quái thường cho 10 EXP và 3 coin, mini-boss cho 20 EXP và 5 coin. Trong shop, bấm 1–3 để mua, Enter để rời đi.
+Đi qua tám phòng rồi đấu Madam Market. Mỗi lượt có hai lần được chọn ghé Auntie Ba ở phòng 3 và 6. Phòng 4 và 8 có Executioner và Necromancer. Dùng phím số để chọn lối. Biểu tượng săn màu hồng cho biết phòng săn hồi 1 HP, đồng vàng thưởng 9 coin, hai mũi tên thưởng 8 EXP. Quái thường cho 10 EXP và 3 coin, mini-boss cho 20 EXP và 5 coin. Trong shop, bấm 1–3 để mua, Enter để rời đi.
 
 Cần 30 EXP cho lần lên cấp đầu tiên, sau đó mỗi mốc tăng 5 EXP. Khi lên cấp, thời gian dừng để chọn một trong ba thẻ. Thẻ cùng ô thay thế thẻ cũ. Nếu đủ EXP cho nhiều cấp, chọn lần lượt trước khi đi tiếp.
 

@@ -13,6 +13,7 @@ var layers=[]
 var mobs=[]
 var enemies=preload("res://scripts/enemies.gd").new()
 var champions=preload("res://scripts/champions.gd").new()
+var stall=preload("res://scripts/stall.gd").new()
 var arena=preload("res://scripts/arena.gd").new()
 var bolts=[]
 var clips=[]
@@ -142,6 +143,7 @@ func _ready():
 	lighting.setup(self)
 	actor.material=lighting.surface
 	book.start(self)
+	stall.start(self)
 	stage.scenery("market")
 	stage.song("looking-glass")
 	hero.visible=false
@@ -260,6 +262,13 @@ func _input(e):
 			AudioServer.set_bus_mute(0,muted)
 		stage.adjust(k)
 		return
+	if ended and stall.settled and (hp>0 or combat.death>=1):
+		if k in [KEY_1,KEY_2,KEY_3]:stall.buy(self,k-KEY_1)
+		if k in [KEY_A,KEY_D]:stall.read(k)
+		if k==KEY_ENTER:k=KEY_N
+		if k not in [KEY_N,KEY_R]:
+			hud.queue_redraw()
+			return
 	if emo.full and emo.banner>0:
 		if k in [KEY_ENTER,KEY_SPACE]:emo.banner=0
 		return
@@ -323,6 +332,7 @@ func try_attack():
 		combo=2
 		duration=combat.RIPOSTE_TIME[family()]
 	else:duration=[0.25,0.29,0.4][combo]*book.SPEED[family()]*(0.72 if emo.active==1 else 1.0)
+	if stall.swift:duration*=0.82
 	swing=duration
 	chain=duration+0.4
 	queued=0.0
@@ -343,7 +353,7 @@ func reset_timing():
 	buffer=0.0
 	air=2
 
-func damage(fall=false,incoming=0.0):
+func damage(fall=false,incoming=0.0,cause="battle"):
 	if ended:return
 	if dash>0 and not fall:
 		if not perfect and dash>=0.045:
@@ -395,12 +405,13 @@ func damage(fall=false,incoming=0.0):
 	if hp<=0:
 		ended=true
 		emo.banner=0
+		stall.finish(self,"fall" if fall else ("attack" if incoming!=0 else cause))
 
 func strike():
 	var origin=hero.position-Vector2(0,32)
 	var w=family()
 	var critical=empowered or combat.charged or combat.counter
-	var power=book.ATK[w][combo]+int(empowered)+(2 if emo.active==0 else 0)
+	var power=maxi(1,book.ATK[w][combo]-int(stall.swift and combo==2)*2)+int(empowered)+(2 if emo.active==0 else 0)
 	empowered=false
 	power+=book.bonus+relics.weapon(self,combat.charged)
 	if combat.charged:power+=book.ATK[w][0]+3
@@ -580,13 +591,16 @@ func enter(id):
 	var room=book.node()
 	layout=Routes.room(room.part)
 	arena.setup(self,room)
+	if room.kind=="vault":layout.ledges=[[4,7,3],[9,5,5],[15,7,3]]
 	if is_instance_valid(walkway):
 		walkway.name="Previous"
 		walkway.queue_free()
 	build_tiles()
 	hero.visible=true
 	tokens=layout.shards.duplicate() if room.kind=="hunt" else []
-	if room.kind=="boss":spawn_madam()
+	if room.kind=="vault":
+		tokens=[Vector2(174,194),Vector2(364,133),Vector2(504,196)]
+	elif room.kind=="boss":spawn_madam()
 	elif not book.stop and room.kind!="treasure":
 		for spawn in layout.foes:spawn_enemy(spawn[0],spawn[1])
 		if room.kind=="mini":spawn_enemy(0,510,true)
@@ -614,7 +628,7 @@ func enter(id):
 	stage.room_song(zone,room.kind)
 	framing.reset(self)
 	lighting.rebuild()
-	message(Routes.ZONES[zone].title.to_upper())
+	message("COLLECT ALL THREE SEALS" if room.kind=="vault" else Routes.ZONES[zone].title.to_upper())
 	queue_redraw()
 
 func spawn_madam():
@@ -865,6 +879,12 @@ func _physics_process(dt):
 			book.purse+=2
 			hp=mini(relics.max_hp(),hp+1)
 			tokens.erase(token)
+			if book.node().kind=="vault" and tokens.is_empty():
+				book.cleared=true
+				book.relic_due=true
+				book.gain(28)
+				if book.pending==0:book.finish_room()
+				return
 	if swing<=0:combat.counter=false
 	if swing>0 and swing<=duration*(1-combat.TIMING[family()]) and not hit:
 		hit=true

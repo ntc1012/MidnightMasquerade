@@ -82,6 +82,8 @@ func defeat(m):
 	g.cards.passive_kill(g)
 	if m.boss:
 		g.ended=true
+		g.emo.banner=0
+		g.stall.finish(g,"dawn")
 		g.play("win")
 		return
 	gain(20 if m.mini else 10)
@@ -142,7 +144,13 @@ func handle(k):
 		else:return false
 		return true
 	match panel:
+		"stall":
+			if k in [KEY_ESCAPE,KEY_H]:panel="weapon"
+			elif k in [KEY_A,KEY_D]:g.stall.read(k)
+			else:g.stall.buy(g,i)
 		"weapon":
+			if k==KEY_H and g.stall.runs>0:panel="stall"
+			if k==KEY_Q and g.stall.has(1):g.stall.swift=not g.stall.swift
 			if k==KEY_V:g.visual.switch_actor(g.actor)
 			if i>=0 and i<NAMES.size():
 				g.gear=i

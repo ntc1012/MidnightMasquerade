@@ -5,7 +5,7 @@ const FLASH=preload("res://art/onemore_cutin.png")
 const MIRROR=preload("res://art/mirror.png")
 const GOLD="ffd58a"
 const JADE="79f5d5"
-const REWARDS={"elite":["Elite patrol","Win a relic",4,"ff805f"],"treasure":["Treasure","Relic + 20 XP",0,GOLD],
+const REWARDS={"vault":["Hidden vault","3 seals / Relic + 28 XP",0,"deabff"],"elite":["Elite patrol","Win a relic",4,"ff805f"],"treasure":["Treasure","Relic + 20 XP",0,GOLD],
 	"coin":["Coin cache","+9 coins",5,GOLD],"xp":["Insight","+8 XP",1,JADE],"hunt":["Hunt","Restore 1 HP",3,"ff8f90"],"shop":["Auntie Ba","Spend coins",0,GOLD],"boss":["Madam Market","Final encounter",4,"ff819b"]}
 var g
 
@@ -44,7 +44,7 @@ func reward_mark(kind,p,r):
 	h.draw_circle(p,r,Color("231b34"))
 	h.draw_arc(p,r,0,TAU,32,c,1.3)
 	match kind:
-		"treasure":g.relics.icon(h,-1,p,1.72*r)
+		"vault","treasure":g.relics.icon(h,-1,p,1.72*r)
 		"elite":
 			g.hud.draw_texture_rect_region(preload("res://art/relics.png"),Rect2(p-Vector2.ONE*r*0.82,Vector2.ONE*r*1.64),Rect2(288,160,32,32))
 		"coin":
@@ -154,8 +154,9 @@ func pick():
 			backdrop("Choose your weapon","MIDNIGHT MASQUERADE     /     NIGHT %05d"%g.run_id)
 			hero_preview()
 			arsenal(b)
+			if g.stall.has(1):center(0,300,640,"Q    "+("Swift   /   18% shorter swings, up to -2 finisher damage" if g.stall.swift else "Standard   /   Switch to Swift stance"),11,JADE)
 			center(0,320,640,"1–5   Choose for this run      /      F   Parry a rush or shot      J   Counter",12)
-			center(0,346,640,("V   Change hero      /      " if g.visual.outfits.size()>1 else "")+g.visual.credit(),10,GOLD)
+			center(0,346,640,("H   Auntie Ba      /      " if g.stall.runs>0 else "")+("V   Change hero      /      " if g.visual.outfits.size()>1 else "")+g.visual.credit(),10,GOLD)
 		"level":
 			backdrop("Choose an element","LEVEL %d     /     %d PICK%s LEFT"%[b.level,b.pending,"S" if b.pending>1 else ""])
 			for i in 3:
@@ -199,7 +200,7 @@ func pick():
 				if room.kind in ["shop","boss"]:
 					g.hud.draw_texture_rect_region(PORTRAITS,Rect2(x-32,114,64,80),Rect2(128 if room.kind=="shop" else 384,0,128,160))
 				else:reward_mark(room.reward,Vector2(x,152),25.0)
-				if room.kind not in ["shop","treasure","boss"]:
+				if room.kind not in ["shop","treasure","vault","boss"]:
 					center(x-92,187,184,g.arena.NAMES[room.zone],10,JADE)
 			var deal=b.pact()
 			if not deal.is_empty():
@@ -311,6 +312,9 @@ func overlay(game):
 	var b=g.book
 	var e=g.emo
 	var a=g.cards
+	if b.panel=="stall" or (g.ended and g.stall.settled and (g.hp>0 or g.combat.death>=1)):
+		g.stall.draw(g)
+		return
 	if not e.full or e.banner<=0:
 		match b.panel:
 			"weapon","level","route":
@@ -409,7 +413,8 @@ func overlay(game):
 		center(218,20,202,"MADAM MARKET",11,GOLD)
 		g.rect(227,27,184*g.mobs[0].hp/120.0,5,"ff5d7b")
 	elif g.notice_t>0:center(196,29,238,g.notice,12,GOLD)
-	if g.arena.zone!="" and g.arena.elapsed<3.0:
+	if b.node().kind=="vault":center(0,309,640,"SEALS    %d / 3"%(3-g.tokens.size()),12,GOLD)
+	if g.arena.zone!="" and g.arena.elapsed<3.0 and g.combat.reply<=0:
 		center(0,311,640,g.arena.NOTES[g.arena.zone],11,GOLD)
 	if e.active>=0:
 		g.rect(6,58,140,20,"120e20ed")
