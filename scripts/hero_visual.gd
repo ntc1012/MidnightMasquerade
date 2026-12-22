@@ -66,7 +66,8 @@ func display(g,row,step):
 		restore(s)
 		s.texture=blades.sheet(g,texture,g.gear)
 		s.frame=adventurer_pose(g,row,step)
-		if row==0 and cast_time<=0:s.frame=38+int(g.time*6)%4
+		if g.combat.guarding():s.frame=[53,48,54][g.gear]
+		elif row==0 and cast_time<=0:s.frame=38+int(g.time*6)%4
 		return
 	if adventurer and not action and s.texture!=texture:s.texture=texture
 	var shooting=g.gear==3
@@ -89,7 +90,8 @@ func display(g,row,step):
 		s.vframes=4 if shooting else 10
 	if shooting:
 		# The string is still drawn on 6 / 12. The arrow leaves on 7 / 13.
-		if ready:s.frame=9 if row in [2,3] else 0
+		if g.combat.guarding():s.frame=4
+		elif ready:s.frame=9 if row in [2,3] else 0
 		elif g.combat.holding:s.frame=mini(6,1+int(6*g.combat.charge/g.combat.CHARGE_TIME))
 		elif g.combat.aerial:s.frame=[9,10,11,12,12,13,13,14,14,14,14,14,14,14,14][step]
 		elif g.combat.charged:s.frame=6 if step<5 else (7 if step<8 else 8)

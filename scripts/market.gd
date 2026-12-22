@@ -288,6 +288,7 @@ func _input(e):
 					if not vfx.magic.passive(self,1,hero.position-Vector2(0,26)):effect("frost-armor",hero.position,1.25,2.5)
 				elif vfx.enabled:vfx.emit(self,vfx.DASH,hero.position-Vector2(0,30),0.19,Vector2(128,70),stage.weapon_color(),face)
 				else:fx(0,hero.position-Vector2(0,26),-face)
+		KEY_F:combat.brace(self)
 		KEY_L:combat.start_charge(self)
 		KEY_U:cards.cast(self,true)
 		KEY_DOWN:combat.dive(self)
@@ -301,19 +302,24 @@ func _input(e):
 		KEY_K:cards.cast(self,false)
 
 func try_attack():
-	if swing>0 or hurt>0 or dash>0 or queued<=0 or combat.diving or combat.holding:return
+	if combat.guarding() or swing>0 or hurt>0 or dash>0 or queued<=0 or combat.diving or combat.holding:return
 	combo=(combo+1)%3 if chain>0 else 0
 	combat.charged=false
 	combat.aerial=not hero.is_on_floor() and hero.position.y<287
 	if combat.aerial:
-		if combat.air_hits>=3:
+		if combat.air_hits>=3 and combat.reply<=0:
 			chain=0
 			queued=0
 			return
 		combo=combat.air_hits
 		combat.air_hits+=1
 		hero.velocity.y=minf(hero.velocity.y,-80 if combo<2 else 0)
-	duration=[0.25,0.29,0.4][combo]*book.SPEED[family()]*(0.72 if emo.active==1 else 1.0)
+	combat.counter=combat.reply>0
+	if combat.counter:
+		combat.reply=0
+		combo=2
+		duration=combat.RIPOSTE_TIME[family()]
+	else:duration=[0.25,0.29,0.4][combo]*book.SPEED[family()]*(0.72 if emo.active==1 else 1.0)
 	swing=duration
 	chain=duration+0.4
 	queued=0.0
@@ -334,7 +340,7 @@ func reset_timing():
 	buffer=0.0
 	air=2
 
-func damage(fall=false):
+func damage(fall=false,incoming=0.0):
 	if ended:return
 	if dash>0 and not fall:
 		if not perfect and dash>=0.045:
@@ -352,6 +358,7 @@ func damage(fall=false):
 			emo.event(self,1)
 		return
 	if inv>0 and not fall:return
+	if not fall and combat.deflect(self,incoming):return
 	if not fall and (cards.shields>0 or not reactions.twilight.wards.is_empty()):
 		if not reactions.twilight.absorb(self):cards.shields-=1
 		inv=0.55
@@ -389,7 +396,7 @@ func damage(fall=false):
 func strike():
 	var origin=hero.position-Vector2(0,32)
 	var w=family()
-	var critical=empowered or combat.charged
+	var critical=empowered or combat.charged or combat.counter
 	var power=book.ATK[w][combo]+int(empowered)+(2 if emo.active==0 else 0)
 	empowered=false
 	power+=book.bonus+relics.weapon(self,combat.charged)
@@ -399,6 +406,10 @@ func strike():
 		power+=2
 		message("ONE MORE!")
 	var reach=book.REACH[w] + (15 if combo==2 else 0)
+	if combat.counter:
+		if w==0:reach+=32
+		if w==2:lock=0
+		if w==4:power+=2
 	play("ring%d"%w,-13 if critical else -18)
 	if w==3:
 		combat.shoot(self,origin,power,critical)
@@ -432,7 +443,7 @@ func strike():
 		if w==4:
 			knock=face*55 if combo==2 or combat.charged else 0
 		var extra=2 if w==4 and m.guard<=0 else 0
-		harm(m,power+extra,knock,combo==2 or w==1 or combat.charged,critical,true,{"attack":swing_hits})
+		harm(m,power+extra,knock,combo==2 or w==1 or combat.charged,critical,true,{"attack":swing_hits,"cleave":combat.counter and w==1})
 
 
 func harm(m,power,push,heavy,critical=false,melee=false,source={}):
@@ -445,6 +456,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		if relics.LENS in relics.owned and (m.elite or m.boss):power+=1
 		if cards.slots[0]==7:push=0
 	var guard_damage=2 if heavy else 1
+	if source.get("cleave",false):guard_damage+=2
 	if heavy and melee and relics.HAMMER in relics.owned:guard_damage+=1
 	var reaction_push=reaction_guard>=0
 	if melee or slot>=0:
@@ -544,6 +556,7 @@ func enter(id):
 	cards.room_start()
 	reactions.reset()
 	combat.reset()
+	actor.position.x=0
 	vfx.reset()
 	visual.cast_time=0
 	for m in mobs:m.a.queue_free()
@@ -683,7 +696,7 @@ func update_mobs(dt):
 		bolt[0]+=bolt[1]*dt
 		bolt[2]-=dt
 		if bolt[0].distance_to(hero.position-Vector2(0,28))<19:
-			damage()
+			damage(false,-bolt[1].x)
 			bolts.erase(bolt)
 		elif bolt[2]<=0:bolts.erase(bolt)
 
@@ -757,11 +770,11 @@ func _physics_process(dt):
 	if combat.diving:hero.velocity=Vector2(0,660)
 	elif dash>0:hero.velocity=Vector2(510*face,0)
 	else:
-		if axis and swing<=0:face=signi(axis)
+		if axis and swing<=0 and not combat.guarding():face=signi(axis)
 		var speed=216.0 if relics.BOOTS in relics.owned else 180.0
 		if cards.slots[1]==2:speed*=1.30 if cards.evolved(1) else 1.18
 		if emo.active==2:speed*=0.78
-		hero.velocity.x=move_toward(clampf(hero.velocity.x,-speed,speed),axis*(45 if combat.holding else (85 if swing>0 else speed)),1700*dt)
+		hero.velocity.x=move_toward(clampf(hero.velocity.x,-speed,speed),axis*(0 if combat.guarding() else (45 if combat.holding else (85 if swing>0 else speed))),1700*dt)
 		var gravity=450 if combat.aerial and swing>0 and hero.velocity.y>=-80 else 830
 		hero.velocity.y=minf(475,hero.velocity.y+gravity*dt)
 		if buffer>0 and air==0 and reactions.twilight.can_jump(self):
@@ -821,6 +834,7 @@ func _physics_process(dt):
 			book.purse+=2
 			hp=mini(relics.max_hp(),hp+1)
 			tokens.erase(token)
+	if swing<=0:combat.counter=false
 	if swing>0 and swing<=duration*(1-combat.TIMING[family()]) and not hit:
 		hit=true
 		strike()
@@ -836,6 +850,9 @@ func _physics_process(dt):
 	elif combat.diving:
 		row=9
 		frame=6
+	elif combat.guarding():
+		row=5
+		frame=3
 	elif combat.holding:
 		row=9
 		frame=int(3*combat.charge/combat.CHARGE_TIME)
@@ -875,7 +892,7 @@ func weather():
 	for i in range(floori(stroll/190)-1,ceili((stroll+800)/190)+1):
 		var phase=time*speed+i*0.73
 		var at=Vector2(i*190+sin(phase)*25,height+sin(phase*0.7)*22)
-		if vfx.quality==2:layer.frame(self,area+5,at-Vector2(0,48),Vector2(295,146),pingpong(phase*0.48,1.0),0.19)
+		if vfx.quality==2:layer.frame(self,area+5,at-Vector2(0,48),Vector2(295,146),pingpong(phase*0.48,1.0),0.10 if area==0 else 0.19)
 		layer.frame(self,area,at,Vector2(217,165),pingpong(phase,1.0),0.42)
 	if area==1:
 		for i in (46 if vfx.quality==2 else 18):
@@ -909,7 +926,8 @@ func _draw():
 		reactions.draw(self)
 	vfx.foes.draw(self)
 	for b in bolts:
-		draw_circle(b[0],7,Color("ff314b"))
+		draw_circle(b[0],8,Color("75fff4") if b[1].x!=0 else Color("ff314b"))
+		draw_circle(b[0],6,Color("9b2252"))
 		draw_circle(b[0],4,Color("fff6c0"))
 	var labels=[]
 	var ordered=mobs.duplicate()

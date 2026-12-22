@@ -3,6 +3,17 @@ extends RefCounted
 const CHARGE_TIME=0.72
 const PITCH=[1.0,0.68,1.48,1.26,0.82,1.13,0.75,1.33]
 const TIMING=[0.26,0.39,0.22,0.45,0.27,0.31,0.36,0.29]
+const PARRY=0.15
+const RECOVER=0.13
+const COOLDOWN=0.85
+const REPLY=0.8
+const COUNTERS=["Flash cut","Guard cleave","Slipstream","Shooting star","Iron drive"]
+const RIPOSTE_TIME=[0.19,0.43,0.26,0.32,0.29]
+var recovery=0.0
+var parry=0.0
+var cooldown=0.0
+var reply=0.0
+var counter=false
 var holding=false
 var charge=0.0
 var charged=false
@@ -31,7 +42,39 @@ func impact(g,melee,heavy,critical,cracked):
 		break_at_tick=tick
 		g.accent("break","land",-11,0.93)
 
+func guarding():
+	return recovery>0
+
+func brace(g):
+	if reply>0 or cooldown>0 or g.hurt>0 or g.dash>0 or g.swing>0 or diving or holding or g.inv>0:return
+	parry=PARRY
+	recovery=PARRY+RECOVER
+	cooldown=COOLDOWN
+	reply=0
+	g.queued=0
+	g.chain=0
+	g.play("swing",-17,1.6)
+
+func deflect(g,direction):
+	if parry<=0 or direction==0 or signf(direction)!=g.face:return false
+	parry=0
+	recovery=0
+	reply=REPLY
+	g.inv=0.28
+	g.hit_stop(5)
+	g.shake=maxf(2,g.shake)
+	var point=g.hero.position+Vector2(g.face*26,-31)
+	if g.vfx.enabled:g.vfx.emit(g,g.vfx.PARRY,point,0.24,Vector2.ONE*108,Color.WHITE,g.face)
+	else:g.effect("perfect-parry-flash",point,1.25,1.75)
+	g.accent("parry","swap",-10,1.15)
+	g.message("PARRY")
+	return true
+
 func cancel():
+	recovery=0
+	parry=0
+	reply=0
+	counter=false
 	holding=false
 	charge=0.0
 	charged=false
@@ -40,6 +83,7 @@ func cancel():
 
 func reset():
 	cancel()
+	cooldown=0
 	air_hits=0
 	shock=0
 	dive_recovery=0
@@ -47,7 +91,7 @@ func reset():
 	arrows.clear()
 
 func start_charge(g):
-	if g.swing>0 or diving or g.hurt>0 or g.dash>0 or not g.hero.is_on_floor():return
+	if reply>0 or guarding() or g.swing>0 or diving or g.hurt>0 or g.dash>0 or not g.hero.is_on_floor():return
 	holding=true
 	charge=0
 	g.queued=0
@@ -68,7 +112,7 @@ func release(g):
 		g.play("fall",-13,0.83)
 
 func dive(g):
-	if g.hero.is_on_floor() or diving or g.hurt>0 or g.dash>0:return
+	if guarding() or g.hero.is_on_floor() or diving or g.hurt>0 or g.dash>0:return
 	cancel()
 	diving=true
 	g.swing=0
@@ -99,12 +143,12 @@ func shoot(g,origin,power,crit):
 	var offset=36 if g.visual.adventurer and g.visual.bow else 18
 	var nock=origin-Vector2(0,6 if aerial else 4)
 	arrows.append({"born":g.time,"at":nock+Vector2(g.face*offset,0),"previous":nock,
-		"dir":g.face,"left":g.book.REACH[3]-offset,"power":power,
+		"speed":880 if counter else 580,"dir":g.face,"left":g.book.REACH[3]-offset,"power":power,
 		"crit":crit,"pierce":pierce,"seen":[],"tone":g.stage.weapon_color()})
 
 func advance_arrows(g,dt):
 	for arrow in arrows.duplicate():
-		var travel=minf(arrow.left,dt*580)
+		var travel=minf(arrow.left,dt*arrow.speed)
 		# Sweep from the body on release so point-blank targets still count.
 		var start=arrow.previous
 		arrow.at.x+=arrow.dir*travel
@@ -125,6 +169,10 @@ func advance_arrows(g,dt):
 		if arrow.left<=0:arrows.erase(arrow)
 
 func tick(g,dt):
+	recovery=maxf(0,recovery-dt)
+	parry=maxf(0,parry-dt)
+	cooldown=maxf(0,cooldown-dt)
+	reply=maxf(0,reply-dt)
 	if holding:
 		if not g.hero.is_on_floor():cancel()
 		elif charge<CHARGE_TIME:
@@ -156,6 +204,14 @@ func draw(c,g):
 	var mid=g.hero.position-Vector2(0,32)
 	var gold=Color("ffce69")
 	var tone=Color(g.emo.tone())
+	if parry>0 or reply>0:
+		var shield=Color("80fff1") if parry>0 else gold
+		var angle=0 if g.face>0 else PI
+		var radius=33 if parry>0 else 38
+		c.draw_arc(mid,radius,angle-1.12,angle+1.12,16,Color(shield,0.38),6)
+		c.draw_arc(mid,radius,angle-1.12,angle+1.12,16,shield,2)
+		var center=mid+Vector2(g.face*radius,0)
+		c.draw_colored_polygon(PackedVector2Array([center+Vector2(0,-7),center+Vector2(4,0),center+Vector2(0,7),center-Vector2(4,0)]),shield)
 	if holding:
 		var ratio=charge/CHARGE_TIME
 		c.draw_arc(mid,32,-PI/2,TAU*ratio-PI/2,36,gold if ratio>=1 else tone,2)
@@ -225,15 +281,27 @@ func resonance(w):
 func pose(g):
 	var scale_x=1.0
 	var lean=0.0
+	g.actor.position.x=0
 	if g.hurt>0:lean=-0.21*g.hurt/0.17
 	elif g.dash>0:scale_x=1.14
+	elif guarding():
+		lean=-0.13
+		scale_x=1.08
 	elif diving:scale_x=0.88
 	elif holding:
 		lean=-0.14*charge/CHARGE_TIME
 		scale_x=1.06
 	elif g.swing>0:
 		var phase=1-g.swing/g.duration
-		lean=[0.09,0.23,0.08,0.26,0.16,0.18,0.13,0.06][g.family()]*sin(PI*phase)
+		var w=g.family()
+		var k=TIMING[w]
+		var wind=sin(PI*minf(phase/k,1.0))
+		var thrust=smoothstep(k*0.52,k,phase)*(1-smoothstep(k,1.0,phase))
+		var weight=1.35 if charged or counter else (1.16 if g.combo==2 else 1.0)
+		var stride=[6,8,5,-4,9][w]*thrust-[2,5,2,0,4][w]*wind
+		g.actor.position.x=round(stride*weight)*g.face
+		lean=([0.09,0.18,0.08,-0.10,0.14][w]*thrust-0.09*wind)*weight
+		scale_x=1+0.035*wind-0.025*thrust
 		if aerial:lean+=0.12*sin(TAU*phase)
 	elif not g.hero.is_on_floor():scale_x=1.0-0.07*minf(1,absf(g.hero.velocity.y)/313)
 	elif g.landed>0:scale_x=1+0.13*sin(PI*g.landed/0.13)

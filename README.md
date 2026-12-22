@@ -1,4 +1,14 @@
-# Midnight Masquerade v0.19.0.5 | VFX quality
+# Midnight Masquerade v0.20.0 | Parry & riposte
+
+Quay về phía đòn lao hoặc đạn viền xanh, nhấn **F** trong 0,15 giây trước va chạm. Nhấn **J** trong 0,8 giây sau khi đỡ thành công để phản công. Đòn vùng đỏ, đòn từ sau lưng và sát thương do ngã xuyên thế đỡ. Đỡ hụt có 0,13 giây hồi thế. Phím F hồi sau 0,85 giây. Khi còn cơ hội phản công, nhấn J hoặc đợi cơ hội đó hết trước khi đỡ tiếp.
+
+| Vũ khí | Phản công |
+|---|---|
+| Short Sword | Flash Cut ra đòn trong 0,19 giây, thêm 32 đơn vị tầm chém so với đòn kết combo. |
+| Greatsword | Guard Cleave quét hai phía, tăng 2 sát thương giáp. |
+| Twin Blades | Slipstream đánh hai lần và làm mới né khi tung đòn. |
+| Longbow | Shooting Star bắn xuyên với tốc độ 880 thay vì 580 đơn vị/giây. |
+| Iron Fists | Iron Drive đẩy lùi và thêm 2 sát thương, cộng dồn với thưởng khi đối thủ hết giáp. |
 
 **F6** đổi Full → Medium → Lite. Lite tắt thời tiết và sóng biến dạng, giảm đèn và ưu tiên phản ứng khi có nhiều hiệu ứng cùng lúc. Cảnh báo đòn đánh luôn hiện.
 
@@ -111,6 +121,7 @@ Sau khống chế cứng, địch miễn khống chế 2,5 giây và nhận thê
 | I rồi Tab | Chuyển giữa cảm xúc và 28 phản ứng. Dùng phím mũi tên hoặc WASD để chọn, I hoặc Esc để đóng |
 | B, E | Xem cổ vật, mở rương ở gần |
 | F2, F3 | Chỉnh riêng nhạc nền và hiệu ứng theo nấc 25%, từ 0% quay về 100% |
+| F | Đỡ đòn trực diện, J để phản công |
 | F4 | Đổi VFX Eteru và Classic |
 | F6 | Full / Medium / Lite |
 | M, R, N | Âm thanh, chơi lại seed, lượt mới |

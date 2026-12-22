@@ -159,7 +159,8 @@ func _draw():
 	var active=game.swing>0
 	var p=clampf(1.0-game.swing/game.duration,0,1)
 	var angle=0.64+0.04*sin(game.time*5)
-	if game.combat.diving:angle=1.52
+	if game.combat.guarding():angle=-1.18
+	elif game.combat.diving:angle=1.52
 	elif game.combat.holding:angle=-2.15+0.05*sin(game.time*26)
 	elif active:angle=game.combat.angle(w,p,game.combo)
 	elif game.dash>0:angle=2.96
@@ -267,7 +268,7 @@ func emblem(c,w,at,angle,size,el,color,base=Transform2D.IDENTITY):
 
 func overlay():
 	ui.overlay(game)
-	if vfx_hint>0:
+	if vfx_hint>0 and game.combat.reply<=0:
 		game.rect(182,278,276,22,"130e23f7")
 		ui.center(182,293,276,"F4   "+("Eteru" if game.vfx.enabled else "Classic")+"      /      F6   "+game.vfx.LEVELS[game.vfx.quality],11,ui.JADE)
 	if audio_hint>0:

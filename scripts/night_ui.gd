@@ -142,6 +142,7 @@ func arsenal(b):
 		center(x,219,116,b.NAMES[i],13,tint)
 		center(x,243,116,traits[i],11)
 		center(x,262,116,cues[i],10,"b7aaca")
+		center(x,278,116,g.combat.COUNTERS[i],10,GOLD)
 
 func pick():
 	var b=g.book
@@ -153,7 +154,7 @@ func pick():
 			backdrop("Choose your weapon","MIDNIGHT MASQUERADE     /     NIGHT %05d"%g.run_id)
 			hero_preview()
 			arsenal(b)
-			center(0,320,640,"Press 1 to 5     /     This weapon stays with you for the whole night",12)
+			center(0,320,640,"1–5   Choose for this run      /      F   Parry a rush or shot      J   Counter",12)
 			center(0,346,640,("V   Change hero      /      " if g.visual.outfits.size()>1 else "")+g.visual.credit(),10,GOLD)
 		"level":
 			backdrop("Choose an element","LEVEL %d     /     %d PICK%s LEFT"%[b.level,b.pending,"S" if b.pending>1 else ""])
@@ -404,9 +405,16 @@ func overlay(game):
 				g.rect(6,58,234,20,"120e20ed")
 				text(13,72,e.HINTS[i],10,e.TONES[i])
 				break
+	if g.combat.reply>0:
+		g.rect(240,298,160,22,"100d21ed")
+		center(240,312,160,"J   "+g.combat.COUNTERS[g.gear].to_upper(),11,GOLD)
+		g.rect(240,317,160*g.combat.reply/g.combat.REPLY,2,GOLD)
+	elif g.combat.cooldown>0:
+		g.rect(290,319,60,3,"302d43")
+		g.rect(290,319,60*(1-g.combat.cooldown/g.combat.COOLDOWN),3,JADE)
 	g.rect(0,326,640,34,"0d0a19ef")
 	var jumps=3 if r.unlocked(g,r.SKY) and not g.layout.get("no_extra_jump",false) else 2
-	center(0,339,640,"A D   Move      Space   Jump ×%d      Shift   Dodge      J   Combo      L   Charge      S + J   Slam      K   Skill      U   Ultimate"%jumps,10)
+	center(0,339,640,"AD  Move    Space  Jump ×%d    Shift  Dodge    F  Parry    J  Combo    L  Charge    S+J  Slam    K  Skill    U  Ult"%jumps,10)
 	center(0,353,640,b.NAMES[g.gear]+"      /      Tab   Map    B   Relics    I   Journal    T   Foes    M   Audio    R   Retry    N   New",10,JADE)
 	if e.banner>0 and e.active>=0:
 		var i=e.active

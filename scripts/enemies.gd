@@ -181,7 +181,7 @@ func tick(g,m,dt):
 	elif m.state==2:
 		if m.pattern in RUNS:
 			a.position.x+=m.dir*m.speed*dt
-			if distance<(48 if m.pattern=="jab" else 34) and absf(d.y)<39:g.damage()
+			if distance<(48 if m.pattern=="jab" else 34) and absf(d.y)<39:g.damage(false,-m.dir)
 		if m.wait<=0:
 			m.state=0
 			m.cd=0.7 if m.trait==0 or m.mini else (1.55 if m.pattern=="press" else 1.15)
@@ -227,6 +227,7 @@ func mark(c,m,labels):
 	if m.state!=1:return
 	var progress=clampf(1-m.wait/m.wind,0,1)
 	var alert=Color("ffb75e") if progress<0.72 else Color("ff4062")
+	if m.pattern in RUNS or m.pattern in SHOTS:alert=Color("82fbed") if progress>=0.72 else Color("6eaadb")
 	c.draw_arc(at,38,-PI/2,TAU*progress-PI/2,28,alert,2)
 	for box in m.zones:
 		c.draw_rect(box,Color(alert,0.12+0.22*progress))

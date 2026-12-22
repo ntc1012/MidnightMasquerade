@@ -31,6 +31,7 @@ func setup(g):
 	magic.setup()
 	magic.switch(enabled)
 	set_quality(g,g.get_tree().get_meta("night_quality",2))
+	g.stage.vfx_hint=0
 
 func reset():
 	foes.reset(enabled)
@@ -84,6 +85,9 @@ func swing(g,reach):
 	var angle=-0.84*side if row in [SWORD,HEAVY] else 0.0
 	var size=Vector2(extent,extent*0.8*side)
 	if row==PUNCH:size.y=extent*0.85
+	if g.combat.counter:
+		tone=tone.lerp(Color("ffdc78"),0.72)
+		if weapon==1:emit(g,HEAVY,Vector2(2*g.hero.position.x-point.x,point.y),duration,size,Color(tone,0.68),-g.face,-angle,true)
 	var opacity=0.64 if baked else 0.9
 	emit(g,row,point,duration,size,Color(tone,opacity+0.1*int(power)),g.face,angle,true)
 
