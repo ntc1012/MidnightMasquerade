@@ -320,6 +320,9 @@ func overlay(game):
 		return
 	if not e.full or e.banner<=0:
 		match b.panel:
+			"mastery":
+				g.mastery.pick(self,g)
+				return
 			"weapon","level","route":
 				pick()
 				return
@@ -438,7 +441,7 @@ func overlay(game):
 	g.rect(0,326,640,34,"0d0a19ef")
 	var jumps=3 if r.unlocked(g,r.SKY) and not g.layout.get("no_extra_jump",false) else 2
 	center(0,339,640,"AD  Move    Space  Jump ×%d    Shift  Dodge    F  Parry    J  Combo    L  Charge    S+J  Slam    K  Skill    U  Ult"%jumps,10)
-	center(0,353,640,b.NAMES[g.gear]+"      /      Tab   Map    B   Relics    I   Journal    T   Foes    M   Audio    R   Retry    N   New",10,JADE)
+	center(0,353,640,(g.mastery.chosen() if g.mastery.branch>=0 else b.NAMES[g.gear])+"      /      Tab   Map    B   Relics    I   Journal    T   Foes    M   Audio    R   Retry    N   New",10,JADE)
 	if e.banner>0 and e.active>=0:
 		var i=e.active
 		if e.full:

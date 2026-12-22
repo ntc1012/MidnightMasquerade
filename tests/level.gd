@@ -35,6 +35,10 @@ func run():
 		assert(g.cards.slots[first[0]]==-1)
 		b.handle(KEY_1)
 		assert(g.cards.slots[first[0]]==first[1])
+		if n==1:
+			assert(b.panel=="mastery")
+			b.handle(KEY_1)
+			assert(g.mastery.branch==g.mastery.SUNDER)
 	assert(b.panel=="" and b.pending==0 and g.gear==1)
 	print("PASS frozen level queue and three consecutive picks")
 	# Keep the legacy AnimatedSprite2D assertions for Classic mode.

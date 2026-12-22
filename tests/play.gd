@@ -11,7 +11,7 @@ func run():
 		for step in 1000:
 			assert(g.family()==weapon)
 			if g.ended:break
-			if b.panel=="level":b.handle(KEY_1)
+			if b.panel in ["level","mastery"]:b.handle(KEY_1)
 			elif b.panel=="relic":b.handle(KEY_1)
 			elif b.panel=="shop":
 				shops+=1

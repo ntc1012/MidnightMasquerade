@@ -32,7 +32,7 @@ func run():
 			if d!=3:
 				for m in g.mobs:assert(m.elite and m.trait>=0)
 			for m in g.mobs.duplicate():g.harm(m,200,0,false)
-		while b.panel=="level":b.handle(KEY_1)
+		while b.panel in ["level","mastery"]:b.handle(KEY_1)
 		assert(b.panel=="relic" and r.offers.size()==3)
 		for id in r.offers:
 			assert(id not in r.owned and r.offers.count(id)==1)

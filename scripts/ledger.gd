@@ -131,6 +131,13 @@ func buy(i):
 		status="Purchased "+STOCK[i]
 		g.play("swap")
 
+func resume_rewards():
+	if pending>0:offer()
+	elif cleared:finish_room()
+	else:
+		panel=""
+		g.effect("level-up",g.hero.position,1.1,1.8)
+
 func handle(k):
 	if g.ended:return false
 	var i=k-KEY_1
@@ -164,12 +171,13 @@ func handle(k):
 					g.message(g.cards.ELEMENT[choices[i][1]].to_upper()+"  II")
 					g.play("swap")
 				pending-=1
-				if pending>0:offer()
-				else:
-					if cleared:finish_room()
-					else:
-						panel=""
-						g.effect("level-up",g.hero.position,1.1,1.8)
+				if level-pending==3 and g.mastery.branch<0:panel="mastery"
+				else:resume_rewards()
+		"mastery":
+			if i in [0,1]:
+				g.mastery.branch=g.gear*2+i
+				g.play("swap")
+				resume_rewards()
 		"relic":
 			if g.relics.take(g,i):panel="route"
 		"bag":

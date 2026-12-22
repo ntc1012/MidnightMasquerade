@@ -1,4 +1,6 @@
-# Midnight Masquerade v0.24.0 | Relic tiers & night report
+# Midnight Masquerade v0.24.1 | Weapon mastery
+
+Sau khi nhận thẻ cấp 3, chọn 1 trong 2 nhánh cho vũ khí hiện tại. Nhánh giữ đến hết lượt. Kiếm ngắn chọn tốc độ hoặc phản đòn, đại kiếm phá giáp hoặc sóng xung kích, song đao chí mạng hoặc chảy máu, cung xuyên hoặc tỏa ba tên, quyền liên hoàn hoặc hất tung. Ba tên cùng loạt chỉ trúng mỗi mục tiêu một lần.
 
 Nhấn Tab tại quầy sau trận để xem sát thương, tám nguyên tố, phản ứng phổ biến nhất, đỡ và né chuẩn, bộ trang bị và kỷ lục. Đòn trực tiếp tính theo nguyên tố của ô kích hoạt, gồm thưởng phản ứng trên đòn đó. Sát thương còn lại không gắn nguyên tố nằm ở Other. 40 cổ vật chia bốn độ hiếm, nhãn CURSED chỉ món có đánh đổi. Tea Tin vẫn cần mở khóa.
 

@@ -47,8 +47,8 @@ func guarding():
 
 func brace(g):
 	if reply>0 or cooldown>0 or g.hurt>0 or g.dash>0 or g.swing>0 or diving or holding or g.inv>0:return
-	parry=PARRY
-	recovery=PARRY+RECOVER
+	parry=PARRY+(0.05 if g.mastery.branch==g.mastery.RIPOSTE else 0)
+	recovery=parry+RECOVER
 	cooldown=COOLDOWN
 	reply=0
 	g.queued=0
@@ -142,32 +142,42 @@ func land(g):
 			g.harm(m,3+g.book.bonus,signf(d.x)*32,true,false,true,{"attack":slam_hits})
 
 func shoot(g,origin,power,crit):
-	var pierce=charged or g.combo==2
+	var pierce=charged or g.combo==2 or g.mastery.branch==g.mastery.PIERCE
 	var offset=36 if g.visual.adventurer and g.visual.bow else 18
 	var nock=origin-Vector2(0,6 if aerial else 4)
 	arrows.append({"born":g.time,"at":nock+Vector2(g.face*offset,0),"previous":nock,
-		"element":g.cards.slots[0],"speed":880 if counter else 580,"dir":g.face,"left":g.book.REACH[3]-offset,"power":power,
+		"slope":0.0,"element":g.cards.slots[0],"speed":880 if counter else 580,"dir":g.face,"left":g.book.REACH[3]-offset,"power":power,
 		"crit":crit,"pierce":pierce,"seen":[],"tone":g.stage.weapon_color()})
+
+	if g.mastery.branch==g.mastery.FAN:
+		var main=arrows.back()
+		for slope in [-0.31,0.31]:
+			var side=main.duplicate()
+			side.slope=slope
+			side.power=ceili(power*0.5)
+			side.pierce=false
+			arrows.append(side)
 
 func advance_arrows(g,dt):
 	for arrow in arrows.duplicate():
 		var travel=minf(arrow.left,dt*arrow.speed)
 		# Sweep from the body on release so point-blank targets still count.
 		var start=arrow.previous
-		arrow.at.x+=arrow.dir*travel
+		arrow.at+=Vector2(arrow.dir,arrow.slope)*travel
 		g.arena.touch(g,arrow.get("element",-1),arrow.at,12)
 		arrow.previous=arrow.at
 		arrow.left-=travel
 		var contacts=[]
 		for m in g.mobs:
 			var gap=m.a.position-start
-			if absf(gap.y-14)>34 or gap.x*arrow.dir < -14 or gap.x*arrow.dir>absf(arrow.at.x-start.x)+14:continue
+			if absf(gap.y-14-gap.x*arrow.dir*arrow.slope)>34 or gap.x*arrow.dir < -14 or gap.x*arrow.dir>absf(arrow.at.x-start.x)+14:continue
 			if m.a.get_instance_id() not in arrow.seen:contacts.append(m)
 		contacts.sort_custom(func(a,b):return (a.a.position.x-b.a.position.x)*arrow.dir<0)
 		for m in contacts:
 			if not arrow.pierce:arrows.erase(arrow)
 			arrow.seen.append(m.a.get_instance_id())
-			g.harm(m,arrow.power,arrow.dir*9,arrow.pierce,arrow.crit,true,{"attack":arrow,"direction":arrow.dir})
+			var bonus=arrow.seen.size()-1 if g.mastery.branch==g.mastery.PIERCE else 0
+			g.harm(m,arrow.power+bonus,arrow.dir*9,arrow.pierce,arrow.crit,true,{"attack":arrow,"direction":arrow.dir})
 			if g.ended or g.book.panel!="":return
 			if not arrow.pierce:break
 		if arrow.left<=0:arrows.erase(arrow)
@@ -197,9 +207,10 @@ func register_hit(at,amount,crit,dead,direction):
 	if bursts.size()>32:bursts.pop_front()
 
 func draw(c,g):
+	g.mastery.draw(c,g)
 	g.vfx.draw(c,g)
 	for arrow in arrows:
-		var v=Vector2(arrow.dir,0)
+		var v=Vector2(arrow.dir,arrow.slope).normalized()
 		var tip=arrow.at
 		c.draw_line(tip-v*28,tip,Color(arrow.tone,0.45),4 if arrow.pierce else 2)
 		c.draw_line(tip-v*22,tip,Color.WHITE,1)

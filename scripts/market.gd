@@ -13,6 +13,7 @@ var layers=[]
 var mobs=[]
 var enemies=preload("res://scripts/enemies.gd").new()
 var champions=preload("res://scripts/champions.gd").new()
+var mastery=preload("res://scripts/mastery.gd").new()
 var report=preload("res://scripts/run_report.gd").new()
 var stall=preload("res://scripts/stall.gd").new()
 var arena=preload("res://scripts/arena.gd").new()
@@ -335,6 +336,7 @@ func try_attack():
 		duration=combat.RIPOSTE_TIME[family()]
 	else:duration=[0.25,0.29,0.4][combo]*book.SPEED[family()]*(0.72 if emo.active==1 else 1.0)
 	if stall.swift:duration*=0.82
+	if mastery.branch==mastery.FLURRY:duration*=0.8
 	swing=duration
 	chain=duration+0.4
 	queued=0.0
@@ -430,6 +432,7 @@ func strike():
 		message("ONE MORE!")
 	var reach=book.REACH[w] + (15 if combo==2 else 0)
 	if combat.counter:
+		if mastery.branch==mastery.RIPOSTE:power+=4
 		if w==0:reach+=32
 		if w==2:lock=0
 		if w==4:power+=2
@@ -468,7 +471,7 @@ func strike():
 			knock=face*55 if combo==2 or combat.charged else 0
 		var extra=2 if w==4 and m.guard<=0 else 0
 		harm(m,power+extra,knock,combo==2 or w==1 or combat.charged,critical,true,{"attack":swing_hits,"cleave":combat.counter and w==1})
-
+	if sweep and mastery.branch==mastery.QUAKE and not ended:mastery.wave(self)
 
 func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	var slot=source.get("slot",-1)
@@ -476,12 +479,15 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	var dot=source.get("dot",false)
 	if not (m in mobs):return
 	if melee:
-		power+=cards.contact(self,m)
+		var extra=mastery.impact(self,m)
+		if extra>0 and mastery.branch==mastery.KEEN:critical=true
+		power+=extra+cards.contact(self,m)
 		if relics.LENS in relics.owned and (m.elite or m.boss):power+=1
 		if cards.slots[0]==7:push=0
 	var element=source.get("element",cards.slots[0] if melee else (cards.slots[slot] if slot>=0 else -1))
 	if melee or slot>=0:power=relics.direct(self,m,element,power,critical,slot)
 	var guard_damage=2 if heavy else 1
+	if melee and mastery.branch==mastery.SUNDER:guard_damage+=2
 	if source.get("cleave",false):guard_damage+=2
 	if heavy and melee and relics.HAMMER in relics.owned:guard_damage+=1
 	var reaction_push=reaction_guard>=0
@@ -592,6 +598,7 @@ func enter(id):
 	cards.room_start()
 	reactions.reset()
 	combat.reset()
+	mastery.reset()
 	actor.position.x=0
 	vfx.reset()
 	visual.cast_time=0
@@ -799,6 +806,8 @@ func _physics_process(dt):
 	vfx.tick(self)
 	emo.tick(self,dt)
 	cards.flare=maxf(0,cards.flare-dt)
+	mastery.tick(self)
+	if ended or book.panel!="":return
 	combat.advance_arrows(self,dt)
 	if ended or book.panel!="":return
 	relics.tick(self,dt)

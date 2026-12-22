@@ -49,6 +49,7 @@ func draw(g):
 	for j in 4:
 		var el=g.cards.slots[j]
 		if el>=0:g.stage.ui.icon(Vector2(361+54*j,227),j,el,31)
+	Paper.text(b,462,197,g.mastery.chosen(),11,Paper.TEAL)
 	b.box(46,249,548,1,Paper.RULE)
 	for j in g.relics.owned.size():
 		var id=g.relics.owned[j]
