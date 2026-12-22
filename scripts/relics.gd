@@ -91,7 +91,8 @@ func open(g):
 	opening=0
 	g.play("swap")
 	g.hero.velocity=Vector2.ZERO
-	g.effect("holy-nova",CHEST-Vector2(0,32),1.1,1.4)
+	if g.vfx.foes.enabled:g.vfx.foes.emit(g.vfx.foes.TREASURE,CHEST-Vector2(0,58),158,0.65)
+	else:g.effect("holy-nova",CHEST-Vector2(0,32),1.1,1.4)
 
 func tick(g,dt):
 	if opening>=0 and g.book.node().kind=="treasure":
@@ -120,6 +121,7 @@ func icon(canvas,id,p,size):
 func chest(g):
 	var t=clampf(opening*3,0,1)
 	var p=CHEST-Vector2(0,28)
+	if g.vfx.foes.enabled and opening<0:g.vfx.foes.frame(g,g.vfx.foes.GOLD,p-Vector2(0,21),Vector2.ONE*107,pingpong(g.time,1.0),0.85)
 	for i in 4:g.draw_circle(p,74-i*13,Color(1,0.67,0.14,0.045+t*0.04))
 	g.draw_set_transform(p,0,Vector2(1,1+0.08*sin(g.time*4)*(1-t)))
 	g.draw_texture_rect_region(SHEET,Rect2(-32,-4,64,36),Rect2(352,366,32,18))

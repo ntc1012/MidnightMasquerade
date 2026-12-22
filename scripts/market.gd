@@ -813,7 +813,8 @@ func _physics_process(dt):
 	for token in tokens.duplicate():
 		if (hero.position-Vector2(0,29)).distance_to(token)<31:
 			play("swap")
-			fx(6,token,1,2.0)
+			if vfx.foes.enabled:vfx.foes.emit(vfx.foes.PICKUP,token,85)
+			else:fx(6,token,1,2.0)
 			book.purse+=2
 			hp=mini(relics.max_hp(),hp+1)
 			tokens.erase(token)
@@ -863,19 +864,37 @@ func _physics_process(dt):
 	queue_redraw()
 	hud.queue_redraw()
 
+func weather():
+	var area=0 if book.stop else Routes.ZONES.keys().find(zone)
+	var height=[178,87,235,155,244][area]
+	var speed=[0.75,1.7,0.42,0.64,1.25][area]
+	var layer=vfx.weather
+	for i in range(floori(stroll/190)-1,ceili((stroll+800)/190)+1):
+		var phase=time*speed+i*0.73
+		var at=Vector2(i*190+sin(phase)*25,height+sin(phase*0.7)*22)
+		layer.frame(self,area+5,at-Vector2(0,48),Vector2(295,146),pingpong(phase*0.48,1.0),0.19)
+		layer.frame(self,area,at,Vector2(217,165),pingpong(phase,1.0),0.42)
+	if area==1:
+		for i in 46:
+			var y=fposmod(time*(265+i%4*32)+i*97,475)
+			var p=cam.position+Vector2(fposmod(i*139-y*0.41-stroll,850)-425,y-240)
+			draw_line(p,p+Vector2(-5,12),Color("acf2ff50"))
+
 func _draw():
 	if book.panel=="weapon":return
-	Places.atmosphere(self,"market" if book.stop else zone,time,stroll)
+	if vfx.weather.enabled:weather()
+	else:Places.atmosphere(self,"market" if book.stop else zone,time,stroll)
 	if zone=="foundry":
 		for j in 11:
 			draw_texture_rect_region(preload("res://art/props_foundry.png"),Rect2(90+173*j,95 if j%3==0 else 224,64,64),Rect2((j%3)*64,0,64,64),Color("c4d8e8ba"))
-		for j in 25:
+		for j in (0 if vfx.weather.enabled else 25):
 			var pt=Vector2(14+j*78,258-fposmod(time*20+j*31,160))
 			draw_texture_rect_region(preload("res://fx/env_foundry_fx.png"),Rect2(pt,Vector2(32,32)),Rect2(((int(time*8)+j)%6)*32,0,32,32))
 	if book.node().kind=="treasure":relics.chest(self)
 	if empowered:draw_arc(hero.position-Vector2(0,33),34+sin(time*5)*3,0,TAU,32,Color("91ffff"),2)
 	for t in tokens:
 		var at=t+Vector2(0,round(3*sin(time*3+t.x)))
+		if vfx.foes.enabled:vfx.foes.frame(self,vfx.foes.PICKUP,at,Vector2.ONE*53,pingpong(time+t.x,1.0),0.62)
 		if zone=="foundry":
 			draw_texture_rect_region(preload("res://art/props_foundry.png"),Rect2(at-Vector2(20,20),Vector2(40,40)),Rect2(192,0,64,64))
 			continue

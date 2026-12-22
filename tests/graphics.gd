@@ -7,6 +7,9 @@ func run():
 	await scene_changed
 	var g=current_scene
 	g.book.handle(KEY_1)
+	assert(g.vfx.weather.enabled)
+	var atlas=g.vfx.weather.atlas.get_image()
+	for i in 100:assert(atlas.get_region(Rect2i(i%10*96,floori(i/10.0)*96,96,96)).get_used_rect().has_area())
 	var measured=0
 	var frames=0
 	for zone in g.Routes.ZONES:

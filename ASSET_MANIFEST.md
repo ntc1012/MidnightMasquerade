@@ -126,3 +126,7 @@ Same SunneV offline source, license and prerequisites as [Eteru Combat VFX](#ete
 ## Encounter VFX v0.19.0.3
 
 Same Eteru build and license as above. Run `node tools/bake_magic.mjs "<source root>" foes` for `fx/eteru_foes.png`. The 40 rows match the enum in `scripts/encounter_vfx.gd`, including two reward rows for chest and shard pickups.
+
+## Weather v0.19.0.4
+
+Same Eteru build and license. `node tools/bake_magic.mjs "<source root>" weather` renders `fx/eteru_weather.png` in zone order, first five foreground accents then five ambient layers.

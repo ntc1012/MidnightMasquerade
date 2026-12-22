@@ -111,7 +111,12 @@ func refresh():
 		lamp.visible=absf(lamp.position.x-g.cam.position.x)<560
 		var pulse=maxf(0.0,1.0-absf(g.hero.position.x-lamp.position.x)/250.0)*g.stage.splash
 		lamp.color=tint.lerp(g.cards.light_color,pulse)
-		lamp.energy=1.28+0.12*sin(g.time*4+i*7)+pulse*1.8
+		var weather_glow=0.0
+		if g.vfx.weather.enabled:
+			var beat=sin(g.time*1.8+i*2.4)
+			weather_glow=0.16*beat+0.12*sin(g.time*13+i) if g.zone=="foundry" else 0.12*beat
+			if g.zone=="roofs":weather_glow+=0.34*pow(maxf(0,sin(g.time*0.8)),28)
+		lamp.energy=weather_glow+1.28+0.12*sin(g.time*4+i*7)+pulse*1.8
 	wave.visible=g.cards.flare>0
 	copy.visible=wave.visible
 	if wave.visible:
@@ -167,7 +172,7 @@ func foreground():
 			var x=fposmod(i*157.0-fall*0.24-g.stroll*1.16,840)-420
 			var p=g.cam.position+Vector2(x,fall-245)
 			front.draw_line(p,p+Vector2(-3,12),Color("bbdeff32"),1)
-	elif g.zone=="roofs":
+	elif g.zone=="roofs" and not g.vfx.weather.enabled:
 		for i in 32:
 			var x=fposmod(i*137.0+g.time*27-g.stroll*1.2,840)-420
 			var y=fposmod(i*73.0+g.time*(23+i%4*6),460)-230

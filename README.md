@@ -1,4 +1,6 @@
-# Midnight Masquerade v0.19.0.3 | Encounter VFX
+# Midnight Masquerade v0.19.0.4 | Night weather & loot
+
+Đom đóm ở chợ, mưa trên mái nhà, sương kênh đào, bụi pha lê ở sân gương và tàn lửa trong xưởng. Rương và mảnh hồi máu có hiệu ứng khi nhặt.
 
 Quái báo đòn theo nhịp tấn công. Elite có hào quang theo đặc tính. Madam Market báo hướng đạn và chuyển pha. Xu và XP bay về nhân vật khi hạ quái, phần thưởng vẫn được cộng ngay.
 
