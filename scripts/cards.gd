@@ -189,6 +189,7 @@ func cast(g,ultimate):
 	var damage=[17,11,14,12,11,10,9,12][el] if ultimate else [7,4,5,5,5,4,3,5][el]
 	if boosted and el==0:damage+=6 if ultimate else 3
 	if boosted and ultimate and el==2:damage+=6
+	g.arena.touch(g,el,g.hero.position-Vector2(0,30),reach)
 	g.visual.cast_time=0.32
 	g.stage.splash=0.55
 	light_color=Color(COLORS[el])

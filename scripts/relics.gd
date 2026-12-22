@@ -37,7 +37,8 @@ var horn_end=0.0
 var opening=-1.0
 var echoes=[]
 
-func max_hp():return 5 if BLOOD in owned else 6
+var debt=0
+func max_hp():return (5 if BLOOD in owned else 6)-debt
 func cost(price):return ceili(price*1.25) if GREED in owned else price
 func income(base):return base+2 if GREED in owned else base
 

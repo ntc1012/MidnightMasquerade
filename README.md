@@ -1,4 +1,6 @@
-# Midnight Masquerade v0.20.0 | Parry & riposte
+# Midnight Masquerade v0.21.0 | Living arenas
+
+Mỗi khu có địa hình và bẫy riêng. Dùng Lửa hoặc Nước với đèn dầu, Gió với tháp chuông, Sét hoặc Băng với kênh, Ánh sáng hoặc Bóng tối với gương. Băng khóa máy ép, Sét đảo băng chuyền. Nhấn C ở màn chọn đường để bật hoặc hủy giao ước đổi 1 HP tối đa lấy tiến hóa khi chọn đường, tối đa hai lần mỗi lượt.
 
 Quay về phía đòn lao hoặc đạn viền xanh, nhấn **F** trong 0,15 giây trước va chạm. Nhấn **J** trong 0,8 giây sau khi đỡ thành công để phản công. Đòn vùng đỏ, đòn từ sau lưng và sát thương do ngã xuyên thế đỡ. Đỡ hụt có 0,13 giây hồi thế. Phím F hồi sau 0,85 giây. Khi còn cơ hội phản công, nhấn J hoặc đợi cơ hội đó hết trước khi đỡ tiếp.
 

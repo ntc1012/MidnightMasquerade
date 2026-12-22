@@ -199,6 +199,12 @@ func pick():
 				if room.kind in ["shop","boss"]:
 					g.hud.draw_texture_rect_region(PORTRAITS,Rect2(x-32,114,64,80),Rect2(128 if room.kind=="shop" else 384,0,128,160))
 				else:reward_mark(room.reward,Vector2(x,152),25.0)
+				if room.kind not in ["shop","treasure","boss"]:
+					center(x-92,187,184,g.arena.NAMES[room.zone],10,JADE)
+			var deal=b.pact()
+			if not deal.is_empty():
+				var hint="C   Pact   /   -1 max HP for "+a.ELEMENT[deal[1]]+" II in "+["Attack","Passive","Skill","Ultimate"][deal[0]]
+				center(0,298,640,hint+("   [ON]" if b.wager else "   [OFF]"),11,"ff9191" if b.wager else GOLD)
 			center(0,320,640,"Press 1 to face Madam Market" if num==1 else "Press the number of a passage to enter",12)
 
 func shop():
@@ -396,6 +402,8 @@ func overlay(game):
 		center(218,20,202,"MADAM MARKET",11,GOLD)
 		g.rect(227,27,184*g.mobs[0].hp/120.0,5,"ff5d7b")
 	elif g.notice_t>0:center(196,29,238,g.notice,12,GOLD)
+	if g.arena.zone!="" and g.arena.elapsed<3.0:
+		center(0,311,640,g.arena.NOTES[g.arena.zone],11,GOLD)
 	if e.active>=0:
 		g.rect(6,58,140,20,"120e20ed")
 		text(13,72,e.NAMES[e.active].to_upper()+"    %.1fs"%e.remaining,11,e.tone())

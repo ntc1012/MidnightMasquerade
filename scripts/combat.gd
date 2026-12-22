@@ -143,7 +143,7 @@ func shoot(g,origin,power,crit):
 	var offset=36 if g.visual.adventurer and g.visual.bow else 18
 	var nock=origin-Vector2(0,6 if aerial else 4)
 	arrows.append({"born":g.time,"at":nock+Vector2(g.face*offset,0),"previous":nock,
-		"speed":880 if counter else 580,"dir":g.face,"left":g.book.REACH[3]-offset,"power":power,
+		"element":g.cards.slots[0],"speed":880 if counter else 580,"dir":g.face,"left":g.book.REACH[3]-offset,"power":power,
 		"crit":crit,"pierce":pierce,"seen":[],"tone":g.stage.weapon_color()})
 
 func advance_arrows(g,dt):
@@ -152,6 +152,7 @@ func advance_arrows(g,dt):
 		# Sweep from the body on release so point-blank targets still count.
 		var start=arrow.previous
 		arrow.at.x+=arrow.dir*travel
+		g.arena.touch(g,arrow.get("element",-1),arrow.at,12)
 		arrow.previous=arrow.at
 		arrow.left-=travel
 		var contacts=[]

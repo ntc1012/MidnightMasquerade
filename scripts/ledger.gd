@@ -32,6 +32,17 @@ var bought=[]
 var cleared=false
 var history=[]
 var status=""
+var wager=false
+
+func pact():
+	if depth<1 or depth>=7 or g.relics.debt>=2:return []
+	var slots=g.cards.slots
+	for i in 4:
+		if slots[i]>=0 and not g.cards.evolved(i):
+			var dest=slots.find(-1)
+			if dest<0:dest=(i+1)%4
+			return [dest,slots[i]]
+	return []
 
 func start(owner_node):
 	g=owner_node
@@ -155,7 +166,14 @@ func handle(k):
 		"bag":
 			if k in [KEY_B,KEY_ESCAPE]:panel=""
 		"route":
+			if k==KEY_C and not pact().is_empty():wager=not wager
 			if i>=0 and i<node().next.size():
+				if wager and not pact().is_empty():
+					var pact_before_payment=pact()
+					g.relics.debt+=1
+					g.hp=mini(g.hp,g.relics.max_hp())
+					g.cards.equip(pact_before_payment)
+				wager=false
 				index=node().next[i]
 				depth+=1
 				visit()

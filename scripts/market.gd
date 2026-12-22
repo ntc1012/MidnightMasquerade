@@ -12,6 +12,7 @@ var actor=Sprite2D.new()
 var layers=[]
 var mobs=[]
 var enemies=preload("res://scripts/enemies.gd").new()
+var arena=preload("res://scripts/arena.gd").new()
 var bolts=[]
 var clips=[]
 var fx_ids={}
@@ -410,6 +411,7 @@ func strike():
 		if w==0:reach+=32
 		if w==2:lock=0
 		if w==4:power+=2
+	if w!=3:arena.touch(self,cards.slots[0],origin+Vector2(face*reach/2,0),reach/2)
 	play("ring%d"%w,-13 if critical else -18)
 	if w==3:
 		combat.shoot(self,origin,power,critical)
@@ -566,6 +568,7 @@ func enter(id):
 	zone=id
 	var room=book.node()
 	layout=Routes.room(room.part)
+	arena.setup(self,room)
 	if is_instance_valid(walkway):
 		walkway.name="Previous"
 		walkway.queue_free()
@@ -693,9 +696,19 @@ func update_mobs(dt):
 			continue
 		enemies.tick(self,m,speed)
 	for bolt in bolts.duplicate():
+		var old=bolt[0].x
 		bolt[0]+=bolt[1]*dt
+		arena.reflect(self,bolt,old)
 		bolt[2]-=dt
-		if bolt[0].distance_to(hero.position-Vector2(0,28))<19:
+		if bolt.size()>3 and bolt[3]:
+			if bolt[2]<=0:bolts.erase(bolt)
+			else:
+				for target in mobs:
+					if bolt[0].distance_to(target.a.position)<28:
+						bolts.erase(bolt)
+						harm(target,4,0,true)
+						break
+		elif bolt[0].distance_to(hero.position-Vector2(0,28))<19:
 			damage(false,-bolt[1].x)
 			bolts.erase(bolt)
 		elif bolt[2]<=0:bolts.erase(bolt)
@@ -838,6 +851,7 @@ func _physics_process(dt):
 	if swing>0 and swing<=duration*(1-combat.TIMING[family()]) and not hit:
 		hit=true
 		strike()
+	if not ended and book.panel=="":arena.tick(self,dt)
 	if not ended and book.panel=="":update_mobs(dt)
 	var row=0
 	var frame=int(time*6.2)%15
@@ -924,9 +938,10 @@ func _draw():
 	if vfx.magic.enabled:
 		vfx.magic.draw(self)
 		reactions.draw(self)
+	arena.draw(self)
 	vfx.foes.draw(self)
 	for b in bolts:
-		draw_circle(b[0],8,Color("75fff4") if b[1].x!=0 else Color("ff314b"))
+		draw_circle(b[0],8,Color("ffe475") if b.size()>3 and b[3] else (Color("75fff4") if b[1].x!=0 else Color("ff314b")))
 		draw_circle(b[0],6,Color("9b2252"))
 		draw_circle(b[0],4,Color("fff6c0"))
 	var labels=[]
