@@ -8,6 +8,7 @@ const STOCK=["Hot noodles","Honing stone","Star ink"]
 const BENEFIT=["Restore 3 HP","+1 weapon damage","+3 skill damage"]
 const COST=[10,18,14]
 var g
+var event=preload("res://scripts/night_event.gd").new()
 var graph=[]
 var depth=0
 var index=0
@@ -109,13 +110,16 @@ func finish_room():
 func visit():
 	relic_due=false
 	cleared=false
-	stop=node().kind=="shop"
+	stop=node().kind in ["shop","event"]
 	history.append(index)
 	encore=0
 	status=""
 	bought=[]
 	panel="shop" if stop else ""
 	g.enter(node().zone)
+	if node().kind=="event":
+		panel="event"
+		event.open(g)
 
 func buy(i):
 	if i in bought:status="Sold out"
@@ -152,6 +156,7 @@ func handle(k):
 		else:return false
 		return true
 	match panel:
+		"event":event.handle(g,k)
 		"stall":
 			if k in [KEY_ESCAPE,KEY_H]:panel="weapon"
 			elif k in [KEY_A,KEY_D]:g.stall.read(k)

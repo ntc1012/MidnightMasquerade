@@ -1,4 +1,6 @@
-# Midnight Masquerade v0.24.1 | Weapon mastery
+# Midnight Masquerade v0.24.2 | Night encounters
+
+Các phòng 3, 5 và 7 có một nhánh dấu hỏi. Mỗi seed chọn ba sự kiện không trùng từ Blood Altar, Blacksmith, Gambler, Forgotten Shrine, Veiled Merchant và Rest Site. Chọn một lần bằng phím số, Enter để tiếp tục hoặc bỏ qua. XP bằng số quái thường của phòng gốc nhân 10.
 
 Sau khi nhận thẻ cấp 3, chọn 1 trong 2 nhánh cho vũ khí hiện tại. Nhánh giữ đến hết lượt. Kiếm ngắn chọn tốc độ hoặc phản đòn, đại kiếm phá giáp hoặc sóng xung kích, song đao chí mạng hoặc chảy máu, cung xuyên hoặc tỏa ba tên, quyền liên hoàn hoặc hất tung. Ba tên cùng loạt chỉ trúng mỗi mục tiêu một lần.
 

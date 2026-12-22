@@ -13,6 +13,7 @@ func run():
 			if g.ended:break
 			if b.panel in ["level","mastery"]:b.handle(KEY_1)
 			elif b.panel=="relic":b.handle(KEY_1)
+			elif b.panel=="event":b.handle(KEY_ENTER)
 			elif b.panel=="shop":
 				shops+=1
 				b.handle(KEY_2)

@@ -57,6 +57,17 @@ static func graph(seed_id):
 			var links=layers[i][j].next
 			for k in layers[i+1].size():links.append(k)
 			if links.size()==3 and i>0 and j==1:links.remove_at(rng.randi_range(0,1))
+	# Separate stream keeps room geometry stable for existing seeds.
+	var event_rng=RandomNumberGenerator.new()
+	event_rng.seed=seed_id*191
+	var pool=[0,1,2,3,4,5]
+	for depth in [2,4,6]:
+		var room=layers[depth][0]
+		room.kind="event"
+		room.reward="event"
+		room.event=pool.pop_at(event_rng.randi_range(0,pool.size()-1))
+		for previous in layers[depth-1]:
+			if 0 not in previous.next:previous.next.push_front(0)
 	return layers
 
 static func room(part):

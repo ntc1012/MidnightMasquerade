@@ -101,7 +101,7 @@ func enter(g,kind):
 	sun_ready=true
 	echoes.clear()
 	horn_end=g.time+3
-	if kind not in ["shop","treasure"] and LANTERN in owned:g.cards.gain(25)
+	if kind not in ["shop","event","vault","treasure"] and LANTERN in owned:g.cards.gain(25)
 
 func weapon(g,charged):
 	var extra=2*int(TAX in owned)+int(BLOOD in owned)+int(GLASS in owned and g.hp==max_hp())

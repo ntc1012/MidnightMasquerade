@@ -9,7 +9,7 @@ const SKINS=[
 var game
 const TRACKS={"looking-glass":-13,"lampwalk":-13,"last-bid":-11,"deep-drums":-9,"thin-ocarina":-12,"full-ensemble":-12}
 const ZONE_MUSIC={"market":"full-ensemble","roofs":"lampwalk","canal":"thin-ocarina","court":"looking-glass","foundry":"deep-drums"}
-const ROOM_MUSIC={"boss":"last-bid","mini":"deep-drums","elite":"deep-drums","shop":"full-ensemble","treasure":"thin-ocarina"}
+const ROOM_MUSIC={"event":"thin-ocarina","boss":"last-bid","mini":"deep-drums","elite":"deep-drums","shop":"full-ensemble","treasure":"thin-ocarina"}
 var track=""
 var players=[]
 var mix=[]

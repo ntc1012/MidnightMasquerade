@@ -18,7 +18,7 @@ var period=4.5
 var active=false
 
 func setup(g,room):
-	zone="" if room.kind in ["shop","treasure","vault","boss"] else g.zone
+	zone="" if room.kind in ["shop","event","treasure","vault","boss"] else g.zone
 	elapsed=0
 	mode=""
 	remaining=0
