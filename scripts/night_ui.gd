@@ -1,4 +1,5 @@
 extends RefCounted
+const Art=preload("res://scripts/night_art.gd")
 const Paper=preload("res://scripts/paper.gd")
 const PORTRAITS=preload("res://art/portraits_sheet.png")
 const FLASH=preload("res://art/onemore_cutin.png")
@@ -10,7 +11,9 @@ const REWARDS={"event":["Encounter","Choose once",2,"d6a3ff"],"vault":["Hidden v
 var g
 
 func text(x,y,s,size=11,c="fff0d5",width=-1,align=HORIZONTAL_ALIGNMENT_LEFT):
-	g.hud.draw_string(ThemeDB.fallback_font,Vector2(x,y),s,align,width,size,Color(c))
+	var font=Art.font(size)
+	if width>0 and font.get_string_size(s,0,-1,size).x>width:font=ThemeDB.fallback_font
+	g.hud.draw_string(font,Vector2(x,y),s,align,width,size,Color(c))
 
 func center(x,y,w,s,size=11,c="fff0d5"):
 	text(x,y,s,size,c,w,HORIZONTAL_ALIGNMENT_CENTER)
@@ -363,12 +366,7 @@ func overlay(game):
 				route_map()
 				return
 	if g.flash>0:g.rect(0,0,640,360,Color(1,0.1,0.15,g.flash))
-	g.rect(6,5,189,50,"120e20ed")
-	for i in g.relics.max_hp():g.rect(13+i*23,14,20,7,"ff5466" if i<g.hp else "48344a")
-	text(155,22,"LV %d"%b.level,10,GOLD)
-	g.rect(13,28,174,3,"49405e")
-	g.rect(13,28,174.0*b.xp/b.threshold(),3,JADE)
-	text(13,46,"%d / %d XP       %d COINS"%[b.xp,b.threshold(),b.purse],10)
+	vitals(b)
 	for i in g.relics.owned.size():
 		var id=g.relics.owned[i]
 		var x=12+i*24
@@ -379,7 +377,10 @@ func overlay(game):
 	if shields>0:text(154,46,"+"+str(shields),10,GOLD)
 	g.rect(435,5,199,21,"120e20ed")
 	text(444,21,"%02d / 09    "%(b.depth+1)+g.Routes.ZONES[g.zone].title.to_upper(),11,GOLD)
-	g.rect(435,26,199,39,"120e20")
+	g.rect(435,26,199,39,"120e20ed")
+	g.rect(435,5,199,1,"795135")
+	g.rect(632,5,2,60,GOLD)
+	for i in 9:g.rect(443+i*20,24,17,2,GOLD if i==b.depth else (JADE if i<b.depth else "483951"))
 	for slot in 4:
 		var el=a.slots[slot]
 		var x=[455,487,520,579][slot]
@@ -457,6 +458,7 @@ func overlay(game):
 		g.rect(290,319,60,3,"302d43")
 		g.rect(290,319,60*(1-g.combat.cooldown/g.combat.COOLDOWN),3,JADE)
 	g.rect(0,326,640,34,"0d0a19ef")
+	g.rect(0,326,640,1,"68442e")
 	var jumps=3 if r.unlocked(g,r.SKY) and not g.layout.get("no_extra_jump",false) else 2
 	center(0,339,640,"AD  Move    Space  Jump ×%d    Shift  Dodge    F  Parry    J  Combo    L  Charge    S+J  Slam    K  Skill    U  Ult"%jumps,10)
 	center(0,353,640,(g.mastery.chosen() if g.mastery.branch>=0 else b.NAMES[g.gear])+"      /      Tab   Map    B   Relics    I   Journal    T   Foes    M   Audio    R   Retry    N   New",10,JADE)
@@ -486,3 +488,43 @@ func overlay(game):
 		backdrop("Night cleared" if g.hp>0 else "Night fallen","MIDNIGHT MASQUERADE")
 		center(0,173,640,"%d foes    /    Level %d    /    %d coins"%[g.kills,b.level,b.purse],18,GOLD)
 		center(0,223,640,"R   Replay this seed       N   New night",13,JADE)
+
+var last_hp=-1
+var previous_hp=0
+var changed_at=-1.0
+
+func vitals(b):
+	var hp=g.hp
+	var cap=g.relics.max_hp()
+	if hp!=last_hp:
+		previous_hp=hp if last_hp<0 else last_hp
+		changed_at=g.time
+		last_hp=hp
+	var elapsed=g.time-changed_at
+	var accent="ff7566" if hp<=1 else GOLD
+	g.rect(6,5,189,50,"110e21ed")
+	g.rect(6,5,2,50,accent)
+	g.rect(8,5,187,1,"795135")
+	g.rect(13,12,128,12,"070616")
+	var part=128.0/cap
+	for i in cap:
+		var x=13+roundi(i*part)
+		var width=roundi((i+1)*part)-roundi(i*part)-2
+		g.rect(x,13,width,10,"48273c")
+		if i<hp:
+			g.rect(x,13,width,10,"dd264f")
+			g.rect(x,13,width,2,"ff9b83")
+			g.rect(x,21,width,2,"921445")
+		if elapsed>=0 and elapsed<0.36 and i>=mini(hp,previous_hp) and i<maxi(hp,previous_hp):
+			var tex=Art.asset("heal" if hp>previous_hp else "hp")
+			if tex:
+				var frame=int(elapsed/0.36*(tex.get_height()/16))
+				g.hud.draw_texture_rect_region(tex,Rect2(x,13,width,10),Rect2(0,frame*16,64,16))
+	center(142,22,51,"%d/%d"%[hp,cap],11,accent)
+	g.rect(13,28,174,3,"49405e")
+	g.rect(13,28,174.0*b.xp/b.threshold(),3,JADE)
+	text(13,46,"LV %d"%b.level,10,GOLD)
+	text(51,46,"%d/%d XP"%[b.xp,b.threshold()],10,JADE)
+	g.hud.draw_circle(Vector2(114,42),4,Color("ffb943"))
+	g.rect(113,39,2,5,"fff3ac")
+	text(122,46,str(b.purse),10,GOLD)

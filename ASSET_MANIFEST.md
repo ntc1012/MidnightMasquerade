@@ -130,3 +130,14 @@ Same Eteru build and license as above. Run `node tools/bake_magic.mjs "<source r
 ## Weather v0.19.0.4
 
 Same Eteru build and license. `node tools/bake_magic.mjs "<source root>" weather` renders `fx/eteru_weather.png` in zone order, first five foreground accents then five ambient layers.
+
+## v0.25 local art
+
+The local pack installer reads original ZIPs and the Minotaur sheet from MidnightMasquerade_FreeAssets. Run `python tools/import_night.py "C:\path\to\MidnightMasquerade_FreeAssets"` and then `godot --headless --import`. No archive or optional extracted artwork belongs in Git. Keep the source packs and their license files for attribution and distribution review.
+
+- Art: NightCat Works (Night Market). Industrial Tileset, Mossback Village v1.1, Gipsy, Pixel Art Lantern Pack, Pixel Weather Overlays and PixelWeatherFX.
+- Breakable Crates & Blocks and Breakable Pots.
+- FreeKnight by aamatniekss, Elementals (Fire Knight, Wind Hashashin, Leaf Ranger and Ground Monk), Minotaur.
+- Soulslike UI Kit. Píxel Políglota by Facilo. XoanVnmexel by Kamerua.
+
+To verify the optional art, run `godot --headless --fixed-fps 60 --script tests/night_art.gd -- test local`. Omit `--headless` and append `capture` to save selection, five room previews and the shop under `user://`.

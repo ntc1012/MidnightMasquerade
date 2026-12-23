@@ -47,3 +47,7 @@ pack('FreeKnight', {'knight_'+clip+'.png':'Colour1/Outline/120x80_PNGSheets/_'+c
                   'Attack2NoMovement','AttackComboNoMovement','Crouch']})
 for source in root.rglob('Minotaur_-_Sprite_Sheet.png'):
     (out/'minotaur.png').write_bytes(source.read_bytes())
+
+pack('poliglota', {'title.ttf':'PixelPoliglota-Free.ttf'})
+pack('xoanvnmexel', {'body.ttf':'XoanVnmexelStandard.ttf'})
+pack('soulslike', {'hp.png':'/HP Decrease.png','heal.png':'/Fast HP Recovery.png'})

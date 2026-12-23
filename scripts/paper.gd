@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Art=preload("res://scripts/night_art.gd")
 const DESK=preload("res://art/paper/desk.png")
 const PAGE=preload("res://art/paper/page.png")
 const RIBBON=preload("res://art/paper/ribbon.png")
@@ -18,7 +19,7 @@ static func image_at(b,tex,x,y,w,h,tint="ffffff"):
 	b.g.hud.draw_texture_rect(tex,Rect2(x,y,w,h),false,Color(tint))
 
 static func text(b,x,y,value,size=11,color=INK,width=-1,align=HORIZONTAL_ALIGNMENT_LEFT):
-	b.g.hud.draw_string(ThemeDB.fallback_font,Vector2(x,y),value,align,width,size,Color(color))
+	b.g.hud.draw_string(Art.font(size),Vector2(x,y),value,align,width,size,Color(color))
 
 static func page(b,title,context,status):
 	image_at(b,DESK,0,0,640,360,"765575")
@@ -30,7 +31,7 @@ static func page(b,title,context,status):
 	b.box(43,55,554,1,RULE)
 
 static func keys(b,actions):
-	var font=ThemeDB.fallback_font
+	var font=Art.font(11)
 	var widths=[]
 	var total=0
 	for action in actions:

@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.25.3 | Weapon actors and Minotaur
+# Midnight Masquerade v0.25.4 | Night HUD and Vietnamese pixel fonts
+
+Segmented health with damage and healing feedback, a nine-room progress track, revised XP and coin counters, and Vietnamese-capable type for the HUD and paper menus. Local installation and credits in [ASSET_MANIFEST.md](ASSET_MANIFEST.md).
+
+## Midnight Masquerade v0.25.3 | Weapon actors and Minotaur
 
 Local FreeKnight and Elementals art follows the selected weapon, with contact frames mapped to existing attack timing. Wind Hashashin uses its original curved blade for Twin Blades. Minotaur replaces the Executioner when installed. V switches to the alternate hero if available.
 
@@ -191,3 +195,7 @@ Xem nguồn asset trong [ASSET_MANIFEST.md](ASSET_MANIFEST.md) và điều kho�
 Chạy `godot --headless --import` rồi `python tools/test_night.py godot`. Có thể thay godot bằng đường dẫn đến bản console. Mỗi bài dùng thư mục lưu tạm. Bài play mô phỏng các cuộc chạm trán bằng cách đặt nhân vật cạnh mục tiêu, không đo độ khó khi chơi thực tế.
 
 Chạy `godot --headless --fixed-fps 60 --script tools/balance.gd -- test fresh seed=48126` để đo thời gian hạ ba mục tiêu ở cự ly cố định. Thêm `durable` sau `seed=48126` để thử cả 28 cặp với 3 địch 40 HP. Các cặp cần lướt, nhảy hoặc nhận đòn có thể không kích hoạt trong bài đo này. Kết quả mỗi hàng theo thứ tự phím 1–5, dùng đòn thường liên tục. Truyền `-- metrics` khi chơi để ghi số liệu phòng ra console lúc sang phòng và khi thắng boss. `stop_requested` là tổng thời gian hit-stop phản ứng yêu cầu. `frozen_seconds` là thời gian dừng thực tế từ mọi nguồn.
+
+### v0.25 font credits
+
+Píxel Políglota by Facilo · XoanVnmexel by Kamerua. See [ASSET_MANIFEST.md](ASSET_MANIFEST.md) for local art setup and the optional preview test.

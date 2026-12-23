@@ -54,3 +54,18 @@ static func residents(g):
 	if g.zone=="canal" and asset("water"):
 		for i in 13:
 			g.draw_texture_rect_region(asset("water"),Rect2(i*64,329,64,16),Rect2(int(g.time*6)%4*64,0,64,16),Color("78b8eaba"))
+
+static func font(size):
+	var key="body.ttf" if size>=18 else "title.ttf"
+	if not cache.has(key):
+		var variation=FontVariation.new()
+		var path=ROOT+key
+		if not ResourceLoader.exists(path):
+			cache[key]=ThemeDB.fallback_font
+			return cache[key]
+		var source=load(path)
+		variation.base_font=source
+		variation.spacing_glyph=1
+		variation.variation_transform=Transform2D.IDENTITY.scaled(Vector2(1.14,1.4))
+		cache[key]=variation
+	return cache[key]
