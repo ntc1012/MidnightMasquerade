@@ -19,6 +19,8 @@ func touch(g,element,at,radius):
 		g.play("ring0",-18,1.3)
 		if item.kind=="pot":
 			g.book.purse+=1
+			g.arena.paths.door=true
+			g.message("HIDDEN STALL   /   G AFTER CLEAR")
 			continue
 		var ignite=item.kind=="wood" and element==0
 		var toxic=item.kind=="venom" and element!=7

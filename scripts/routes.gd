@@ -68,6 +68,8 @@ static func graph(seed_id):
 		room.event=pool.pop_at(event_rng.randi_range(0,pool.size()-1))
 		for previous in layers[depth-1]:
 			if 0 not in previous.next:previous.next.push_front(0)
+	layers[1][0].trial="flawless"
+	layers[5][0].trial="survive"
 	return layers
 
 static func room(part):

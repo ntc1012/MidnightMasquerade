@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.26.2 | Boss duels and shadow challenge
+# Midnight Masquerade v0.26.3 | Fifteen arenas and hidden passages
+
+Three layouts per district, with moving and collapsing crossings. Flawless pays 12 extra coins if unhurt. Survival lasts ten seconds and grants fixed XP. Smash the pot and press G at the passage screen to visit the hidden stall.
+
+## Midnight Masquerade v0.26.2 | Boss duels and shadow challenge
 
 Dodge the Minotaur into walls for a punish window and jump the axe waves. Kill the thrall before the Necromancer sacrifices it. Watch the lit lanes in the last two acts. At a treasure chest, E claims it or X challenges SPECTROX for 15 extra coins and a high-tier relic draft. Optional music by AlkaKrab and Torone.
 

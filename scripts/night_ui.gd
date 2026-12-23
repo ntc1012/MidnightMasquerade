@@ -204,6 +204,8 @@ func pick():
 			for i in num:
 				var room=b.exits()[i]
 				var info=REWARDS[room.reward]
+				if room.get("trial","")=="flawless":info=["Flawless","9 coins / +12 if unhurt",5,GOLD]
+				if room.get("trial","")=="survive":info=["Survival","Last 10s / 12 coins",5,"ff9574"]
 				if room.kind=="event":info=[b.event.NAMES[room.event],b.event.HINTS[room.event],2,"d6a3ff"]
 				var mini=room.kind=="mini"
 				if mini:info=[g.champions.TITLES[int(b.depth==6)],info[1]+(" + relic" if b.depth==2 else ""),info[2],"ff9479"]
@@ -214,6 +216,7 @@ func pick():
 				if room.kind=="event":center(x-88,187,176,"+%d XP"%(g.Routes.PARTS[room.part][1].size()*10),10,JADE)
 				elif room.kind not in ["shop","treasure","vault","boss"]:
 					center(x-92,187,184,g.arena.NAMES[room.zone],10,JADE)
+			if g.arena.paths.door:center(0,281,640,"G    Enter the hidden stall",11,JADE)
 			var deal=b.pact()
 			if not deal.is_empty():
 				var hint="C   Pact   /   -1 max HP for "+a.ELEMENT[deal[1]]+" II in "+["Attack","Passive","Skill","Ultimate"][deal[0]]
@@ -335,6 +338,9 @@ func overlay(game):
 		return
 	if not e.full or e.banner<=0:
 		match b.panel:
+			"smuggler":
+				g.arena.paths.shop(self,g)
+				return
 			"event":
 				b.event.draw(g)
 				return
@@ -368,6 +374,9 @@ func overlay(game):
 	if g.flash>0:g.rect(0,0,640,360,Color(1,0.1,0.15,g.flash))
 	vitals(b)
 	g.champions.banner(self,g)
+	var paths=g.arena.paths
+	if paths.trial=="survive":center(194,51,240,"SURVIVE    %.1f s"%maxf(0,10-paths.clock),12,JADE)
+	if paths.trial=="flawless":center(194,51,240,"UNHURT   +12" if paths.unhurt else "BONUS LOST",11,GOLD)
 	for i in g.relics.owned.size():
 		var id=g.relics.owned[i]
 		var x=12+i*24

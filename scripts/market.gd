@@ -392,6 +392,7 @@ func damage(fall=false,incoming=0.0,cause="battle"):
 		play("swap")
 		message("WARD")
 		return
+	arena.paths.unhurt=false
 	enemies.blood(self)
 	technique.stacks=0
 	hp=maxi(0,hp-(2 if not fall and emo.active==0 else 1))
@@ -628,6 +629,7 @@ func defeat(m,allow_event=true,source={}):
 	mobs.erase(m)
 	kills+=1
 	book.defeat(m)
+	if arena.paths.trial=="survive":return
 	if m.boss and "metrics" in OS.get_cmdline_user_args():print("ROOM boss ",JSON.stringify(reactions.stats))
 	if not m.boss:message("+%d XP    +%d COINS"%[20 if m.mini else 10,relics.income(5 if m.mini else 3)])
 

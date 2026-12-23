@@ -8,6 +8,7 @@ const STEPS={
 	"canal":[[3,7,4],[8,6,2],[14,6,2],[17,7,5]],
 	"court":[[4,6,5],[10,7,3],[14,6,5],[19,5,3]],
 	"foundry":[[2,7,4],[6,5,3],[13,5,4],[17,7,5]]}
+var paths=preload("res://scripts/crossroads.gd").new()
 var props=preload("res://scripts/breakables.gd").new()
 var zone=""
 var area=Rect2()
@@ -26,6 +27,7 @@ func setup(g,room):
 	delay=0
 	active=false
 	props.items.clear()
+	paths.reset(room)
 	if zone=="":return
 	var variant=g.Routes.ZONES[zone].pool.find(room.part)
 	var offset=32*(posmod(variant,3)-1)
@@ -33,8 +35,9 @@ func setup(g,room):
 	area=Rect2(363+offset-width/2,240,width,48)
 	if zone=="court":area=Rect2(375+offset,102,width,186)
 	g.layout.ledges=STEPS[zone].duplicate(true)
+	paths.build(g,posmod(variant+g.book.depth,3))
 	var ledge=g.layout.ledges[1]
-	ledge[0]+=posmod(variant,2)
+	if not is_instance_valid(paths.platform):ledge[0]+=posmod(variant,2)
 	if variant>=2:g.layout.ledges[0][1]-=1
 	g.layout.shards=[Vector2((ledge[0]+1)*32,ledge[1]*32-24)]
 	props.setup(g,zone)
@@ -66,6 +69,8 @@ func reflect(g,bolt,old):
 
 func tick(g,dt):
 	if zone=="":return
+	paths.step(g,dt)
+	if g.book.cleared:return
 	props.tick(dt)
 	elapsed=fposmod(elapsed+dt,period)
 	remaining=maxf(0,remaining-dt)
@@ -94,6 +99,7 @@ func tick(g,dt):
 
 func draw(g):
 	props.draw(g)
+	paths.draw(g)
 	if zone=="":return
 	var mid=area.get_center().x
 	var warn=mode=="" and period-elapsed<1.52

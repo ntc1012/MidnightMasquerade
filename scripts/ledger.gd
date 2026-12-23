@@ -79,6 +79,10 @@ func offer():
 	g.play("win",-14)
 
 func defeat(m):
+	if g.arena.paths.trial=="survive":
+		if g.mobs.size()<2 and g.arena.paths.clock<10:
+			g.spawn_enemy(g.kills%3,110 if g.hero.position.x>400 else 524)
+		return
 	purse+=g.relics.income(5 if m.boss or m.get("mini",false) else 3)
 	g.relics.kill(g)
 	g.cards.passive_kill(g)
@@ -91,6 +95,7 @@ func defeat(m):
 	gain(20 if m.mini else 10)
 	if not g.mobs.is_empty():return
 	g.bolts.clear()
+	if g.arena.paths.trial=="flawless" and g.arena.paths.unhurt:purse+=12
 	if g.bonds.on(g,g.bonds.SALVAGE):purse+=4
 	cleared=true
 	match node().reward:
@@ -197,7 +202,11 @@ func handle(k):
 			if k in [KEY_B,KEY_ESCAPE]:panel=""
 			elif k==KEY_TAB:panel="bag"
 			elif k in [KEY_A,KEY_D]:g.bonds.page=1-g.bonds.page
+		"smuggler":g.arena.paths.buy(g,k)
 		"route":
+			if k==KEY_G and g.arena.paths.door:
+				panel="smuggler"
+				return true
 			if k==KEY_C and not pact().is_empty():wager=not wager
 			if i>=0 and i<node().next.size():
 				if wager and not pact().is_empty():
