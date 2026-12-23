@@ -133,7 +133,7 @@ func weapon_demo(w,pos):
 func arsenal(b):
 	var hues=[JADE,GOLD,"ff8b9b","90cafe","deacff"]
 	var traits=["Air combos","Rear sweep","Double hit","Piercing shot","Guard punish"]
-	var cues=["Fast cuts","Heavy blows","Rapid cuts","Long range","Knockback"]
+	var cues=g.technique.HINTS
 	for i in b.NAMES.size():
 		var x=12+124*i
 		var tint=hues[i]

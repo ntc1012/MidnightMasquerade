@@ -35,7 +35,8 @@ func impact(g,melee,heavy,critical,cracked):
 	if impact_at_tick!=tick:
 		impact_at_tick=tick
 		var pitch=PITCH[g.family()] if melee else 1.0
-		g.play("impact",-9 if heavy else -12,pitch*(1+0.035*g.combo))
+		var cue=["blade","heavy","light","impact","punch"][g.gear] if melee else "impact"
+		g.accent("crit" if critical else cue,"impact",-9 if heavy else -12,pitch*(1+0.035*g.combo))
 		if critical:g.play("ring0",-16,1.38)
 		elif heavy and melee:g.play("fall",-17,0.72)
 	if cracked and break_at_tick!=tick:
@@ -66,6 +67,7 @@ func deflect(g,direction):
 	var point=g.hero.position+Vector2(g.face*26,-31)
 	if g.vfx.enabled:g.vfx.emit(g,g.vfx.PARRY,point,0.24,Vector2.ONE*108,Color.WHITE,g.face)
 	else:g.effect("perfect-parry-flash",point,1.25,1.75)
+	g.technique.flash(g,"bubble",point,82)
 	g.accent("parry","swap",-10,1.15)
 	if g.relics.TEA in g.relics.owned:g.cards.gain(15)
 	g.report.parries+=1
@@ -96,6 +98,7 @@ func reset():
 
 func start_charge(g):
 	if reply>0 or guarding() or g.swing>0 or diving or g.hurt>0 or g.dash>0 or not g.hero.is_on_floor():return
+	g.technique.over=0
 	holding=true
 	charge=0
 	g.queued=0
@@ -103,13 +106,16 @@ func start_charge(g):
 
 func release(g):
 	if not holding:return
-	var full=charge>=CHARGE_TIME
+	var perfect=g.technique.release_window(g)
+	var full=charge>=CHARGE_TIME or perfect
 	cancel()
 	if g.ended or g.book.panel!="" or g.book.stop:return
 	g.queued=0.18
 	g.try_attack()
 	if full and g.swing>0:
 		charged=true
+		g.technique.perfect=perfect
+		if perfect:g.message("PERFECT RELEASE")
 		g.duration=0.44*g.book.SPEED[g.family()]
 		g.swing=g.duration
 		g.chain=0
@@ -208,6 +214,7 @@ func register_hit(at,amount,crit,dead,direction):
 	if bursts.size()>32:bursts.pop_front()
 
 func draw(c,g):
+	g.technique.draw(c,g)
 	g.mastery.draw(c,g)
 	g.vfx.draw(c,g)
 	for arrow in arrows:

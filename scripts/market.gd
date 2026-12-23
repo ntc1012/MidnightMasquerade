@@ -28,6 +28,7 @@ var vfx=preload("res://scripts/eteru.gd").new()
 var relics=preload("res://scripts/relics.gd").new()
 var hp=6
 var kills=0
+var technique=preload("res://scripts/technique.gd").new()
 var visual=preload("res://scripts/hero_visual.gd").new()
 var face=1
 var air=2
@@ -106,6 +107,7 @@ func _ready():
 	for cue in ["charge","parry","slam","break"]:
 		var path="res://art/local_trial/combat/"+cue+".wav"
 		if ResourceLoader.exists(path):sounds[cue]=load(path)
+	technique.setup(self)
 	for w in 8:sounds["ring%d"%w]=combat.resonance(w)
 	for info in DATA.CLIPS:
 		var clip=SpriteFrames.new()
@@ -336,6 +338,7 @@ func try_attack():
 		combo=2
 		duration=combat.RIPOSTE_TIME[family()]
 	else:duration=[0.25,0.29,0.4][combo]*book.SPEED[family()]*(0.72 if emo.active==1 else 1.0)
+	technique.begin(self)
 	if stall.swift:duration*=0.82
 	if mastery.branch==mastery.FLURRY:duration*=0.8
 	swing=duration
@@ -389,6 +392,7 @@ func damage(fall=false,incoming=0.0,cause="battle"):
 		play("swap")
 		message("WARD")
 		return
+	technique.stacks=0
 	hp=maxi(0,hp-(2 if not fall and emo.active==0 else 1))
 	var revive=hp==0 and relics.PHOENIX in relics.owned and not relics.phoenix_used
 	if revive:
@@ -428,6 +432,12 @@ func strike():
 	var w=family()
 	var critical=empowered or combat.charged or combat.counter
 	var power=maxi(1,book.ATK[w][combo]-int(stall.swift and combo==2)*2)+int(empowered)+(2 if emo.active==0 else 0)
+	if technique.follow and w==0:
+		power+=2
+		technique.flash(self,"thrust",origin+Vector2(44*face,0),100)
+	if technique.perfect and w==3:
+		power+=2
+		critical=true
 	empowered=false
 	power+=book.bonus+relics.weapon(self,combat.charged)
 	if combat.charged:power+=book.ATK[w][0]+3
@@ -462,10 +472,12 @@ func strike():
 		if cards.slots[0]>=0:slash.self_modulate=stage.weapon_color()*1.4
 	var swing_hits={}
 	var twin_hit={}
+	var connected=false
 	for m in mobs.duplicate():
 		if m not in mobs:continue
 		var diff=m.a.position-origin
 		if diff.x*face < (-reach if sweep else -18) or diff.x*face>reach or abs(diff.y)>(76 if sweep else 50):continue
+		connected=true
 		var knock=(signf(diff.x) if sweep else face)*(27 if combo==2 else 7)
 		if w==2:
 			knock=0
@@ -475,7 +487,12 @@ func strike():
 		if w==4:
 			knock=face*55 if combo==2 or combat.charged else 0
 		var extra=2 if w==4 and m.guard<=0 else 0
+		if w==4 and knock!=0 and not m.mini and not m.boss and (m.a.position.x+knock<=25 or m.a.position.x+knock>=WIDTH-25):
+			extra+=3
+			technique.flash(self,"ring",m.a.position,118)
+			message("WALL IMPACT")
 		harm(m,power+extra,knock,combo==2 or w==1 or combat.charged,critical,true,{"attack":swing_hits,"charged":combat.charged,"cleave":combat.counter and w==1})
+	if connected and not ended and book.panel=="":technique.contact(self)
 	if sweep and mastery.branch==mastery.QUAKE and not ended:mastery.wave(self)
 
 func harm(m,power,push,heavy,critical=false,melee=false,source={}):
@@ -574,6 +591,10 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	var force=clampf(power*0.005+(0.032 if heavy else 0.012)+(0.018 if critical else 0.0),0.017,0.09)
 	hit_stop(6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
 	shake=maxf(shake,force*66)
+	if melee:
+		technique.recoil=-source.get("direction",face)*(4.0 if heavy else 2.0)
+		m.a.rotation=0.1*face if not m.boss else 0.0
+		if cracked or m.hp<=0:technique.flash(self,"spark",contact_point,110)
 	combat.impact(self,melee,heavy,critical,cracked)
 	if m.hp<=0:defeat(m,reaction_guard<0 or source.get("poison_kill",false),source)
 
@@ -607,6 +628,7 @@ func enter(id):
 	reactions.reset()
 	combat.reset()
 	mastery.reset()
+	technique.clear()
 	bonds.grace=true
 	actor.position.x=0
 	vfx.reset()
@@ -744,6 +766,7 @@ func update_mobs(dt):
 	for m in mobs.duplicate():
 		if m not in mobs:continue
 		if m.get("hit_flash",0.0)>0:
+			m.a.rotation=move_toward(m.a.rotation,0,dt*2.4)
 			m.hit_flash=maxf(0,m.hit_flash-dt)
 			m.a.self_modulate=m.base_light*(1.0+m.hit_flash/0.065)
 		if m.immune>0:
@@ -818,6 +841,7 @@ func _physics_process(dt):
 		return
 	time+=dt
 	visual.cast_time=maxf(0,visual.cast_time-dt)
+	technique.tick(self,dt)
 	combat.tick(self,dt)
 	vfx.tick(self)
 	emo.tick(self,dt)
@@ -831,7 +855,7 @@ func _physics_process(dt):
 	reactions.tick(self,dt)
 	if ended or book.panel!="":return
 	shake=move_toward(shake,0,dt*29)
-	cam.offset=Vector2(round(sin(time*126)*shake),round(cos(time*193)*shake))
+	cam.offset=Vector2(round(sin(time*126)*shake+technique.recoil),round(cos(time*193)*shake))
 	var axis=int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A))+demo_axis
 	var dashing=dash>0
 	for key in ["chain","queued","skill_cd","notice_t","dash","lock","hurt","inv","swing","landed","flash"]:set(key,maxf(0,get(key)-dt))

@@ -2,6 +2,7 @@
 from pathlib import Path
 from zipfile import ZipFile
 import sys
+import subprocess, shutil
 
 root = Path(sys.argv[1]) if len(sys.argv)>1 else Path.home()/'Downloads/MidnightMasquerade_FreeAssets'
 out = Path(__file__).resolve().parents[1]/'art/local_trial/night'
@@ -15,7 +16,14 @@ def pack(key, items):
     with ZipFile(path) as z:
         for name, suffix in items.items():
             src = next(n for n in z.namelist() if n.endswith(suffix) and '__MACOSX' not in n)
-            (out/name).write_bytes(z.read(src))
+            data = z.read(src)
+            if name.endswith('.wav') and data[20:22] == b'\xfe\xff':
+                if not shutil.which('ffmpeg'):
+                    print('Skipping extended WAV without ffmpeg:', name)
+                    continue
+                subprocess.run(['ffmpeg','-loglevel','error','-y','-i','pipe:0','-c:a','pcm_s16le',str(out/name)],input=data,check=True)
+            elif not (out/name).exists() or (out/name).read_bytes()!=data:
+                (out/name).write_bytes(data)
 
 pack('lantern_pack', {'lantern.png':'/Bronze/Lantern 1 - Beonze and Orange.png'})
 pack('weather-overlays', {
@@ -51,3 +59,12 @@ for source in root.rglob('Minotaur_-_Sprite_Sheet.png'):
 pack('poliglota', {'title.ttf':'PixelPoliglota-Free.ttf'})
 pack('xoanvnmexel', {'body.ttf':'XoanVnmexelStandard.ttf'})
 pack('soulslike', {'hp.png':'/HP Decrease.png','heal.png':'/Fast HP Recovery.png'})
+
+# v0.26 combat cues and impact strips
+pack('Hitstop-Vol3', {'parry.wav':'parry_perfect_01.wav','break.wav':'guard_break_01.wav'})
+pack('Hitstop-Slash', {'crit.wav':'crit_slash_01.wav','light.wav':'slash_light_02.wav'})
+pack('steel-and-impact', {'heavy.wav':'melee_combat_02_sword_heavy.wav','blade.wav':'melee_combat_03_blade_hit.wav'})
+pack('Combat_Impacts', {'punch.wav':'punch_02.wav'})
+pack('free-pixel-hit-and', {'spark.png':'steel_hit_spark_64x64_sheet.png','ring.png':'steel_impact_ring_64x64_sheet.png'})
+pack('free-pixel-slashes', {'thrust.png':'steel_thrust_64x64_sheet.png'})
+pack('free-pixel-barriers', {'bubble.png':'arcane_bubble_64x64_sheet.png'})
