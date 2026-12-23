@@ -68,3 +68,7 @@ pack('Combat_Impacts', {'punch.wav':'punch_02.wav'})
 pack('free-pixel-hit-and', {'spark.png':'steel_hit_spark_64x64_sheet.png','ring.png':'steel_impact_ring_64x64_sheet.png'})
 pack('free-pixel-slashes', {'thrust.png':'steel_thrust_64x64_sheet.png'})
 pack('free-pixel-barriers', {'bubble.png':'arcane_bubble_64x64_sheet.png'})
+
+for file, dest in [('crystal_crab_.png','crab'), ('Dark_hand.png','hand')]:
+    for source in root.rglob(file):
+        (out/(dest+'.png')).write_bytes(source.read_bytes())

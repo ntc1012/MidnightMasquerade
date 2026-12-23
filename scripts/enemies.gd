@@ -30,8 +30,8 @@ const ROSTER={
 		["Foreman","press",172,77,0.66,"Piston press, then a high-speed sprint."]]
 }
 const SECOND={"market":"rush","roofs":"bell","canal":"slam","court":"fan","foundry":"sprint"}
-const TRAITS=["HASTE","IRON","ECHO"]
-const INFO=["Faster movement and recovery","+2 guard points","Fires one extra shot"]
+const TRAITS=["HASTE","IRON","ECHO","VAMPIRIC","EXPLOSIVE","SHIELDED"]
+const INFO=["Faster movement and recovery","+2 guard points","Fires one extra shot","Drains life near wounds","Flee the death ring","First hit is blocked"]
 const PALETTE={"market":"ffbd75","roofs":"90eaff","canal":"ff7756","court":"dc9bff","foundry":"88baff"}
 const SHOTS=["single","twin","fan","ray"]
 const RUNS=["rush","feint","sprint","jab"]
@@ -56,7 +56,8 @@ func setup(g,m,mini):
 		m.a.scale=Vector2(1.52,1.52)
 		m.tint=Color(PALETTE[g.zone])
 	elif m.elite:
-		m.trait=posmod(g.run_id*17+int(m.home/32)+g.Routes.ZONES.keys().find(g.zone),3)
+		m.trait=posmod(g.run_id*17+int(m.home/32)+g.Routes.ZONES.keys().find(g.zone),3 if g.book.depth==0 else TRAITS.size())
+		m.barrier=m.trait==5
 		if m.trait==1:m.cap+=2
 		m.tint=Color("ffbf70")
 	m.guard=m.cap
@@ -64,6 +65,7 @@ func setup(g,m,mini):
 		m.a.self_modulate=Color(1.35,1.4,1.4)
 	m.a.modulate=m.tint
 	m.ground_y=m.a.position.y
+	recruit(g,m)
 	Cast.animate(m,g.time)
 
 func support_target(g,m):
@@ -160,6 +162,7 @@ func tick(g,m,dt):
 	m.dodge-=dt
 	a.modulate=m.tint
 	if m.state==0:
+		formation(g,m,dt)
 		m.dir=1 if d.x>=0 else -1
 		var speed=p[3]*(1.34 if m.trait==0 else 1.0)
 		var action=SECOND[g.zone] if m.mini and m.beat%2==1 else p[1]
@@ -177,9 +180,9 @@ func tick(g,m,dt):
 			a.position.x-=m.dir*34
 			m.dodge=2.8
 			g.fx(0,a.position,-m.dir,2)
-		elif distance<=reach and m.cd<=0:
+		elif distance<=reach and m.cd<=0 and available(g,m):
 			prepare(g,m,d)
-		elif flying and distance<98:
+		elif (flying or action in SHOTS or not available(g,m)) and distance<110:
 			a.position.x-=m.dir*speed*dt
 		elif distance>minf(reach*0.7,118):
 			a.position.x+=m.dir*speed*dt
@@ -211,6 +214,7 @@ func mark(c,m,labels):
 	var at=m.a.position
 	var tone=Color("ffc665") if m.elite else Color("e5e5fc")
 	var text=m.get("title",m.profile[0])
+	if m.get("barrier",false):c.draw_arc(at,36,0,TAU,24,Color("86eaff"),2)
 	if m.mini:text="◆ "+text+"  %d/%d"%[m.hp,m.maxhp]
 	elif m.elite:text=TRAITS[m.trait]+"  /  "+text
 	var width=ThemeDB.fallback_font.get_string_size(text,0,-1,10).x*c.render_scale/c.cam.zoom.x
@@ -255,6 +259,7 @@ func guide(g):
 	var roster=ROSTER[zone].duplicate()
 	for m in g.mobs:
 		if m.has("champion"):roster[3]=m.profile
+		elif m.has("skin"):roster[m.kind]=m.profile
 	for i in 4:
 		var y=58+i*47
 		var boss=i==3
@@ -263,12 +268,70 @@ func guide(g):
 		Paper.image_at(b,Paper.SEAL,46,y+1,44,44)
 		Cast.portrait(g.hud,roster[i][0],y-2,68)
 		var name=roster[i][0]
+		for m in g.mobs:
+			if m.has("skin") and m.kind==i:name=m.title
 		if boss and b.node().kind=="mini":name=g.champions.TITLES[int(b.depth==7)]
 		Paper.text(b,99,y+20,name,13,Paper.IVORY if boss else Paper.INK)
 		Paper.text(b,99,y+36,"MINI-BOSS" if boss else "WIND-UP   %.2f s"%roster[i][4],10,"ffdda1" if boss else Paper.TEAL)
 		Paper.text(b,234,y+28,roster[i][5],11,Paper.IVORY if boss else Paper.INK)
-	for i in 3:
-		var x=45+i*185
+	for j in 3:
+		var i=j+3 if g.mobs.any(func(m):return m.get("trait",-1)>=3) else j
+		var x=45+j*185
 		Paper.text(b,x,266,"ELITE   /   "+TRAITS[i],10,Paper.RED)
 		Paper.text(b,x,285,INFO[i],10,Paper.INK)
 	Paper.keys(b,[["T / Esc","Resume"]])
+
+var blasts=[]
+
+func recruit(g,m):
+	if m.mini or g.book.depth==0:return
+	if g.zone=="canal" and m.kind==0:
+		m.skin="crab"
+		m.title="Crystal Crab"
+		m.profile=[m.profile[0],"press",110,39,0.84,"Jump its claw. Heavy hits break its shell."]
+		m.cap+=2
+		m.guard=m.cap
+	elif g.zone=="court" and m.kind==2:
+		m.skin="hand"
+		m.title="Dark Hand"
+		m.profile=[m.profile[0],"vent",268,56,0.79,"A hand erupts below your last position."]
+
+func available(g,m):
+	var busy=0
+	for other in g.mobs:
+		if other!=m and other.state in [1,2]:busy+=1
+	return busy<2
+
+func formation(g,m,dt):
+	if m.mini or m.state!=0 or m.has("leap"):return
+	var x=m.a.position.x
+	for ally in g.mobs:
+		if ally==m or ally.state==3:continue
+		var gap=x-ally.a.position.x
+		if absf(gap)<44:
+			var side=signf(gap) if gap!=0 else (1 if m.home>ally.home else -1)
+			m.a.position.x+=side*dt*50
+		elif m.profile[1] in RUNS and ally.state==1 and (x-g.hero.position.x)*(ally.a.position.x-g.hero.position.x)>0 and absf(x-g.hero.position.x)<100:
+			m.a.position.x=move_toward(x,g.hero.position.x+signf(g.hero.position.x-x)*72,dt*120)
+			m.cd=maxf(m.cd,0.12)
+			break
+
+func blood(g):
+	for m in g.mobs:
+		if m.get("trait",-1)==3 and m.a.position.distance_to(g.hero.position)<290:
+			m.hp=mini(m.maxhp,m.hp+2)
+			g.technique.flash(g,"bubble",m.a.position,76)
+
+func tick_blasts(g,dt):
+	for bomb in blasts.duplicate():
+		bomb[1]-=dt
+		if bomb[1]>0:continue
+		blasts.erase(bomb)
+		g.technique.flash(g,"ring",bomb[0],152)
+		g.play("impact")
+		if bomb[0].distance_to(g.hero.position-Vector2(0,26))<76:g.damage(false,0,"Volatile elite")
+
+func warnings(g):
+	for bomb in blasts:
+		g.draw_circle(bomb[0],76,Color("ff34142b"))
+		g.draw_arc(bomb[0],76,-PI/2,TAU*(1-bomb[1]/0.78)-PI/2,36,Color("ff8061"),3)

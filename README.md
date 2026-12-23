@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.26.0 | Five weapon techniques
+# Midnight Masquerade v0.26.1 | Coordinated foes and elite traits
+
+Two simultaneous attackers, melee flanks and ranged retreats. Crystal Crab and Dark Hand join Ash Canal and Mirror Court. Later rooms roll Vampiric, Explosive and Shielded alongside Haste, Iron and Echo.
+
+## Midnight Masquerade v0.26.0 | Five weapon techniques
 
 Parry then press J twice for a sword follow-up. Land three greatsword swings for a quake. Keep Twin Blades connected for up to 18% faster swings. Release L on the gold ring for a piercing bow bonus. Drive enemies into walls with fists. Re-run tools/import_night.py and Godot import for optional sounds and impacts. FFmpeg converts extended WAV files.
 

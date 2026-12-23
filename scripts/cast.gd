@@ -133,6 +133,7 @@ static func minotaur(m,clock):
 	return true
 
 static func animate(m,clock):
+	if m.has("skin") and creature(m,clock):return
 	if m.get("champion",-1)==0 and minotaur(m,clock):return
 	var a=m.a
 	var name=m.profile[0]
@@ -200,3 +201,23 @@ static func portrait(canvas,name,y,center_x):
 	var crop=src.intersection(Rect2(0,0,spec[2],height))
 	var top=Vector2(center_x-21,y+4)+(crop.position-src.position)*42/side
 	canvas.draw_texture_rect_region(tex,Rect2(top,crop.size*42/side),crop)
+
+static func creature(m,clock):
+	var tex=preload("res://scripts/night_art.gd").asset(m.skin)
+	if not tex:return false
+	var crab=m.skin=="crab"
+	var a=m.a
+	if a.texture!=tex:
+		a.texture=tex
+		a.hframes=11 if crab else 13
+		a.vframes=3
+		a.scale=Vector2.ONE*(1.7 if crab else 1.35)
+		a.offset.y=(288-m.ground_y)/a.scale.y-(15 if crab else 24)
+	a.flip_h=m.dir>0 and not crab
+	var cycle=int(clock*8)
+	var idle=cycle%(4 if crab else 6)
+	if m.state==1:idle=int(clampf(1-m.wait/m.wind,0,1)*3)+(11 if crab else 13)
+	elif m.state==2:idle=22+mini(4,int((0.2-m.wait)*24)) if crab else 15
+	elif m.state==3:idle=11 if crab else 26
+	a.frame=idle
+	return true

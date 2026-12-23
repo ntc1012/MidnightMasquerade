@@ -68,7 +68,7 @@ func draw(g):
 		if absf(at.x-g.cam.position.x)>520 and m.state!=1:continue
 		var loop=pingpong(g.time*1.55+m.home,1.0)
 		if m.elite:
-			var aura=CROWN if m.mini else HASTE+maxi(m.trait,0)
+			var aura=CROWN if m.mini else HASTE+maxi(m.trait,0)%3
 			frame(g,aura,at+Vector2(0,15),Vector2(83,57),loop,0.55)
 		if m.boss and m.immune>0:frame(g,VEIL,at,Vector2.ONE*118,loop,0.6)
 		if m.state==1:

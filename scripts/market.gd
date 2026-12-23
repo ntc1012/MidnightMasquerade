@@ -392,6 +392,7 @@ func damage(fall=false,incoming=0.0,cause="battle"):
 		play("swap")
 		message("WARD")
 		return
+	enemies.blood(self)
 	technique.stacks=0
 	hp=maxi(0,hp-(2 if not fall and emo.active==0 else 1))
 	var revive=hp==0 and relics.PHOENIX in relics.owned and not relics.phoenix_used
@@ -500,6 +501,11 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	var reaction_guard=source.get("reaction_guard",-1)
 	var dot=source.get("dot",false)
 	if not (m in mobs):return
+	if m.get("barrier",false) and power>0 and not dot:
+		m.barrier=false
+		technique.flash(self,"bubble",m.a.position,86)
+		accent("parry","swap",-16)
+		return
 	if melee:
 		if not hero.is_on_floor() and bonds.on(self,bonds.TAILWIND):lock=maxf(0,lock-0.1)
 		var extra=mastery.impact(self,m)
@@ -608,6 +614,7 @@ func defeat(m,allow_event=true,source={}):
 	if m.has("champion"):
 		for add in mobs.duplicate():
 			if add.get("thrall",false):defeat(add,false)
+	if m.get("trait",-1)==4:enemies.blasts.append([m.a.position,0.78])
 	if allow_event:reactions.on_kill(self,m,source)
 	if vfx.foes.enabled:vfx.foes.death(m)
 	else:fx(4,m.a.position,1,1.7)
@@ -629,6 +636,7 @@ func enter(id):
 	combat.reset()
 	mastery.reset()
 	technique.clear()
+	enemies.blasts.clear()
 	bonds.grace=true
 	actor.position.x=0
 	vfx.reset()
@@ -762,6 +770,8 @@ func draw_guard(m,labels):
 
 
 func update_mobs(dt):
+	enemies.tick_blasts(self,dt)
+	if ended:return
 	# A broken Frost Aegis can remove the attacker and nearby enemies.
 	for m in mobs.duplicate():
 		if m not in mobs:continue
@@ -1040,6 +1050,7 @@ func _draw():
 		vfx.magic.draw(self)
 		reactions.draw(self)
 	arena.draw(self)
+	enemies.warnings(self)
 	vfx.foes.draw(self)
 	for b in bolts:
 		draw_circle(b[0],8,Color("ffe475") if b.size()>3 and b[3] else (Color("75fff4") if b[1].x!=0 else Color("ff314b")))
