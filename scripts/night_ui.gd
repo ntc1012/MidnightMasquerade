@@ -367,6 +367,7 @@ func overlay(game):
 				return
 	if g.flash>0:g.rect(0,0,640,360,Color(1,0.1,0.15,g.flash))
 	vitals(b)
+	g.champions.banner(self,g)
 	for i in g.relics.owned.size():
 		var id=g.relics.owned[i]
 		var x=12+i*24

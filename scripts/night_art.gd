@@ -46,7 +46,7 @@ static func backdrop(canvas,g):
 		canvas.draw_texture_rect(tex,Rect2(pos,size),false,tint)
 
 static func residents(g):
-	if g.book.node().kind=="treasure" and asset("trader"):
+	if g.book.node().kind=="treasure" and not g.champions.secret and asset("trader"):
 		var frame=int(g.time*6)%10
 		g.draw_texture_rect_region(asset("trader"),Rect2(239,208,80,80),Rect2(frame*80,0,80,80))
 	elif g.zone=="market" and asset("keeper") and not g.book.stop:

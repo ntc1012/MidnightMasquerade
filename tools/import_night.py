@@ -72,3 +72,10 @@ pack('free-pixel-barriers', {'bubble.png':'arcane_bubble_64x64_sheet.png'})
 for file, dest in [('crystal_crab_.png','crab'), ('Dark_hand.png','hand')]:
     for source in root.rglob(file):
         (out/(dest+'.png')).write_bytes(source.read_bytes())
+
+pack('Boss_Battle', {'tyrant.ogg':'Loops/Ogg/1. Abyssal Tyrant (Loop).ogg',
+                     'sovereign.ogg':'Loops/Ogg/2. Soulrend Sovereign (Loop).ogg'})
+pack('Loops_ogg', {'veil.ogg':'6. Veil of Eternal Nightfall (Loop).ogg'})
+pack('torone-music', {'duel.ogg':'dark-fantasy-combat.ogg'})
+for source in root.rglob('SPECTROX_spritesheet.png'):
+    (out/'spectrox.png').write_bytes(source.read_bytes())

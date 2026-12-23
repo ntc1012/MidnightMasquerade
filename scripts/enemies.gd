@@ -85,6 +85,7 @@ func prepare(g,m,d):
 	var action=m.profile[1]
 	if m.mini and m.beat%2==1:action=SECOND[g.zone]
 	if m.has("champion"):action=g.champions.move(m)
+	if m.get("champion",-1)==2:g.champions.blink(g,m)
 	m.ally=null
 	if action in ["mend","ward"]:
 		var friend=support_target(g,m)
@@ -125,6 +126,10 @@ func launch(g,m):
 	m.state=2
 	m.wait=0.2
 	m.beat+=1
+	if m.get("champion",-1)==2:g.champions.echo_time=g.time+0.48
+	if m.pattern=="axe":
+		for side in [-1,1]:g.bolts.append([Vector2(m.zones[0].get_center().x,269),Vector2(side*195,0),1.4])
+	if m.pattern=="hex":g.champions.hex(g,m)
 	if m.pattern=="summon":g.champions.summon(g,m)
 	elif m.pattern in RUNS:
 		g.vfx.foes.emit(g.vfx.foes.JAB if m.pattern=="jab" else g.vfx.foes.RUSH,at+Vector2(m.dir*22,0),70,0.19)
@@ -190,6 +195,15 @@ func tick(g,m,dt):
 	elif m.state==2:
 		if m.pattern in RUNS:
 			a.position.x+=m.dir*m.speed*dt
+			if m.get("champion",-1)==0 and m.pattern=="rush" and (a.position.x<=24 or a.position.x>=g.WIDTH-24):
+				a.position.x=clampf(a.position.x,24,g.WIDTH-24)
+				m.state=3
+				m.wait=1.05
+				m.exposed=g.time+1.5
+				g.technique.flash(g,"ring",a.position,135)
+				g.shake=4
+				g.message("WALL STUN")
+				return
 			if distance<(48 if m.pattern=="jab" else 34) and absf(d.y)<39:g.damage(false,-m.dir,m.pattern.capitalize())
 		if m.wait<=0:
 			m.state=0

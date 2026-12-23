@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.26.1 | Coordinated foes and elite traits
+# Midnight Masquerade v0.26.2 | Boss duels and shadow challenge
+
+Dodge the Minotaur into walls for a punish window and jump the axe waves. Kill the thrall before the Necromancer sacrifices it. Watch the lit lanes in the last two acts. At a treasure chest, E claims it or X challenges SPECTROX for 15 extra coins and a high-tier relic draft. Optional music by AlkaKrab and Torone.
+
+## Midnight Masquerade v0.26.1 | Coordinated foes and elite traits
 
 Two simultaneous attackers, melee flanks and ranged retreats. Crystal Crab and Dark Hand join Ash Canal and Mirror Court. Later rooms roll Vampiric, Explosive and Shielded alongside Haste, Iron and Echo.
 

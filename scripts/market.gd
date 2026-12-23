@@ -612,6 +612,11 @@ func defeat(m,allow_event=true,source={}):
 		mobs.erase(m)
 		return
 	if m.has("champion"):
+		champions.echo_time=0
+		champions.curse_end=0
+		if m.champion==0:book.bonus+=1
+		elif m.champion==1:cards.shields+=2
+		else:book.purse+=15
 		for add in mobs.duplicate():
 			if add.get("thrall",false):defeat(add,false)
 	if m.get("trait",-1)==4:enemies.blasts.append([m.a.position,0.78])
@@ -637,6 +642,7 @@ func enter(id):
 	mastery.reset()
 	technique.clear()
 	enemies.blasts.clear()
+	champions.reset(self)
 	bonds.grace=true
 	actor.position.x=0
 	vfx.reset()
@@ -701,6 +707,8 @@ func spawn_madam():
 func update_boss(m,dt):
 	var a=m.a
 	var phase=1 if m.hp>80 else (2 if m.hp>40 else 3)
+	if phase>1 and fposmod(time-champions.started,4.0)>3.2 and champions.stage_lane(self,m).has_point(hero.position-Vector2(0,4)):
+		damage(false,0,"Madam / Burning stalls")
 	a.phase=phase
 	a.stunned=m.state==3
 	a.casting=m.state==1
@@ -770,6 +778,7 @@ func draw_guard(m,labels):
 
 
 func update_mobs(dt):
+	champions.tick(self)
 	enemies.tick_blasts(self,dt)
 	if ended:return
 	# A broken Frost Aegis can remove the attacker and nearby enemies.
@@ -1035,7 +1044,10 @@ func _draw():
 			var pt=Vector2(14+j*78,258-fposmod(time*20+j*31,160))
 			draw_texture_rect_region(preload("res://fx/env_foundry_fx.png"),Rect2(pt,Vector2(32,32)),Rect2(((int(time*8)+j)%6)*32,0,32,32))
 	Places.Night.residents(self)
-	if book.node().kind=="treasure":relics.chest(self)
+	champions.hazards(self)
+	if book.node().kind=="treasure" and not champions.secret:
+		relics.chest(self)
+		if relics.near(self) and relics.opening<0:world_text(relics.CHEST-Vector2(72,108),"X   Challenge the shadow",11,Color("edafff"))
 	if empowered:draw_arc(hero.position-Vector2(0,33),34+sin(time*5)*3,0,TAU,32,Color("91ffff"),2)
 	for t in tokens:
 		var at=t+Vector2(0,round(3*sin(time*3+t.x)))

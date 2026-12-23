@@ -33,17 +33,21 @@ func setup_music():
 		song(title)
 
 func room_song(zone,kind):
-	song(ROOM_MUSIC.get(kind,ZONE_MUSIC[zone]))
+	if kind=="boss":duel("sovereign","last-bid")
+	elif kind=="mini":duel("tyrant" if game.book.depth==3 else "veil","deep-drums")
+	elif kind=="elite":duel("duel","deep-drums")
+	else:song(ROOM_MUSIC.get(kind,ZONE_MUSIC[zone]))
 
-func song(title):
-	if title==track:return
+func song(title,custom=null):
+	if title==track and (active<0 or players[active].get_meta("custom",null)==custom):return
 	track=title
 	if players.is_empty():return
 	var next=1 if active==0 else 0
 	var player=players[next]
-	if not player.playing or player.get_meta("title","")!=title:
+	if not player.playing or player.get_meta("title","")!=title or player.get_meta("custom",null)!=custom:
 		player.stop()
-		player.stream=load("res://sound/"+title+".ogg")
+		player.set_meta("custom",custom)
+		player.stream=custom if custom else load("res://sound/"+title+".ogg")
 		player.set_meta("title",title)
 		player.volume_db=-80
 		player.pitch_scale=1.0
@@ -282,3 +286,12 @@ func _exit_tree():
 	for player in players:
 		player.stop()
 		player.stream=null
+
+func duel(key,title):
+	var path=preload("res://scripts/night_art.gd").ROOT+key+".ogg"
+	if not ResourceLoader.exists(path):
+		song(title)
+		return
+	var stream=load(path)
+	stream.loop=true
+	song(title,stream)

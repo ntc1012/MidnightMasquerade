@@ -97,13 +97,14 @@ func defeat(m):
 		"coin":purse+=9
 		"xp":gain(8)
 		"hunt":g.hp=mini(g.relics.max_hp(),g.hp+1)
-	relic_due=node().kind=="elite" or (node().kind=="mini" and depth==3)
+	relic_due=g.champions.secret or node().kind=="elite" or (node().kind=="mini" and depth==3)
 	if pending==0:finish_room()
 	g.play("win",-10)
 
 func finish_room():
 	if relic_due and g.relics.owned.size()<g.relics.LIMIT:
-		g.relics.roll()
+		g.relics.roll(2 if g.champions.secret else 0)
+		if g.relics.offers.is_empty():g.relics.roll()
 		panel="relic"
 	else:panel="route"
 	relic_due=false
@@ -147,7 +148,8 @@ func handle(k):
 	if g.ended:return false
 	var i=k-KEY_1
 	if panel=="":
-		if k==KEY_E and node().kind=="treasure":g.relics.open(g)
+		if k==KEY_X and node().kind=="treasure":g.champions.challenge(g)
+		elif k==KEY_E and node().kind=="treasure" and not g.champions.secret:g.relics.open(g)
 		elif k==KEY_B:panel="bag"
 		elif k==KEY_T:panel="guide"
 		elif k==KEY_I:

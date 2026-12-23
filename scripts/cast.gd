@@ -133,6 +133,7 @@ static func minotaur(m,clock):
 	return true
 
 static func animate(m,clock):
+	if m.get("champion",-1)==2 and spectrox(m,clock):return
 	if m.has("skin") and creature(m,clock):return
 	if m.get("champion",-1)==0 and minotaur(m,clock):return
 	var a=m.a
@@ -220,4 +221,21 @@ static func creature(m,clock):
 	elif m.state==2:idle=22+mini(4,int((0.2-m.wait)*24)) if crab else 15
 	elif m.state==3:idle=11 if crab else 26
 	a.frame=idle
+	return true
+
+static func spectrox(m,clock):
+	var tex=preload("res://scripts/night_art.gd").asset("spectrox")
+	if not tex:return false
+	var a=m.a
+	if a.texture!=tex:
+		a.texture=tex
+		a.hframes=8
+		a.vframes=6
+		a.scale=Vector2.ONE*0.26
+		a.offset.y=(288-m.ground_y)/0.26-210
+	a.flip_h=m.dir<0
+	a.frame=int(clock*11)%8
+	if m.state==1:a.frame=40+clampi(int((1-m.wait/m.wind)*6),0,5)
+	elif m.state==2:a.frame=24+int(clock*22)%7
+	elif m.state==3:a.frame=8+int(clock*10)%5
 	return true
