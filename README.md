@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.25.1 | Ghost Market and Foundry
+# Midnight Masquerade v0.25.2 | Breakable arena props
+
+Break pots for a coin. Ember ignites wood, Frost extends the slow from ice, Venom doubles poison and Tide neutralizes marked crates. Melee, arrows and area skills share the same hit checks.
+
+## Midnight Masquerade v0.25.1 | Ghost Market and Foundry
 
 NightCat Works market platforms, industrial steel and layered backdrops, a lamplighter, treasure trader and moving canal water. Art: NightCat Works. Run the local importer again after updating.
 

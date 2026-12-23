@@ -30,3 +30,8 @@ pack('night-market', {'paving.png':'ground_mid.png','boards.png':'plank_mid.png'
 pack('industrial_tileset', {'steel.png':'/1_Industrial_Tileset_1.png','forge.png':'/2_Industrial_Tileset_1_Background.png'})
 pack('mossbackvillage_v1.1', {'keeper.png':'/npc_lamplighter_idle_strip4_32x32.png','water.png':'/water_surface_loop_strip4_64x16.png'})
 pack('Gipsy', {'trader.png':'Gipsy spritesheet.png'})
+
+pack('breakablecrates', {'wood.png':'wooden_crate_01_classic_break_strip.png',
+                         'ice.png':'stone_block_10_ice_break_strip.png',
+                         'venom.png':'wooden_crate_16_hazard_break_strip.png'})
+pack('breakable_pots', {'pot.png':'breakable pots.png'})

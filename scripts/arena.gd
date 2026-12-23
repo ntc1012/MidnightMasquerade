@@ -8,6 +8,7 @@ const STEPS={
 	"canal":[[3,7,4],[8,6,2],[14,6,2],[17,7,5]],
 	"court":[[4,6,5],[10,7,3],[14,6,5],[19,5,3]],
 	"foundry":[[2,7,4],[6,5,3],[13,5,4],[17,7,5]]}
+var props=preload("res://scripts/breakables.gd").new()
 var zone=""
 var area=Rect2()
 var elapsed=0.0
@@ -24,6 +25,7 @@ func setup(g,room):
 	remaining=0
 	delay=0
 	active=false
+	props.items.clear()
 	if zone=="":return
 	var variant=g.Routes.ZONES[zone].pool.find(room.part)
 	var offset=32*(posmod(variant,3)-1)
@@ -35,9 +37,11 @@ func setup(g,room):
 	ledge[0]+=posmod(variant,2)
 	if variant>=2:g.layout.ledges[0][1]-=1
 	g.layout.shards=[Vector2((ledge[0]+1)*32,ledge[1]*32-24)]
+	props.setup(g,zone)
 	period=5.2 if zone=="market" else 4.2
 
 func touch(g,el,at,reach):
+	props.touch(g,el,at,reach)
 	if zone=="" or el<0 or not area.grow(reach).has_point(at):return
 	var next={"market":{0:"burn",7:"wet"},"roofs":{3:"gust",1:"still"},
 		"canal":{2:"charge",1:"ice",6:"toxic"},"court":{5:"holy",4:"broken"},
@@ -62,6 +66,7 @@ func reflect(g,bolt,old):
 
 func tick(g,dt):
 	if zone=="":return
+	props.tick(dt)
 	elapsed=fposmod(elapsed+dt,period)
 	remaining=maxf(0,remaining-dt)
 	delay=maxf(0,delay-dt)
@@ -88,6 +93,7 @@ func tick(g,dt):
 		if g.book.panel!="" or g.ended:break
 
 func draw(g):
+	props.draw(g)
 	if zone=="":return
 	var mid=area.get_center().x
 	var warn=mode=="" and period-elapsed<1.52
