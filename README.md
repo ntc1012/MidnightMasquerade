@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.25.0 | Lantern light and layered weather
+# Midnight Masquerade v0.25.1 | Ghost Market and Foundry
+
+NightCat Works market platforms, industrial steel and layered backdrops, a lamplighter, treasure trader and moving canal water. Art: NightCat Works. Run the local importer again after updating.
+
+## Midnight Masquerade v0.25.0 | Lantern light and layered weather
 
 Install optional v0.25 art with `python tools/import_night.py` from the project root, then run `godot --headless --import`. Supply the FreeAssets folder as the first argument if outside Downloads. Local packs stay under ignored art/local_trial. Original visuals remain available without them. High quality adds a second weather layer.
 

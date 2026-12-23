@@ -12,6 +12,7 @@ var g
 var grade=ColorRect.new()
 var wave=ColorRect.new()
 var copy=BackBufferCopy.new()
+var skyline=Node2D.new()
 var front=Node2D.new()
 var surface=ShaderMaterial.new()
 var lamps=[]
@@ -50,6 +51,9 @@ func setup(game):
 	screen_pass(wave,preload("res://scripts/shockwave.gdshader"),7)
 	copy.visible=false
 	wave.visible=false
+	skyline.z_index=-5
+	add_child(skyline)
+	skyline.draw.connect(Night.backdrop.bind(skyline,g))
 	front.z_index=8
 	add_child(front)
 	front.draw.connect(foreground)
@@ -131,6 +135,7 @@ func refresh():
 	while not trail.is_empty() and g.time-trail[0][0]>0.2:trail.pop_front()
 	queue_redraw()
 	front.queue_redraw()
+	skyline.queue_redraw()
 
 func _draw():
 	if not g:return
@@ -142,7 +147,7 @@ func _draw():
 		draw_texture_rect(halo,Rect2(p-Vector2(68,68),Vector2(136,136)),false,Color(tint,0.25))
 		var lantern=Night.asset("lantern")
 		if lantern:
-			var frame=(int(g.time*12)+int(p.x))%42
+			var frame=(int(g.time*12)+int(p.x))%38
 			draw_texture_rect_region(lantern,Rect2(p-Vector2(15,23),Vector2(30,42)),Rect2(frame%7*40,int(frame/7)*56,40,56),tint.lerp(Color.WHITE,0.65))
 			continue
 		draw_rect(Rect2(p-Vector2(7,12),Vector2(14,23)),Color("251930"))

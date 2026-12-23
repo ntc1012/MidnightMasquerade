@@ -1,5 +1,6 @@
 extends Node2D
 
+const Night=preload("res://scripts/night_art.gd")
 const Routes=preload("res://scripts/routes.gd")
 const TOWN=preload("res://art/places/town.png")
 const IRON=preload("res://art/places/iron.png")
@@ -60,6 +61,7 @@ func crossings():
 		draw_line(Vector2(x,311),Vector2(x-3,326),Color("ffb398"),2)
 
 func _draw():
+	if zone in ["foundry","market"]:retile()
 	if zone=="foundry":
 		crossings()
 		return
@@ -134,3 +136,30 @@ func rim(x,y,width):
 	var hue={"roofs":"a5e9ff","canal":"ffaf57","court":"ffceff"}[zone]
 	draw_rect(Rect2(x,y,width,2),Color(hue))
 	draw_rect(Rect2(x,y+2,width,1),Color("271729"))
+
+func retile():
+	var steel=Night.asset("steel")
+	var boards=Night.asset("boards")
+	var paving=Night.asset("paving")
+	if zone=="market" and (not boards or not paving):return
+	if zone=="foundry" and not steel:return
+	for group in [[0,9,18],[21,9,4]]+ledges:
+		var x=group[0]*32
+		var y=group[1]*32
+		var w=group[2]*32
+		var ground=y==288
+		if zone=="market":
+			var tex=paving if ground else boards
+			var count=maxi(1,roundi(w/96.0))
+			for i in count:
+				var a=roundi(float(w)*i/count)
+				var b=roundi(float(w)*(i+1)/count)
+				stamp(tex,Rect2(Vector2.ZERO,tex.get_size()),x+a,y,b-a,66 if ground else 44)
+		else:
+			for i in group[2]:
+				var at=x+i*32
+				stamp(steel,Rect2(i%4*32,0,32,32),at,y,32,24)
+				if ground:
+					stamp(steel,Rect2(128+i%2*32,32,32,64),at,y+24,32,64)
+				if i%3==0:draw_rect(Rect2(at+5,y+4,10,2),Color("ff9c42"))
+		draw_rect(Rect2(x,y,w,2),Color("ffcf86") if zone=="market" else Color("9bd6ed"))

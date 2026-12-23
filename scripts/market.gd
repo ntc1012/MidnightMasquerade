@@ -992,6 +992,7 @@ func _draw():
 		for j in (0 if vfx.weather.enabled or vfx.quality==0 else 25):
 			var pt=Vector2(14+j*78,258-fposmod(time*20+j*31,160))
 			draw_texture_rect_region(preload("res://fx/env_foundry_fx.png"),Rect2(pt,Vector2(32,32)),Rect2(((int(time*8)+j)%6)*32,0,32,32))
+	Places.Night.residents(self)
 	if book.node().kind=="treasure":relics.chest(self)
 	if empowered:draw_arc(hero.position-Vector2(0,33),34+sin(time*5)*3,0,TAU,32,Color("91ffff"),2)
 	for t in tokens:

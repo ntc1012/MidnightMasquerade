@@ -25,3 +25,8 @@ pack('weather-overlays', {
     'canal.png':'weather_fog_dithered_back_128x128_16f.png'})
 pack('pixelweatherfx', {'roofs.png':'/01_Rain_Storm/rain_loop_tile_128_128x128_8f.png',
                         'splash.png':'/rain_ground_splashes_loop_tile_128x16_128x16_8f.png'})
+
+pack('night-market', {'paving.png':'ground_mid.png','boards.png':'plank_mid.png','skyline.png':'bg_far.png'})
+pack('industrial_tileset', {'steel.png':'/1_Industrial_Tileset_1.png','forge.png':'/2_Industrial_Tileset_1_Background.png'})
+pack('mossbackvillage_v1.1', {'keeper.png':'/npc_lamplighter_idle_strip4_32x32.png','water.png':'/water_surface_loop_strip4_64x16.png'})
+pack('Gipsy', {'trader.png':'Gipsy spritesheet.png'})

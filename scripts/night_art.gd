@@ -32,3 +32,25 @@ static func weather(canvas,g,near):
 				var w=mini(4,block[2]-i)*32
 				canvas.draw_texture_rect_region(asset("splash"),Rect2((block[0]+i)*32,block[1]*32-15,w,16),Rect2((int(g.time*16)+i+block[0])%8*128,0,w,16),Color(1,1,1,0.65))
 	return true
+
+static func backdrop(canvas,g):
+	var forge=g.zone=="foundry"
+	if not forge and g.zone!="market":return
+	var tex=asset("forge" if forge else "skyline")
+	if not tex:return
+	var size=Vector2(384,256) if forge else Vector2(735,540)
+	var left=floorf(g.stroll*0.35/size.x)*size.x+roundf(g.stroll*0.65)
+	var tint=Color("6093b286") if forge else Color("c89adbb0")
+	for i in range(-1,4):
+		var pos=Vector2(left+i*size.x,288-size.y)
+		canvas.draw_texture_rect(tex,Rect2(pos,size),false,tint)
+
+static func residents(g):
+	if g.book.node().kind=="treasure" and asset("trader"):
+		var frame=int(g.time*6)%10
+		g.draw_texture_rect_region(asset("trader"),Rect2(239,208,80,80),Rect2(frame*80,0,80,80))
+	elif g.zone=="market" and asset("keeper") and not g.book.stop:
+		g.draw_texture_rect_region(asset("keeper"),Rect2(700,240,48,48),Rect2(int(g.time*5)%4*32,0,32,32),Color("cba8b3"))
+	if g.zone=="canal" and asset("water"):
+		for i in 13:
+			g.draw_texture_rect_region(asset("water"),Rect2(i*64,329,64,16),Rect2(int(g.time*6)%4*64,0,64,16),Color("78b8eaba"))
