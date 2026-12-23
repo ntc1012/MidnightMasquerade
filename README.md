@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.24.3 | Build synergies
+# Midnight Masquerade v0.25.0 | Lantern light and layered weather
+
+Install optional v0.25 art with `python tools/import_night.py` from the project root, then run `godot --headless --import`. Supply the FreeAssets folder as the first argument if outside Downloads. Local packs stay under ignored art/local_trial. Original visuals remain available without them. High quality adds a second weather layer.
+
+## Midnight Masquerade v0.24.3 | Build synergies
 
 Trong trận nhấn **B → Tab** xem 8 tổ hợp cổ vật – nguyên tố và 4 cặp cổ vật. A/D chuyển trang. Dấu + và − trên thẻ báo tổ hợp mới và tổ hợp sắp mất. Tăng tốc kiếm ngắn và cung, giới hạn thưởng Unbroken Flow ở +2. Sau trận nhấn Tab để mở báo cáo, Tab lần nữa trở về quầy.
 

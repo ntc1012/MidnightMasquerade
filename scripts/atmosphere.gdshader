@@ -40,6 +40,13 @@ void fragment() {
 		vec3 reflected=textureLod(backdrop,mirror,0.0).rgb;
 		col=mix(col,reflected*vec3(0.94,0.42,0.29),0.56);
 	}
+	// Cool moving caustics under the canal surface, warm shimmer over the forge.
+	if ((area==2 || area==4) && uv.y>waterline) {
+		float row=floor(uv.y*225.0);
+		float glint=smoothstep(0.68,0.91,band(x*5.0+sin(row*7.0+t)+t*0.24));
+		vec3 hue=area==2 ? vec3(0.11,0.42,0.55) : beam.rgb;
+		col+=hue*glint*0.24*(1.0-smoothstep(waterline,1.0,uv.y));
+	}
 	float edge=dot(uv-0.5,uv-0.5);
 	COLOR=vec4(max(col*(1.0-0.8*edge),vec3(0.0)),1.0);
 }

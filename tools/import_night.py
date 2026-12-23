@@ -1,0 +1,27 @@
+"""Install optional local v0.25 artwork from the original packs, without publishing it."""
+from pathlib import Path
+from zipfile import ZipFile
+import sys
+
+root = Path(sys.argv[1]) if len(sys.argv)>1 else Path.home()/'Downloads/MidnightMasquerade_FreeAssets'
+out = Path(__file__).resolve().parents[1]/'art/local_trial/night'
+out.mkdir(parents=True, exist_ok=True)
+sources = list(root.rglob('*.zip'))
+def pack(key, items):
+    path = next((p for p in sources if key.lower() in p.name.lower()), None)
+    if not path:
+        print('Optional pack absent:', key)
+        return
+    with ZipFile(path) as z:
+        for name, suffix in items.items():
+            src = next(n for n in z.namelist() if n.endswith(suffix) and '__MACOSX' not in n)
+            (out/name).write_bytes(z.read(src))
+
+pack('lantern_pack', {'lantern.png':'/Bronze/Lantern 1 - Beonze and Orange.png'})
+pack('weather-overlays', {
+    'market.png':'weather_fireflies_bg_64x64_24f.png',
+    'foundry.png':'weather_ash_volcanic_fg_128x128_32f.png',
+    'court.png':'weather_sakura_fg_128x128_32f.png',
+    'canal.png':'weather_fog_dithered_back_128x128_16f.png'})
+pack('pixelweatherfx', {'roofs.png':'/01_Rain_Storm/rain_loop_tile_128_128x128_8f.png',
+                        'splash.png':'/rain_ground_splashes_loop_tile_128x16_128x16_8f.png'})

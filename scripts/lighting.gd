@@ -1,5 +1,6 @@
 extends Node2D
 
+const Night=preload("res://scripts/night_art.gd")
 const PALETTE={
 	"market":["89568d","ffbd78"],
 	"roofs":["72ade9","befaff"],
@@ -133,11 +134,17 @@ func refresh():
 
 func _draw():
 	if not g:return
+	Night.weather(self,g,false)
 	for lamp in lamps:
 		if not lamp.visible:continue
 		var p=lamp.position
 		draw_line(p-Vector2(0,540),p,Color("191328b0"),2)
 		draw_texture_rect(halo,Rect2(p-Vector2(68,68),Vector2(136,136)),false,Color(tint,0.25))
+		var lantern=Night.asset("lantern")
+		if lantern:
+			var frame=(int(g.time*12)+int(p.x))%42
+			draw_texture_rect_region(lantern,Rect2(p-Vector2(15,23),Vector2(30,42)),Rect2(frame%7*40,int(frame/7)*56,40,56),tint.lerp(Color.WHITE,0.65))
+			continue
 		draw_rect(Rect2(p-Vector2(7,12),Vector2(14,23)),Color("251930"))
 		draw_rect(Rect2(p-Vector2(4,8),Vector2(8,15)),Color(tint*1.3,1))
 		draw_rect(Rect2(p-Vector2(1,6),Vector2(2,11)),Color(1.6,1.5,1.2))
@@ -163,10 +170,14 @@ func _draw():
 			draw_rect(Rect2(pos,Vector2.ONE*(4-3*t)),Color(3.2,1.2,0.28,1-t))
 
 func shadow(p,width):
+	var nearest=roundf((p.x-153)/268)*268+153
+	var cast=clampf((p.x-nearest)*0.24,-26,26)
+	draw_texture_rect(halo,Rect2(p+Vector2(cast-width,-4),Vector2(width*2,9)),false,Color(0.035,0.015,0.08,0.68))
 	draw_texture_rect(halo,Rect2(p-Vector2(width,6),Vector2(width*2,12)),false,Color(0.04,0.01,0.11,0.95))
 
 func foreground():
-	if g.zone=="market":
+	var layered=Night.weather(front,g,true)
+	if not layered and g.zone=="market":
 		for i in [0,32,72][g.vfx.quality]:
 			var fall=fposmod(i*91.0+g.time*(270+i%4*33),480)
 			var x=fposmod(i*157.0-fall*0.24-g.stroll*1.16,840)-420
