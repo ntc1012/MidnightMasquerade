@@ -124,12 +124,25 @@ func choose(g,m,incoming,power=0):
 			order=priority
 	return best
 
+# Third trigger unlocks a run-long bonus. Never extend crowd control or bypass immunity.
+func rank_note(id):
+	if id in [STEAM,PHOENIX,AEGIS,SKY,ECLIPSE,BLESSED]:return "Dash -0.35s"
+	if id in [FIREWHIRL,BLIZZARD,MIASMA,GLACIER,WHIRLPOOL,BOG,ABYSS]:return "K -0.45s"
+	if id in [SHOCK,OVERCHARGE,SHARDS,FLARE,NUMB,CONDUCTION,BLACKFLAME,DEATHFROST,ALCHEMY]:return "+1 damage"
+	return "+6 energy"
+
 func begin(g,id,point,incoming):
 	if id not in [SKY,AEGIS,ECLIPSE]:global_ready=g.time+LOCK
 	ready[id]=g.time+COOLDOWN[id]
 	last[id]=g.time
 	stats.fires[id]+=1
 	g.report.fires[id]+=1
+	if g.report.fires[id]>=3:
+		match rank_note(id):
+			"Dash -0.35s":g.lock=maxf(0,g.lock-0.35)
+			"K -0.45s":g.skill_cd=maxf(0,g.skill_cd-0.45)
+			"+6 energy":g.cards.gain(6)
+		if g.report.fires[id]==3:g.message(NAMES[id].to_upper()+" II")
 	if g.bonds.on(g,g.bonds.CONCERTO):g.skill_cd=maxf(0,g.skill_cd-0.4)
 	if g.relics.LYRE in g.relics.owned:g.cards.gain(12)
 	if journal.discover(self,id):
@@ -242,7 +255,7 @@ func arc(g,point,end):
 
 # Direct hits only. Merge primary bonuses into the original damage transaction
 # so death, phase transitions and guard breaks occur once even on lethal hits.
-func direct(g,m,slot,attack=null,power=1):
+func direct(g,m,slot,attack=null,power=1,breakdown=null):
 	var el=g.cards.slots[slot]
 	var incoming=[]
 	if el>=0:incoming.append(el)
@@ -294,6 +307,8 @@ func direct(g,m,slot,attack=null,power=1):
 		g.cards.displace(g,m,90 if slot==2 else 20)
 	if id<0:return bonus
 	var extra=resolve(g,m,id,incoming,freezes)
+	if g.report.fires[id]>=3 and rank_note(id)=="+1 damage":extra.x+=1
+	if breakdown!=null:breakdown.reaction=extra.x
 	g.relics.echo(g,m,extra.x)
 	return bonus+extra
 

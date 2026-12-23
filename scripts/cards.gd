@@ -63,7 +63,10 @@ func links(choice):
 		if i!=choice[0] and slots[i]==choice[1]:result.append(i)
 	return result
 
-func deal(rng):
+var banished=[]
+var reserve=0
+
+func deal(rng,exclude=[]):
 	# Offer three distinct slots. Reserve the first for an empty slot if
 	# possible, and a second path to an equipped element whenever possible.
 	var free=[]
@@ -76,7 +79,7 @@ func deal(rng):
 	var pairs=[]
 	for slot in available:
 		for el in slots:
-			if el>=0 and el!=slots[slot] and [slot,el] not in pairs:pairs.append([slot,el])
+			if el>=0 and el!=slots[slot] and [slot,el] not in pairs and [slot,el] not in banished and [slot,el] not in exclude:pairs.append([slot,el])
 	var linked=[]
 	if not pairs.is_empty():
 		linked=pairs[rng.randi_range(0,pairs.size()-1)]
@@ -88,7 +91,7 @@ func deal(rng):
 	for slot in chosen:
 		var candidates=[]
 		for el in ELEMENT.size():
-			if el!=slots[slot] and el not in used:candidates.append(el)
+			if el!=slots[slot] and el not in used and [slot,el] not in banished and [slot,el] not in exclude:candidates.append(el)
 		var el=candidates[rng.randi_range(0,candidates.size()-1)]
 		used.append(el)
 		result.append([slot,el])
@@ -100,7 +103,7 @@ func equip(choice):
 	slots[choice[0]]=choice[1]
 	if choice[0]==0:strikes=0
 	if choice[0]==1:feast=0
-	shields=clampi(shields+guard_limit()-old_guard,0,2)
+	shields=clampi(shields+guard_limit()-old_guard,0,maxi(2,shields))
 
 func guard_limit():
 	return (2 if evolved(1) else 1) if slots[1]==5 else 0
@@ -177,15 +180,19 @@ func cast(g,ultimate):
 	if g.hurt>0 or g.combat.diving or g.combat.holding or g.mobs.is_empty():return
 	var boosted=evolved(slot)
 	if ultimate:
-		if energy<100:return
-		energy=20 if g.relics.CANDLE in g.relics.owned else 0
+		if energy<g.relics.ult_cost():return
+		energy=energy-g.relics.ult_cost()+int(g.relics.CANDLE in g.relics.owned)*20
+		if g.relics.REWIND in g.relics.owned:
+			g.skill_cd=0
+			g.lock=0
 		flare=span
 		source=g.hero.position
 		g.inv=maxf(g.inv,(3.0 if boosted else 1.5) if el==1 else 0.45)
 	else:
 		if g.skill_cd>0:return
-		g.skill_cd=5.0 if g.relics.INK in g.relics.owned else 4.0
+		g.skill_cd=g.relics.skill_time()
 	var reach=900 if ultimate else [240 if boosted else 168,205,900 if boosted else 380,235,190,260,210,310][el]
+	if not ultimate and g.relics.HORIZON in g.relics.owned:reach=900
 	var damage=[17,11,14,12,11,10,9,12][el] if ultimate else [7,4,5,5,5,4,3,5][el]
 	if boosted and el==0:damage+=6 if ultimate else 3
 	if boosted and ultimate and el==2:damage+=6
@@ -233,4 +240,6 @@ func cast(g,ultimate):
 				if boosted and not ultimate:m.slow_until=g.time+2.0
 			7:
 				if not ultimate and boosted:m.slow_until=g.time+2.0
+		if not ultimate and g.relics.CHIME in g.relics.owned:
+			g.relics.echoes.append({"at":g.time+0.36,"target":m.a.get_instance_id(),"power":maxi(1,roundi(power*0.5)),"element":el})
 		g.harm(m,power,0,true,false,false,{"slot":slot})

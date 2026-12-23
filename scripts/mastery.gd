@@ -52,7 +52,7 @@ func wave(g):
 	for m in g.mobs.duplicate():
 		var d=m.a.position-wave_at
 		if d.x*wave_dir>=0 and absf(d.x)<=244 and absf(d.y)<66:
-			g.harm(m,3,0,false,false,false,{"dot":true})
+			g.harm(m,3,0,false,false,false,{"dot":true,"weapon":true})
 
 func tick(g):
 	if branch!=BLEED:return

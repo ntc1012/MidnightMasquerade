@@ -167,7 +167,8 @@ func hex(g,m):
 
 func blink(g,m):
 	clone=m.a.position
-	var x=clampf(g.hero.position.x+(-175 if g.hero.position.x>400 else 175),64,550)
+	var x=clampf(g.hero.position.x+(-179 if clone.x>g.hero.position.x else 179),56,550)
+	if absf(x-clone.x)<136:x=520 if clone.x<285 else 87
 	m.a.position.x=x
 	m.dir=1 if g.hero.position.x>x else -1
 	m.aim=(g.hero.position-Vector2(0,28)-m.a.position).normalized()

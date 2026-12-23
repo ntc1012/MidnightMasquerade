@@ -5,11 +5,11 @@ const LIMIT=4
 const CHEST=Vector2(286,288)
 enum { BLOOD, HOURGLASS, TWIN, GLASS, GREED, BOOTS, HAMMER, FANG, FEATHER, LENS, RING, LANTERN, HORN, LYRE, SPARK, SCROLL, FLASK, PEARL, MIRROR, CANDLE }
 # Atlas cell, title, effect, condition or cost.
-enum {TEA=20, PHOENIX, THUNDER, FROZEN, PACT, ECLIPSE, COAL, ICE, COIL, GALE, SHADE, SUN, VENOM, SHELL, TAX, INK, BELL, SHARD, PURSE, FUSE}
+enum {TEA=20, PHOENIX, THUNDER, FROZEN, PACT, ECLIPSE, COAL, ICE, COIL, GALE, SHADE, SUN, VENOM, SHELL, TAX, INK, BELL, SHARD, PURSE, FUSE, CHIME, REWIND, HORIZON, WICK}
 const RARITY=["Common","Rare","Epic","Legendary"]
 const COLORS=["bde4d7","82c5ff","d7a2ff","ffd275"]
-const RANK=[1,1,2,1,0,0,1,1,0,1,1,0,1,2,0,0,1,0,2,2,1,3,3,2,3,3,0,1,1,1,1,1,0,1,2,2,0,1,0,2]
-const CURSED=[BLOOD,GREED,PACT,TAX,INK]
+const RANK=[1,1,2,1,0,0,1,1,0,1,1,0,1,2,0,0,1,0,2,2,1,3,3,2,3,3,0,1,1,1,1,1,0,1,2,2,0,1,0,2,2,2,2,3]
+const CURSED=[BLOOD,GREED,PACT,TAX,INK,HORIZON,WICK]
 var tea_open=false
 var phoenix_used=false
 var spark_rng=RandomNumberGenerator.new()
@@ -56,7 +56,11 @@ var ITEMS=[
 	[57,"Brass Bell","+1 coin per kill","All foes"],
 	[276,"Glass Shard","+2 damage on crit","Weapon hits"],
 	[203,"Velvet Purse","Shop costs 20% less","Rounded up"],
-	[172,"Short Fuse","+5 ultimate damage","All elements"]
+	[172,"Short Fuse","+5 ultimate damage","All elements"],
+	[178,"Echo Chime","K repeats at half power","After 0.36 seconds"],
+	[176,"Dawn Clock","U resets K and dash","All elements"],
+	[180,"Dark Horizon","K hits the entire room","K cooldown +2s"],
+	[182,"Blood Wick","U costs 70 energy","Lose 1 maximum HP"]
 ]
 var owned=[]
 var offers=[]
@@ -69,12 +73,14 @@ var opening=-1.0
 var echoes=[]
 
 var debt=0
-func max_hp():return maxi(1,6-int(BLOOD in owned)-debt-2*int(PACT in owned))
+func ult_cost():return 70 if WICK in owned else 100
+func skill_time():return 4.0+int(INK in owned)+2*int(HORIZON in owned)
+func max_hp():return maxi(1,6-int(WICK in owned)-int(BLOOD in owned)-debt-2*int(PACT in owned))
 func cost(price):return ceili(price*(1.25 if GREED in owned else 1.0)*(0.8 if PURSE in owned else 1.0))
 func income(base):return base+2*int(GREED in owned)+int(BELL in owned)-2*int(TAX in owned)
 
 func eligible(id):
-	return id not in owned and (id!=TEA or tea_open) and (id not in [PACT,BLOOD] or max_hp()>(2 if id==PACT else 1))
+	return id not in owned and (id!=TEA or tea_open) and (id not in [PACT,BLOOD,WICK] or max_hp()>(2 if id==PACT else 1))
 
 func roll(minimum=0):
 	offers.clear()
@@ -157,7 +163,7 @@ func burst(g,el):
 		if m not in g.mobs or m.hp<=0 or origin.distance_to(m.a.position)>205:continue
 		if g.vfx.magic.enabled:g.vfx.magic.contact(g,2,el,m.a.position)
 		else:g.effect("lightning-explosion" if el==2 else "fire-nova",m.a.position)
-		g.harm(m,4 if el==2 else 8,0,false,false,false,{"element":el,"dot":true})
+		g.harm(m,4 if el==2 else 8,0,false,false,false,{"element":el,"dot":true,"relic":true})
 		count+=1
 		if g.ended or (el==2 and count>=3):break
 
@@ -186,8 +192,9 @@ func tick(g,dt):
 		echoes.erase(hit)
 		for m in g.mobs:
 			if m.a.get_instance_id()!=hit.target:continue
-			g.effect("shadow-claw",m.a.position,0.85,2)
-			g.harm(m,hit.power,0,false,false,false,{"reaction_guard":0,"echo":true})
+			if hit.has("element"):g.effect(g.cards.CLIPS[2][hit.element],m.a.position,1.0,2)
+			else:g.effect("shadow-claw",m.a.position,0.85,2)
+			g.harm(m,hit.power,0,false,false,false,{"reaction_guard":0,"echo":true,"element":hit.get("element",-1)})
 			break
 		if g.ended or g.book.panel!="":return
 

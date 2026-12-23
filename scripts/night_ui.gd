@@ -198,7 +198,7 @@ func pick():
 				var el=a.slots[slot]
 				var label="Empty" if el<0 else a.ELEMENT[el]+(" II" if a.evolved(slot) else "")
 				center(12+slot*154,313,154,a.SLOT[slot]+"  /  "+label,10,"a699bd" if el<0 else a.COLORS[el])
-			center(0,342,640,"1   /   2   /   3      Choose      ·      Match two cards of one element to evolve both",11)
+			center(0,342,640,"1 2 3   Pick      Q   Reroll (%d)      Z X C   Banish left / middle / right (%d)"%[b.rerolls,b.bans],11)
 		"route":
 			backdrop("Choose a passage","ROOM %02d  /  09     ·     %d COINS     ·     LV %d    %d / %d XP"%[b.depth+1,b.purse,b.level,b.xp,b.threshold()])
 			for i in num:
@@ -400,12 +400,12 @@ func overlay(game):
 			g.rect(x+3,28,11,11,GOLD)
 			center(x+3,37,11,"II",9,"211533")
 		if slot<2:continue
-		var ready=g.skill_cd<=0 if slot==2 else a.energy==100
+		var ready=g.skill_cd<=0 if slot==2 else a.energy>=g.relics.ult_cost()
 		var value="%.1f"%g.skill_cd if slot==2 else str(a.energy)
 		text(x+17,41,"K" if slot==2 else "U",10,GOLD)
 		if el>=0:
 			text(x+17,54,"OK" if ready else value,9,JADE if ready else "fff0d5")
-			g.rect(x-12,59,24*(1-g.skill_cd/4.0 if slot==2 else a.energy/100.0),2,a.COLORS[el])
+			g.rect(x-12,59,24*clampf(1-g.skill_cd/g.relics.skill_time() if slot==2 else float(a.energy)/g.relics.ult_cost(),0,1),2,a.COLORS[el])
 	var r=g.reactions
 	if r.discovery>=0 and g.time<r.discovery_until:
 		var id=r.discovery
@@ -429,6 +429,7 @@ func overlay(game):
 		var y=67+int(index/3)*17
 		var left=maxf(r.global_ready,r.ready[id])-g.time
 		g.rect(x,y,61,16,"120e20ed")
+		if g.report.fires[id]>=3:g.rect(x,y,61,1,GOLD)
 		for j in 2:g.rect(x+4+j*8,y+5,6,6,a.COLORS[r.PAIRS[id][j]])
 		var trigger={r.STEP:"DASH",r.NERVE:"TICK",r.MIASMA:"KILL",r.PLAGUE:"DOT",r.PHOENIX:"KILL",
 			r.GALE:"DASH",r.SKY:"JUMP",r.AEGIS:"WARD",r.JUDGMENT:"%d/5"%mini(5,r.twilight.hits),

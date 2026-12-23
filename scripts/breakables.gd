@@ -32,7 +32,7 @@ func touch(g,element,at,radius):
 				if m.a.position.distance_to(item.p)>100:continue
 				if toxic:g.reactions.poison(g,m,false,2 if element==6 else 1)
 				elif chill and not m.boss:m.slow_until=maxf(m.get("slow_until",0.0),g.time+(1.6 if element==1 else 0.8))
-				else:g.harm(m,3 if ignite else 1,0,false,false,false,{"dot":true})
+				else:g.harm(m,3 if ignite else 1,0,false,false,false,{"dot":true,"environment":true})
 				count+=1
 				if count>=3 or g.book.panel!="" or g.ended:break
 

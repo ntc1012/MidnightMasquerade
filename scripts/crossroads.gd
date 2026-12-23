@@ -62,6 +62,7 @@ func step(g,dt):
 		if g.book.pending==0:g.book.finish_room()
 		return
 	if clock>0.9+wave*1.1:
+		if wave%2==1 and g.mobs.size()<2:g.spawn_enemy(wave%3,110 if g.hero.position.x>400 else 524)
 		var side=1 if wave%2==0 else -1
 		g.bolts.append([Vector2(400-385*side,266 if wave%3 else 207),Vector2(side*202,0),4.0])
 		wave+=1
@@ -88,7 +89,7 @@ func buy(g,k):
 	g.book.purse-=cost
 	stock.append(i)
 	match i:
-		0:g.cards.shields+=1
+		0:g.cards.reserve+=1
 		1:g.cards.gain(100)
 		2:g.book.magic+=2
 	g.play("swap")

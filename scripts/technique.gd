@@ -62,7 +62,7 @@ func contact(g):
 			g.message("MOMENTUM")
 			for m in g.mobs.duplicate():
 				if m.a.position.distance_to(g.hero.position)<143:
-					g.harm(m,2,0,true,false,false,{"reaction_guard":2})
+					g.harm(m,2,0,true,false,false,{"reaction_guard":2,"weapon":true})
 					if g.ended or g.book.panel!="":break
 
 func draw(c,g):

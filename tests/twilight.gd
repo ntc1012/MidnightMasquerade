@@ -7,6 +7,7 @@ func room(g,id,count=1):
 	g.book.cleared=false
 	g.book.pending=0
 	g.book.xp=0
+	g.report.fires.fill(0) # Reset run progression between independent reaction fixtures.
 	g.book.level=10
 	g.emo.active=-1
 	g.emo.banner=0

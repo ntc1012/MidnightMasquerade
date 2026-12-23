@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.26.3 | Fifteen arenas and hidden passages
+# Midnight Masquerade v0.26.4 | Resonance ranks and build drafting
+
+Each of the 28 reactions gains its rank II bonus on the third trigger this run. Check I then Tab. Q rerolls twice per run. Z, X or C banishes one specific slot and element card for the run. Four new relics bring the total to 44. On the end screen press Tab then A or D for damage sources and combat DPS. Merged hits attribute the reaction bonus proportionally. Extra wards beyond two convert to 20 energy each on entering combat.
+
+## Midnight Masquerade v0.26.3 | Fifteen arenas and hidden passages
 
 Three layouts per district, with moving and collapsing crossings. Flawless pays 12 extra coins if unhurt. Survival lasts ten seconds and grants fixed XP. Smash the pot and press G at the passage screen to visit the hidden stall.
 

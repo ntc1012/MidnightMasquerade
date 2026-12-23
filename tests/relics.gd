@@ -7,7 +7,7 @@ func run():
 	var g=current_scene
 	var b=g.book
 	var r=g.relics
-	assert(r.ITEMS.size()==40 and not r.eligible(r.TEA) and r.owned.is_empty())
+	assert(r.ITEMS.size()==44 and not r.eligible(r.TEA) and r.owned.is_empty())
 	for item in r.ITEMS:
 		assert(ThemeDB.fallback_font.get_string_size(item[2],0,-1,11).x<=168,item[1])
 	b.handle(KEY_1)
@@ -31,7 +31,12 @@ func run():
 			assert(g.stage.track=="deep-drums")
 			if d!=3:
 				for m in g.mobs:assert(m.elite and m.trait>=0)
-			for m in g.mobs.duplicate():g.harm(m,200,0,false)
+			for m in g.mobs.duplicate():
+				if m.get("barrier",false):
+					var hp=m.hp
+					g.harm(m,1,0,false)
+					assert(m.hp==hp and not m.barrier)
+				g.harm(m,200,0,false)
 		while b.panel in ["level","mastery"]:b.handle(KEY_1)
 		assert(b.panel=="relic" and r.offers.size()==3)
 		for id in r.offers:

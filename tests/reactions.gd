@@ -9,6 +9,7 @@ func setup(g,count=1):
 	g.book.xp=0
 	g.book.purse=0
 	g.kills=0
+	g.report.fires.fill(0) # Each fixture exercises rank I independently.
 	g.emo.active=-1
 	g.emo.windows.fill(0.0)
 	g.emo.banner=0

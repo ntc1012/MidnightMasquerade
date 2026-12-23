@@ -25,6 +25,9 @@ func run():
 					if room.kind=="shop" and weapon==0:target=i
 					if room.reward=="xp" and weapon!=0:target=i
 				b.handle(KEY_1+target)
+			elif g.arena.paths.trial=="survive":
+				# This simulator resolves the clock separately from strike-based rooms.
+				g.arena.paths.step(g,0.25)
 			else:
 				var m=g.mobs.front()
 				g.hero.position=m.a.position+Vector2(-32,26)

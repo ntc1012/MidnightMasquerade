@@ -39,7 +39,7 @@ func sync(g):
 	var r=g.reactions
 	for id in wards.duplicate():
 		if not r.unlocked(g,id):wards.erase(id)
-	while wards.size()+g.cards.shields>2:wards.pop_back()
+	while not wards.is_empty() and wards.size()+g.cards.shields>2:wards.pop_back()
 	if r.unlocked(g,r.AEGIS) and r.AEGIS not in wards and g.time>=r.ready[r.AEGIS]:
 		grant(g,r.AEGIS)
 	if not r.unlocked(g,r.ECLIPSE):

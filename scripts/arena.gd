@@ -94,7 +94,7 @@ func tick(g,dt):
 	for m in g.mobs.duplicate():
 		if m not in g.mobs or not inside(m.a.position):continue
 		if zone=="roofs":g.reactions.control.apply(g,m,"lift",0.35)
-		else:g.harm(m,3 if zone=="foundry" else 2,0,false,false,false,{"dot":true})
+		else:g.harm(m,3 if zone=="foundry" else 2,0,false,false,false,{"dot":true,"environment":true})
 		if g.book.panel!="" or g.ended:break
 
 func draw(g):

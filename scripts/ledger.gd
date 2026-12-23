@@ -25,6 +25,8 @@ var level=1
 var xp=0
 var pending=0
 var choices=[]
+var rerolls=2
+var bans=1
 var rng=RandomNumberGenerator.new()
 var encore=0.0
 var bonus=0
@@ -79,10 +81,7 @@ func offer():
 	g.play("win",-14)
 
 func defeat(m):
-	if g.arena.paths.trial=="survive":
-		if g.mobs.size()<2 and g.arena.paths.clock<10:
-			g.spawn_enemy(g.kills%3,110 if g.hero.position.x>400 else 524)
-		return
+	if g.arena.paths.trial=="survive":return
 	purse+=g.relics.income(5 if m.boss or m.get("mini",false) else 3)
 	g.relics.kill(g)
 	g.cards.passive_kill(g)
@@ -177,7 +176,23 @@ func handle(k):
 				g.gear=i
 				visit()
 		"level":
-			if i in [0,1,2]:
+			if k==KEY_Q and rerolls>0:
+				rerolls-=1
+				choices=g.cards.deal(rng,choices)
+				g.cards.revealed=Time.get_ticks_msec()
+				g.play("swap")
+			elif k in [KEY_Z,KEY_X,KEY_C] and bans>0:
+				var index_to_ban=[KEY_Z,KEY_X,KEY_C].find(k)
+				var slot=choices[index_to_ban][0]
+				g.cards.banished.append(choices[index_to_ban])
+				bans-=1
+				var options=[]
+				for el in 8:
+					if g.cards.slots[slot]!=el and not choices.any(func(card):return card[1]==el):options.append(el)
+				choices[index_to_ban]=[slot,options[rng.randi_range(0,options.size()-1)]]
+				g.cards.revealed=Time.get_ticks_msec()
+				g.play("swap")
+			elif i in [0,1,2]:
 				g.cards.equip(choices[i])
 				g.reactions.twilight.sync(g)
 				if g.cards.evolved(choices[i][0]):

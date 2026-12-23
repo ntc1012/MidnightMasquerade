@@ -269,6 +269,7 @@ func _input(e):
 		return
 	if ended and stall.settled and (hp>0 or combat.death>=1):
 		if k==KEY_TAB:report.visible=not report.visible
+		if report.visible and k in [KEY_A,KEY_D]:report.by_source=not report.by_source
 		if not report.visible and k in [KEY_1,KEY_2,KEY_3]:stall.buy(self,k-KEY_1)
 		if k in [KEY_A,KEY_D]:stall.read(k)
 		if k==KEY_ENTER:k=KEY_N
@@ -522,9 +523,11 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	if source.get("cleave",false):guard_damage+=2
 	if heavy and melee and relics.HAMMER in relics.owned:guard_damage+=1
 	var reaction_push=reaction_guard>=0
+	var breakdown={}
 	if melee or slot>=0:
-		var bonus=reactions.direct(self,m,0 if melee else slot,source.get("attack"),power)
+		var bonus=reactions.direct(self,m,0 if melee else slot,source.get("attack"),power,breakdown)
 		power+=bonus.x
+		breakdown.total=power
 		guard_damage+=bonus.y
 		if bonus.z!=0:
 			push=bonus.z
@@ -564,7 +567,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		cracked=false
 		message("ACT II" if m.hp==80 else "ACT III")
 		play("warn")
-	report.hit(before-m.hp,element)
+	report.hit(before-m.hp,element,report.category(source,melee),breakdown)
 	reactions.fields.record(self,m,before-m.hp)
 	if dot or (reaction_guard>=0 and not cracked):
 		if push!=0 and not m.boss:m.a.position.x=clampf(m.a.position.x+push,25,WIDTH-25)
@@ -616,7 +619,7 @@ func defeat(m,allow_event=true,source={}):
 		champions.echo_time=0
 		champions.curse_end=0
 		if m.champion==0:book.bonus+=1
-		elif m.champion==1:cards.shields+=2
+		elif m.champion==1:cards.reserve+=2
 		else:book.purse+=15
 		for add in mobs.duplicate():
 			if add.get("thrall",false):defeat(add,false)
@@ -639,6 +642,10 @@ func enter(id):
 	reset_timing()
 	cards.flare=0
 	cards.room_start()
+	if book.node().kind not in ["shop","event","vault","treasure"]:
+		cards.gain(maxi(0,cards.shields+cards.reserve-2)*20)
+		cards.shields=mini(2,cards.shields+cards.reserve)
+		cards.reserve=0
 	reactions.reset()
 	combat.reset()
 	mastery.reset()
@@ -861,6 +868,7 @@ func _physics_process(dt):
 		hud.queue_redraw()
 		return
 	time+=dt
+	if not mobs.is_empty():report.seconds+=dt
 	visual.cast_time=maxf(0,visual.cast_time-dt)
 	technique.tick(self,dt)
 	combat.tick(self,dt)

@@ -120,6 +120,7 @@ func draw(ui,g):
 	var status="+ Equipped" if r.unlocked(g,cursor) else "Not equipped"
 	if seen and r.COOLDOWN[cursor]>0:status+="   /   %ds"%r.COOLDOWN[cursor]
 	Paper.text(b,130,287,status,10,Paper.MUTED)
+	if seen:Paper.text(b,130,303,"%d/3   II   %s"%[mini(3,g.report.fires[cursor]),r.rank_note(cursor)],10,Paper.TEAL)
 	g.rect(301,230,1,70,Paper.RULE)
 	Paper.text(b,314,243,notes[0],11,Paper.TEAL)
 	if seen:

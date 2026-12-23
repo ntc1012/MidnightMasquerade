@@ -141,3 +141,14 @@ The local pack installer reads original ZIPs and the Minotaur sheet from Midnigh
 - Soulslike UI Kit. Píxel Políglota by Facilo. XoanVnmexel by Kamerua.
 
 To verify the optional art, run `godot --headless --fixed-fps 60 --script tests/night_art.gd -- test local`. Omit `--headless` and append `capture` to save selection, five room previews and the shop under `user://`.
+
+## v0.26 optional combat assets
+
+The installer also reads the following packs from MidnightMasquerade_FreeAssets. Use FFmpeg on PATH for the extended steel WAVs. Godot reads the remaining WAV and Ogg files directly.
+
+- Combat Impacts SFX Lite, Steel and Impact, Hitstop Vol. 2 and Vol. 3 (Yuanqian Ye / yetiancai).
+- Mira Forge pixel sparks, thrust and barrier sheets.
+- Crystal Crab, Dark Hand and SPECTROX sprite sheets.
+- AlkaKrab music loops (Abyssal Tyrant, Soulrend Sovereign, Veil of Eternal Nightfall) and Torone Dark Fantasy Combat. Retain the original pack license documents with the local source files.
+
+Without these files the game uses its bundled sound cues, music and enemy artwork. The optional content and its archives are excluded from Git.
