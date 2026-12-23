@@ -34,6 +34,9 @@ func _init():
 	if ResourceLoader.exists(PATH):outfits.append(load(PATH))
 
 func configure(sprite):
+	fighter.active=false
+	sprite.modulate=Color.WHITE
+	action=false
 	texture=outfits[selected] if not outfits.is_empty() else null
 	adventurer=texture is AtlasTexture
 	zoom=2.0 if texture else 3.5
@@ -52,6 +55,7 @@ func switch_actor(sprite):
 	configure(sprite)
 
 func credit():
+	if selected==0 and fighter.sheet(0,0):return "FreeKnight   /   Elementals"
 	if adventurer:return "Adventurer   /   rvros"
 	return "Male Hero   /   Ozzbit Games" if texture else "Soldier"
 
@@ -189,3 +193,11 @@ func anchors(frame):
 		6:return Vector4([11,11,8][i],[-7,-7,-6][i],12,5)
 		7:return Vector4([8,4,2,2][i],[-7,-10,-13,-13][i],8,4)
 	return Vector4(2,-13,4,1)
+
+var fighter=preload("res://scripts/weapon_actor.gd").new()
+
+func render(g,row,step):
+	if selected==0 and fighter.pose(g,row,step):return true
+	if fighter.active:configure(g.actor)
+	if row!=-1:display(g,row,step)
+	return false

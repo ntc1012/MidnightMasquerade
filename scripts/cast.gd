@@ -108,7 +108,32 @@ static func costume(name):
 		skins[name]=[data[1],single,data[2],data[3],strips]
 	return skins[name]
 
+static func minotaur(m,clock):
+	var tex=preload("res://scripts/night_art.gd").asset("minotaur")
+	if not tex:return false
+	var a=m.a
+	if not a.texture is AtlasTexture or a.texture.atlas!=tex:
+		var atlas=AtlasTexture.new()
+		atlas.atlas=tex
+		atlas.region=Rect2(0,0,864,960)
+		a.texture=atlas
+		a.hframes=9
+		a.vframes=10
+		a.scale=Vector2.ONE*2.25
+		a.offset.y=(288-m.ground_y)/2.25-16
+	a.flip_h=m.dir<0
+	var row=5 if m.pattern=="axe" else 3
+	var frame=int(clock*8)%5
+	if m.state==1:frame=row*9+clampi(int(2*(1-m.wait/m.wind)),0,1)
+	elif m.state==2:
+		if m.pattern=="rush":frame=9+int(clock*18)%8
+		else:frame=row*9+2+clampi(int((0.2-m.wait)*20),0,3)
+	elif m.state==3:frame=8*9+int(clock*7)%3
+	a.frame=frame
+	return true
+
 static func animate(m,clock):
+	if m.get("champion",-1)==0 and minotaur(m,clock):return
 	var a=m.a
 	var name=m.profile[0]
 	var spec=costume(name)

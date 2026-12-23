@@ -145,6 +145,7 @@ func _draw():
 	game.combat.draw(self,game)
 	if game.ended and game.hp<=0:return
 	game.emo.costume(self,game)
+	if game.visual.fighter.active:return
 	var a=game.actor
 	var w=game.family()
 	if game.visual.adventurer and w<3:

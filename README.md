@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.25.2 | Breakable arena props
+# Midnight Masquerade v0.25.3 | Weapon actors and Minotaur
+
+Local FreeKnight and Elementals art follows the selected weapon, with contact frames mapped to existing attack timing. Wind Hashashin uses its original curved blade for Twin Blades. Minotaur replaces the Executioner when installed. V switches to the alternate hero if available.
+
+## Midnight Masquerade v0.25.2 | Breakable arena props
 
 Break pots for a coin. Ember ignites wood, Frost extends the slow from ice, Venom doubles poison and Tide neutralizes marked crates. Melee, arrows and area skills share the same hit checks.
 

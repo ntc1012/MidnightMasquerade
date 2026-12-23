@@ -35,3 +35,15 @@ pack('breakablecrates', {'wood.png':'wooden_crate_01_classic_break_strip.png',
                          'ice.png':'stone_block_10_ice_break_strip.png',
                          'venom.png':'wooden_crate_16_hazard_break_strip.png'})
 pack('breakable_pots', {'pot.png':'breakable pots.png'})
+
+for key, name, sheet in [
+    ('fire_knight','fire','fire_FREE_SpriteSheet_288x128.png'),
+    ('wind_hashashin','wind','wind_SpriteSheet_288x128.png'),
+    ('leaf_ranger','leaf','Elementals_leaf_ranger_288x128_SpriteSheet.png'),
+    ('ground_monk','earth','ground_monk_FREE_v1.3-SpriteSheet_288x128.png')]:
+    pack(key,{name+'.png':sheet})
+pack('FreeKnight', {'knight_'+clip+'.png':'Colour1/Outline/120x80_PNGSheets/_'+clip+'.png'
+     for clip in ['Idle','Run','Jump','Fall','Roll','Hit','DeathNoMovement','AttackNoMovement',
+                  'Attack2NoMovement','AttackComboNoMovement','Crouch']})
+for source in root.rglob('Minotaur_-_Sprite_Sheet.png'):
+    (out/'minotaur.png').write_bytes(source.read_bytes())

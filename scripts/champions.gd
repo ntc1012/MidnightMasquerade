@@ -80,6 +80,7 @@ func draw(g,m,clock):
 			g.draw_arc(p,34,0,TAU*wind,24,Color("de83ff"),3)
 			g.draw_dashed_line(orb,p,Color("c794ff"),2,5)
 		return
+	if m.a.texture is AtlasTexture:return
 	var angle=-0.8
 	if m.state==1:angle=lerpf(-0.8,-2.15,wind)
 	elif m.state==2:angle=0.55 if m.pattern=="axe" else 0.12

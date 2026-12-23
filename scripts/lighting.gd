@@ -90,7 +90,7 @@ func rebuild():
 	if decor:decor.material=surface
 	for i in lamps.size():
 		lamps[i].color=tint
-		lamps[i].position=Vector2(153+i*268,82+[0,24,-18][i%3])
+		lamps[i].position=Vector2(153+i*268,82+[0,-14,-18][i%3])
 	for block in g.layout.ledges:
 		var occluder=LightOccluder2D.new()
 		occluder.occluder=OccluderPolygon2D.new()

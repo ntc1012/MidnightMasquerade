@@ -95,6 +95,7 @@ func card(i,count,tint,title,body,note):
 
 func hero_preview():
 	var v=g.visual
+	if v.selected==0 and v.fighter.preview(g.hud,g.gear if v.fighter.active else 0,Vector2(58,48)):return
 	var sheet=g.actor.texture
 	var cell=sheet.get_size()/Vector2(g.actor.hframes,g.actor.vframes)
 	var tick=int(Time.get_ticks_msec()/140)
@@ -115,6 +116,7 @@ const DEMOS=[
 
 func weapon_demo(w,pos):
 	var v=g.visual
+	if v.selected==0 and v.fighter.preview(g.hud,w,pos):return true
 	if not v.adventurer:return false
 	var sheet=v.blades.sheet(g,v.texture,w) if w<3 else (v.bow if w==3 else v.hands)
 	if not sheet:return false

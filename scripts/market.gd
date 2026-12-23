@@ -794,6 +794,13 @@ func _physics_process(dt):
 		flash=0
 		if hp<=0:
 			combat.death=minf(1,combat.death+dt*2)
+			if visual.render(self,-1,0):
+				actor.rotation=0
+				actor.scale=Vector2.ONE*visual.zoom
+				actor.position=Vector2(0,-visual.foot*visual.zoom)
+				actor.modulate.a=1
+				hud.queue_redraw()
+				return
 			if visual.adventurer:
 				visual.restore(actor)
 				actor.frame=62+mini(6,int(7*combat.death))
@@ -956,9 +963,10 @@ func _physics_process(dt):
 		if int(stride*2)>old:play("step",-20)
 		frame=int(stride*15)%15
 	frame=clampi(frame,0,14)
-	visual.display(self,row,frame)
+	visual.render(self,row,frame)
 	actor.flip_h=face<0
 	combat.pose(self)
+	if visual.fighter.active:actor.rotation=0
 	actor.scale*=visual.zoom
 	actor.position.y=-visual.foot*actor.scale.y
 	actor.modulate.a=0.48 if inv>0 and int(time*16)%2 else 1.0
