@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.29.2 | Legendary paths
+# Midnight Masquerade v0.29.3 | Relic evolution
+
+60 relics and 24 bonds. Track Rally, parries, kills or a post-revival boss kill in the bag. Ten kills cleanse an equipped curse. P trades an offer for one duplicate upgrade on the first unpolished relic.
+
+## Midnight Masquerade v0.29.2 | Legendary paths
 
 Y opens twelve weapon, element and affix recipes. A/D selects, Enter binds one for the rest of the run. An initial draft can supply a missing partner. Discovered paths are marked in the library.
 

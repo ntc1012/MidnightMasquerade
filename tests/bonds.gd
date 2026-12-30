@@ -53,5 +53,5 @@ func run():
 	assert(s.page==1)
 	b.handle(KEY_ESCAPE)
 	assert(b.panel=="")
-	print("PASS twelve bond recipes, previews, cooldown, damage, healing and pages")
+	print("PASS twenty-four bond recipes, previews, cooldown, damage, healing and pages")
 	quit()

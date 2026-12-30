@@ -15,7 +15,19 @@ const LIST=[
 	[R.PURSE,-1,R.BELL,"Salvage","Receive 4 coins after clearing a fight"],
 	[R.GLASS,-1,R.SHARD,"Reprisal","Critical hits at full HP gain 2 damage"],
 	[R.LYRE,-1,R.TWIN,"Concerto","Reactions cut K cooldown by 0.4s"],
-	[R.RING,-1,R.HAMMER,"Temper","Fully charged strikes deal +1 guard damage"]]
+	[R.RING,-1,R.HAMMER,"Temper","Fully charged strikes deal +1 guard damage"],
+	[R.ASH,0,-1,"Cinder","+2 direct fire damage"],
+	[R.FROST,1,-1,"Glacier","+2 direct ice damage"],
+	[R.TOPAZ,2,-1,"Beacon","+2 direct lightning damage"],
+	[R.SKY,3,-1,"Zephyr","+2 direct wind damage"],
+	[R.VOID,4,-1,"Abyss","+2 direct shadow damage"],
+	[R.STAR,5,-1,"Halo","+2 direct light damage"],
+	[R.JADE,6,-1,"Viper","+2 direct poison damage"],
+	[R.TIDE,7,-1,"Undertow","+2 direct water damage"],
+	[R.SOUL,-1,R.DREAM,"Lucid","Gain 8 energy on kill"],
+	[R.GILT,-1,R.MINT,"Dividend","Gain 2 coins on kill"],
+	[R.LEAF,-1,R.RUBY,"Bloom","Heal 3 HP on kill"],
+	[R.IRON,-1,R.PYRE,"Anvil","Kills reduce K cooldown by 1s"]]
 var page=0
 var grace=true
 
@@ -46,7 +58,7 @@ func draw(g):
 	var count=order.size()
 	for i in LIST.size():
 		if i not in order:order.append(i)
-	Paper.page(b,"SYNERGIES","%d ACTIVE"%count,"PAGE %d / 2"%(page+1))
+	Paper.page(b,"SYNERGIES","%d ACTIVE"%count,"PAGE %d / 4"%(page+1))
 	for j in 6:
 		var i=order[j+page*6]
 		var row=LIST[i]

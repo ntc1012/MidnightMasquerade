@@ -262,6 +262,10 @@ func relic_pick():
 		g.hud.draw_arc(p,32,0,TAU,40,Color(tint,0.65),1)
 		r.icon(g.hud,id,p,46)
 		center(x-87,278,174,g.bonds.preview(g,-1,-1,id),10,JADE)
+	for id in r.owned:
+		if id not in r.polished:
+			center(0,299,640,"P   Forgo reward to duplicate "+r.ITEMS[id][1]+"   /   +1 weapon damage",10,GOLD)
+			break
 	center(0,320,640,"1 - 3   Take or replace      S   Salvage for 25 coins",12)
 
 func bag():
@@ -275,8 +279,8 @@ func bag():
 			var id=r.owned[i]
 			var item=r.ITEMS[id]
 			r.icon(g.hud,id,Vector2(72,y+23),36)
-			Paper.text(b,110,y+18,item[1],14,Paper.RED)
-			Paper.text(b,289,y+18,("CURSED  /  " if id in r.CURSED else "")+r.RARITY[r.RANK[id]],11,Paper.TEAL)
+			Paper.text(b,110,y+18,item[1]+(" +" if id in r.polished else ""),14,Paper.RED)
+			Paper.text(b,289,y+18,r.hint(id) if r.hint(id)!="" else r.RARITY[r.RANK[id]],10,Paper.TEAL)
 			Paper.text(b,110,y+38,item[2]+"   /   "+item[3],11,Paper.TEAL)
 			if (id==r.MIRROR and r.mirror_used) or (id==r.PHOENIX and r.phoenix_used):Paper.text(b,511,y+18,"Spent",12,Paper.RED)
 			if id==r.FLASK:

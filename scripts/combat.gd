@@ -73,6 +73,8 @@ func deflect(g,direction):
 	g.accent("parry","swap",-10,1.15)
 	if g.relics.TEA in g.relics.owned:g.cards.gain(15)
 	g.report.parries+=1
+	g.relics.advance(g,g.relics.MIRROR,1)
+	if g.relics.MIRROR in g.relics.evolved and g.relics.MIRROR in g.relics.owned:g.cards.gain(12)
 	if g.legend.active==2:
 		g.cards.shields=maxi(1,g.cards.shields)
 		g.legend.chill(g,g.hero.position)

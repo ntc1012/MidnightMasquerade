@@ -242,7 +242,7 @@ func handle(k):
 		"bonds":
 			if k in [KEY_B,KEY_ESCAPE]:panel=""
 			elif k==KEY_TAB:panel="bag"
-			elif k in [KEY_A,KEY_D]:g.bonds.page=1-g.bonds.page
+			elif k in [KEY_A,KEY_D]:g.bonds.page=posmod(g.bonds.page+(1 if k==KEY_D else -1),4)
 		"smuggler":g.arena.paths.buy(g,k)
 		"route":
 			if k==KEY_TAB:

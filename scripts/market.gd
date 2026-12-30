@@ -562,6 +562,8 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		if cards.slots[0]==7:push=0
 	var element=source.get("element",cards.slots[0] if melee else (cards.slots[slot] if slot>=0 else -1))
 	if melee or slot>=0:power=relics.direct(self,m,element,power,critical,slot)
+	if melee and heavy and relics.IRON in relics.owned:power+=1
+	if melee and combo==2 and relics.PYRE in relics.owned:power+=4
 	if melee:power=forge.strike(self,m,power,critical,source)+legend.strike(self,m,source,heavy)
 	var breach=melee and not dot and m.state==1 and m.get("cc_ready",0)<=time
 	if melee and not dot and power>0:
@@ -694,6 +696,7 @@ func defeat(m,allow_event=true,source={}):
 	if legend.active==6:
 		for other in mobs:
 			if other.a.position.distance_to(m.a.position)<165:reactions.poison(self,other,false,2)
+	if (m.boss or m.mini) and relics.phoenix_used:relics.advance(self,relics.PHOENIX,1)
 	forge.kill(self,m,source)
 	book.defeat(m)
 	if arena.paths.trial=="survive":return

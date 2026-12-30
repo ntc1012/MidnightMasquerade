@@ -51,6 +51,14 @@ func choose(b,k,i):
 			var old=r.owned.pop_at(i)
 			if r.take(g,selection):b.panel="route"
 			else:r.owned.insert(i,old)
+	elif k==KEY_P:
+		for id in r.owned:
+			if id in r.polished:continue
+			r.polished.append(id)
+			r.offers.clear()
+			g.accent("legend","swap",-12)
+			b.panel="route"
+			return
 	elif k==KEY_S:
 		b.purse+=25
 		r.offers.clear()
