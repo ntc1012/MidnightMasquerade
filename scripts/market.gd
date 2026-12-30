@@ -338,7 +338,7 @@ func try_attack():
 		combat.reply=0
 		combo=2
 		duration=combat.RIPOSTE_TIME[family()]
-	else:duration=[0.25,0.29,0.4][combo]*book.SPEED[family()]*(0.72 if emo.active==1 else 1.0)
+	else:duration=book.passage.speed*[0.25,0.29,0.4][combo]*book.SPEED[family()]*(0.72 if emo.active==1 else 1.0)
 	technique.begin(self)
 	if stall.swift:duration*=0.82
 	if mastery.branch==mastery.FLURRY:duration*=0.8
@@ -393,6 +393,9 @@ func damage(fall=false,incoming=0.0,cause="battle"):
 		play("swap")
 		message("WARD")
 		return
+	if book.passage.trial:
+		book.passage.trial=false
+		book.passage.cursed=true
 	arena.paths.unhurt=false
 	enemies.blood(self)
 	technique.stacks=0
@@ -442,7 +445,7 @@ func strike():
 		power+=2
 		critical=true
 	empowered=false
-	power+=book.bonus+relics.weapon(self,combat.charged)
+	power=maxi(1,power+book.bonus-int(book.passage.cursed)+relics.weapon(self,combat.charged))
 	if combat.charged:power+=book.ATK[w][0]+3
 	if book.encore>0:
 		book.encore=0
@@ -675,7 +678,7 @@ func enter(id):
 		tokens=[Vector2(174,194),Vector2(364,133),Vector2(504,196)]
 	elif room.kind=="boss":spawn_madam()
 	elif not book.stop and room.kind!="treasure":
-		for spawn in layout.foes:spawn_enemy(spawn[0],spawn[1])
+		for spawn in layout.foes:spawn_enemy(posmod(spawn[0]+(run_id%3 if book.depth>0 else 0),3),spawn[1])
 		if room.kind=="mini":spawn_enemy(0,510,true)
 	hurt=0
 	landed=0

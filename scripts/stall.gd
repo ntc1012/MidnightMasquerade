@@ -70,7 +70,7 @@ func valid(data):
 	if not data is Dictionary or data.get("version",0)!=1:return false
 	for k in ["stamps","runs","wins","best","bits"]:
 		if typeof(data.get(k)) not in [TYPE_FLOAT,TYPE_INT] or data[k]<0 or data[k]!=floor(data[k]):return false
-	if data.bits>7 or data.best>9 or data.wins>data.runs:return false
+	if data.bits>7 or data.best>12 or data.wins>data.runs:return false
 	if not data.get("line") is String or not data.get("seen") is Array:return false
 	for s in data.seen:
 		if not s is String:return false
@@ -104,7 +104,7 @@ func finish(g,cause):
 	var lines=[]
 	if won:lines.append("Madam left a silver coin in your bowl. She never tips.")
 	if cause=="fall":lines.append("Mind the broken bridge. My delivery boy went the same way.")
-	if g.book.depth==8:lines.append("When Madam claps twice, jump between the two bids.")
+	if g.book.depth==11:lines.append("When Madam claps twice, jump between the two bids.")
 	if g.book.depth==7:lines.append("The dead will answer him. Cut down the one that answers.")
 	if g.book.depth==3:lines.append("Watch his axe. Jump when it drops, parry when he runs.")
 	if g.emo.active>=0:lines.append("I saw "+g.emo.NAMES[g.emo.active]+" in your eyes. So did the market.")

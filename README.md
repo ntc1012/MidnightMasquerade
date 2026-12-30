@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.26.4 | Resonance ranks and build drafting
+# Midnight Masquerade v0.27.0 | Three acts
+
+12 seeded rooms. Tab previews the route. After the Necromancer choose a forge or cursed chest, arena or mimic, then sanctuary or blood shrine. Run python tools/import_night.py for optional local sprites.
+
+## Midnight Masquerade v0.26.4 | Resonance ranks and build drafting
 
 Each of the 28 reactions gains its rank II bonus on the third trigger this run. Check I then Tab. Q rerolls twice per run. Z, X or C banishes one specific slot and element card for the run. Four new relics bring the total to 44. On the end screen press Tab then A or D for damage sources and combat DPS. Merged hits attribute the reaction bonus proportionally. Extra wards beyond two convert to 20 energy each on entering combat.
 

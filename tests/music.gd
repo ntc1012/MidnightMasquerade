@@ -28,7 +28,7 @@ func run():
 	s.adjust(KEY_F2)
 	s.adjust(KEY_F3)
 	assert(s.bgm==3 and s.sfx==3)
-	g.book.depth=8
+	g.book.depth=11
 	g.book.index=0
 	g.book.visit()
 	g.mobs[0].hp=39

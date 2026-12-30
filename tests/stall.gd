@@ -38,7 +38,7 @@ func run():
 	g.combat.brace(g)
 	g.damage(false,1)
 	assert(g.cards.energy==15)
-	g.book.depth=8
+	g.book.depth=11
 	g.book.visit()
 	for i in 3:g.harm(g.mobs.front(),500,0,true)
 	assert(s.wins==1 and s.stamps==5 and s.runs==2)
@@ -69,7 +69,7 @@ func run():
 	reload_current_scene()
 	await scene_changed
 	g=current_scene
-	assert(g.stall.bits==7 and g.stall.stamps==0 and g.stall.best==9)
+	assert(g.stall.bits==7 and g.stall.stamps==0 and g.stall.best==12)
 	key(g,KEY_H)
 	assert(g.book.panel=="stall")
 	key(g,KEY_A)

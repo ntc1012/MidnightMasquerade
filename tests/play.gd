@@ -12,6 +12,7 @@ func run():
 			assert(g.family()==weapon)
 			if g.ended:break
 			if b.panel in ["level","mastery"]:b.handle(KEY_1)
+			elif b.panel=="passage":b.handle(KEY_1)
 			elif b.panel=="relic":b.handle(KEY_1)
 			elif b.panel=="event":b.handle(KEY_ENTER)
 			elif b.panel=="shop":
@@ -37,7 +38,7 @@ func run():
 				if weapon==3:g.combat.advance_arrows(g,0.07)
 			g.emo.banner=0
 			await physics_frame
-		assert(g.ended and g.hp>0 and b.history.size()==9 and b.level in [5,6,7])
+		assert(g.ended and g.hp>0 and b.history.size()==12 and b.level in [5,6,7,8,9])
 		assert(shops==(2 if weapon==0 else 0))
 		print("PASS encounter simulation weapon ",weapon," level ",b.level," kills ",g.kills," shops ",shops)
 	quit()

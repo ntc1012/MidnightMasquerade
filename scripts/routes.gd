@@ -26,7 +26,7 @@ const ZONES={
 	"court":{"tier":3,"title":"Mirror Court","pool":["court","shrine","gallery"]},
 	"foundry":{"tier":4,"title":"The Foundry","pool":["moulds","press","forge"]}}
 const GAP=Rect2i(576,288,96,160)
-const STOPS=[["market"],["market","roofs"],["roofs","canal"],["roofs","canal"],["canal","court"],["court","foundry"],["court","foundry"],["foundry","court"],["market"]]
+const STOPS=[["market"],["market","roofs"],["roofs","canal"],["roofs","canal"],["canal","court"],["court","foundry"],["court","foundry"],["foundry","court"],["market","court"],["canal","foundry"],["roofs","market"],["market"]]
 
 # Each node stores indices into the next layer. The middle of a fork can
 # lead to a different pair of exits depending on the approach.
@@ -42,15 +42,18 @@ static func graph(seed_id):
 		if i in [2,5]:kinds[2]="shop"
 		if i in [3,7]:kinds=["mini","mini"]
 		if i==0:kinds=["hunt"]
-		if i==8:kinds=["boss"]
+		if i>=8:kinds=[["smith","curse"],["arena","mimic"],["rest","altar"],["boss"]][i-8]
 		var offset=rng.randi_range(0,STOPS[i].size()-1)
 		for j in kinds.size():
 			var z=STOPS[i][(j+offset)%STOPS[i].size()]
 			var pool=ZONES[z].pool
+			if i>0:
+				var fresh=pool.filter(func(id):return not layers.back().any(func(prev):return prev.part==id))
+				if not fresh.is_empty():pool=fresh
 			var part=pool[rng.randi_range(0,pool.size()-1)]
 			var reward=kinds[j]
 			if reward=="mini":reward="coin" if j==0 else "xp"
-			layer.append({"zone":z,"part":part,"kind":kinds[j],"reward":reward,"next":[]})
+			layer.append({"act":1+int(i/4),"zone":z,"part":part,"kind":kinds[j],"reward":reward,"next":[]})
 		layers.append(layer)
 	for i in layers.size()-1:
 		for j in layers[i].size():

@@ -6,7 +6,7 @@ const FLASH=preload("res://art/onemore_cutin.png")
 const MIRROR=preload("res://art/mirror.png")
 const GOLD="ffd58a"
 const JADE="79f5d5"
-const REWARDS={"event":["Encounter","Choose once",2,"d6a3ff"],"vault":["Hidden vault","3 seals / Relic + 28 XP",0,"deabff"],"elite":["Elite patrol","Win a relic",4,"ff805f"],"treasure":["Treasure","Relic + 20 XP",0,GOLD],
+var REWARDS={"event":["Encounter","Choose once",2,"d6a3ff"],"vault":["Hidden vault","3 seals / Relic + 28 XP",0,"deabff"],"elite":["Elite patrol","Win a relic",4,"ff805f"],"treasure":["Treasure","Relic + 20 XP",0,GOLD],
 	"coin":["Coin cache","+9 coins",5,GOLD],"xp":["Insight","+8 XP",1,JADE],"hunt":["Hunt","Restore 1 HP",3,"ff8f90"],"shop":["Auntie Ba","Spend coins",0,GOLD],"boss":["Madam Market","Final encounter",4,"ff819b"]}
 var g
 
@@ -46,6 +46,11 @@ func reward_mark(kind,p,r):
 	var h=g.hud
 	h.draw_circle(p,r,Color("231b34"))
 	h.draw_arc(p,r,0,TAU,32,c,1.3)
+	if kind in g.book.passage.ROOMS:
+		var icon_tex=preload("res://scripts/night_art.gd").asset("node_"+REWARDS[kind][6])
+		if icon_tex:h.draw_texture_rect(icon_tex,Rect2(p-Vector2.ONE*r,Vector2.ONE*2*r),false)
+		else:center(p.x-r,p.y+5,r*2,REWARDS[kind][0][0],14)
+		return
 	match kind:
 		"event":
 			h.draw_circle(p,r*0.8,Color("59265a"))
@@ -200,7 +205,7 @@ func pick():
 				center(12+slot*154,313,154,a.SLOT[slot]+"  /  "+label,10,"a699bd" if el<0 else a.COLORS[el])
 			center(0,342,640,"1 2 3   Pick      Q   Reroll (%d)      Z X C   Banish left / middle / right (%d)"%[b.rerolls,b.bans],11)
 		"route":
-			backdrop("Choose a passage","ROOM %02d  /  09     ·     %d COINS     ·     LV %d    %d / %d XP"%[b.depth+1,b.purse,b.level,b.xp,b.threshold()])
+			backdrop("Act %d    /    Choose a passage"%b.node().act,"ROOM %02d  /  12     ·     %d COINS     ·     LV %d    %d / %d XP"%[b.depth+1,b.purse,b.level,b.xp,b.threshold()])
 			for i in num:
 				var room=b.exits()[i]
 				var info=REWARDS[room.reward]
@@ -221,7 +226,7 @@ func pick():
 			if not deal.is_empty():
 				var hint="C   Pact   /   -1 max HP for "+a.ELEMENT[deal[1]]+" II in "+["Attack","Passive","Skill","Ultimate"][deal[0]]
 				center(0,298,640,hint+("   [ON]" if b.wager else "   [OFF]"),11,"ff9191" if b.wager else GOLD)
-			center(0,320,640,"Press 1 to face Madam Market" if num==1 else "Press the number of a passage to enter",12)
+			center(0,320,640,"Press 1 to face Madam Market" if num==1 else "1 - 3   Choose     /     Tab   Preview route",12)
 
 func shop():
 	var b=g.book
@@ -298,14 +303,14 @@ func route_map():
 	for depth in b.graph.size():
 		var layer=b.graph[depth]
 		for i in layer.size():
-			var p=Vector2(56+depth*66,163+(i-(layer.size()-1)*0.5)*56)
+			var p=Vector2(45+depth*50,163+(i-(layer.size()-1)*0.5)*56)
 			for link in layer[i].next:
-				var q=Vector2(p.x+66,163+(link-(b.graph[depth+1].size()-1)*0.5)*56)
+				var q=Vector2(p.x+50,163+(link-(b.graph[depth+1].size()-1)*0.5)*56)
 				g.hud.draw_line(p,q,Color(GOLD if b.history.size()>depth+1 and b.history[depth]==i and b.history[depth+1]==link else "59455e"),2)
 	for depth in b.graph.size():
 		var layer=b.graph[depth]
 		for i in layer.size():
-			var x=56+depth*66
+			var x=45+depth*50
 			var y=163+(i-(layer.size()-1)*0.5)*56
 			var here=depth==b.depth and i==b.index
 			g.rect(x-17,y-17,34,34,JADE if here else "3a2947")
@@ -328,10 +333,14 @@ func route_map():
 	center(0,351,640,"Tab   /   Resume",11)
 
 func overlay(game):
+	if not REWARDS.has("smith"):REWARDS.merge(game.book.passage.ROOMS)
 	g=game
 	var b=g.book
 	var e=g.emo
 	var a=g.cards
+	if b.panel=="passage":
+		b.passage.draw(self,g)
+		return
 	if b.panel=="stall" or (g.ended and g.stall.settled and (g.hp>0 or g.combat.death>=1)):
 		if g.report.visible:g.report.draw(g)
 		else:g.stall.draw(g)
@@ -368,7 +377,7 @@ func overlay(game):
 			"guide":
 				g.enemies.guide(g)
 				return
-			"map":
+			"map","forecast":
 				route_map()
 				return
 	if g.flash>0:g.rect(0,0,640,360,Color(1,0.1,0.15,g.flash))
@@ -386,11 +395,11 @@ func overlay(game):
 	var shields=a.shields+g.reactions.twilight.wards.size()
 	if shields>0:text(154,46,"+"+str(shields),10,GOLD)
 	g.rect(435,5,199,21,"120e20ed")
-	text(444,21,"%02d / 09    "%(b.depth+1)+g.Routes.ZONES[g.zone].title.to_upper(),11,GOLD)
+	text(444,21,"%02d / 12    "%(b.depth+1)+g.Routes.ZONES[g.zone].title.to_upper(),11,GOLD)
 	g.rect(435,26,199,39,"120e20ed")
 	g.rect(435,5,199,1,"795135")
 	g.rect(632,5,2,60,GOLD)
-	for i in 9:g.rect(443+i*20,24,17,2,GOLD if i==b.depth else (JADE if i<b.depth else "483951"))
+	for i in 12:g.rect(443+i*15,24,13,2,GOLD if i==b.depth else (JADE if i<b.depth else "483951"))
 	for slot in 4:
 		var el=a.slots[slot]
 		var x=[455,487,520,579][slot]
@@ -449,6 +458,11 @@ func overlay(game):
 		center(218,20,202,"MADAM MARKET",11,GOLD)
 		g.rect(227,27,184*g.mobs[0].hp/120.0,5,"ff5d7b")
 	elif g.notice_t>0:center(196,29,238,g.notice,12,GOLD)
+	if b.passage.wave>0 and b.panel=="":
+		var cue="Wave %d / 3"%b.passage.wave if b.node().kind!="mimic" else "Mimic"
+		if b.passage.trial:cue+="   /   No hits!"
+		if b.passage.cursed:cue+="   /   Cursed: -1 attack"
+		center(0,309,640,cue,12,GOLD)
 	if b.node().kind=="vault":center(0,309,640,"SEALS    %d / 3"%(3-g.tokens.size()),12,GOLD)
 	if g.arena.zone!="" and g.arena.elapsed<3.0 and g.combat.reply<=0:
 		center(0,311,640,g.arena.NOTES[g.arena.zone],11,GOLD)

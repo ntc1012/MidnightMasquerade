@@ -10,12 +10,12 @@ func run():
 	var found={}
 	for seed_id in 500:
 		var layers=R.graph(seed_id)
-		assert(layers==R.graph(seed_id) and layers.size()==9)
+		assert(layers==R.graph(seed_id) and layers.size()==12)
 		for d in layers.size():
 			for node in layers[d]:
-				if d==8:assert(node.kind=="boss" and node.next.is_empty())
+				if d==11:assert(node.kind=="boss" and node.next.is_empty())
 				else:
-					assert(node.next.size() in ([1] if d==7 else [2,3]))
+					assert(node.next.size() in ([1] if d==10 else [2,3]))
 					for j in node.next:assert(j<layers[d+1].size())
 				var a=R.room(node.part)
 				found[node.part]=true

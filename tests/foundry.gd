@@ -5,7 +5,7 @@ func run():
 	await scene_changed
 	var g=current_scene
 	g.book.handle(KEY_1)
-	g.book.depth=8
+	g.book.depth=11
 	g.book.visit()
 	var m=g.mobs[0]
 	assert(m.boss and m.a.get_script()==preload("res://scripts/madam.gd"))

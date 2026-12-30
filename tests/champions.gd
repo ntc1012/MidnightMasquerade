@@ -30,7 +30,7 @@ func run():
 		assert(m.pattern in ["axe","hex"] and m.zones.size()==(1 if d==3 else 2))
 		g.defeat(m)
 		assert(not g.ended and not g.mobs.any(func(x):return x.get("thrall",false)))
-	b.depth=8
+	b.depth=11
 	b.visit()
 	var boss=g.mobs.front()
 	boss.hp=35

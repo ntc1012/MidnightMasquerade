@@ -36,6 +36,7 @@ var cleared=false
 var history=[]
 var status=""
 var wager=false
+var passage=preload("res://scripts/passages.gd").new()
 
 func pact():
 	if g.relics.max_hp()<=1 or depth<1 or depth>=7 or g.relics.debt>=2:return []
@@ -91,6 +92,7 @@ func defeat(m):
 		g.stall.finish(g,"dawn")
 		g.play("win")
 		return
+	passage.next(g)
 	gain(20 if m.mini else 10)
 	if not g.mobs.is_empty():return
 	g.bolts.clear()
@@ -101,13 +103,17 @@ func defeat(m):
 		"coin":purse+=9
 		"xp":gain(8)
 		"hunt":g.hp=mini(g.relics.max_hp(),g.hp+1)
-	relic_due=g.champions.secret or node().kind=="elite" or (node().kind=="mini" and depth==3)
+	var prize=node().kind=="mimic" or (node().kind=="curse" and passage.trial)
+	if prize:
+		passage.trial=false
+		if g.relics.owned.size()>=g.relics.LIMIT:purse+=25
+	relic_due=prize or g.champions.secret or node().kind=="elite" or (node().kind=="mini" and depth==3)
 	if pending==0:finish_room()
 	g.play("win",-10)
 
 func finish_room():
 	if relic_due and g.relics.owned.size()<g.relics.LIMIT:
-		g.relics.roll(2 if g.champions.secret else 0)
+		g.relics.roll(2 if g.champions.secret or node().kind=="curse" else 0)
 		if g.relics.offers.is_empty():g.relics.roll()
 		panel="relic"
 	else:panel="route"
@@ -116,13 +122,15 @@ func finish_room():
 func visit():
 	relic_due=false
 	cleared=false
-	stop=node().kind in ["shop","event"]
+	passage.wave=0
+	stop=node().kind in passage.ROOMS or node().kind in ["shop","event"]
 	history.append(index)
 	encore=0
 	status=""
 	bought=[]
 	panel="shop" if stop else ""
 	g.enter(node().zone)
+	if node().kind in passage.ROOMS:passage.open(self)
 	if node().kind=="event":
 		panel="event"
 		event.open(g)
@@ -163,6 +171,7 @@ func handle(k):
 		else:return false
 		return true
 	match panel:
+		"passage":passage.choose(self,k)
 		"event":event.handle(g,k)
 		"stall":
 			if k in [KEY_ESCAPE,KEY_H]:panel="weapon"
@@ -219,6 +228,9 @@ func handle(k):
 			elif k in [KEY_A,KEY_D]:g.bonds.page=1-g.bonds.page
 		"smuggler":g.arena.paths.buy(g,k)
 		"route":
+			if k==KEY_TAB:
+				panel="forecast"
+				return true
 			if k==KEY_G and g.arena.paths.door:
 				panel="smuggler"
 				return true
@@ -239,6 +251,8 @@ func handle(k):
 		"journal":
 			if k in [KEY_ESCAPE,KEY_I]:panel=""
 			else:g.reactions.journal.handle(k)
+		"forecast":
+			if k in [KEY_TAB,KEY_ESCAPE]:panel="route"
 		"guide","map":
 			if k==KEY_ESCAPE or k=={"guide":KEY_T,"map":KEY_TAB}[panel]:panel=""
 	return true

@@ -79,3 +79,13 @@ pack('Loops_ogg', {'veil.ogg':'6. Veil of Eternal Nightfall (Loop).ogg'})
 pack('torone-music', {'duel.ogg':'dark-fantasy-combat.ogg'})
 for source in root.rglob('SPECTROX_spritesheet.png'):
     (out/'spectrox.png').write_bytes(source.read_bytes())
+
+pack('SpireOfAsh', {f'node_{k}.png':f'map_node_{k}.png' for k in ('battle','boss','elite','shop','rest','event','treasure')})
+rar = next(root.rglob('*Mimic*.rar'), None)
+seven = shutil.which('7z') or r'C:\Program Files\7-Zip\7z.exe'
+if rar and Path(seven).exists():
+    for target,src in [('idle','Idle_Hidden'),('attack','Attack'),('crawl','Crawl')]:
+        data=subprocess.check_output([seven,'e','-so',str(rar),'*Mimic_'+src+'.png','-r'])
+        if data.startswith(b'\x89PNG'):
+            (out/f'chest_{target}.png').write_bytes(data)
+

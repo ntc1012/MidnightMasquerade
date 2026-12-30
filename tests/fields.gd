@@ -166,7 +166,7 @@ func run():
 		for foe in g.mobs:
 			assert(foe.cc==("freeze" if id==r.GLACIER else "lift"))
 	print("PASS Tide K respects group control")
-	g.book.depth=8
+	g.book.depth=11
 	g.book.visit()
 	m=g.mobs.front()
 	g.cards.slots=[3,-1,7,-1]

@@ -133,6 +133,15 @@ static func minotaur(m,clock):
 	return true
 
 static func animate(m,clock):
+	if m.has("mimic"):
+		var sheet=preload("res://scripts/night_art.gd").asset("chest_attack" if m.state>0 else "chest_crawl")
+		if sheet:
+			var side=sheet.get_height()
+			m.a.texture=sheet
+			m.a.region_enabled=true
+			m.a.region_rect=Rect2(int(clock*9)%int(sheet.get_width()/side)*side,0,side,side)
+			m.a.flip_h=m.dir>0
+			return
 	if m.get("champion",-1)==2 and spectrox(m,clock):return
 	if m.has("skin") and creature(m,clock):return
 	if m.get("champion",-1)==0 and minotaur(m,clock):return

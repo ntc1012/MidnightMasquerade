@@ -133,7 +133,7 @@ func run():
 	assert(is_equal_approx(m.cc_span,0.225))
 	r.mark(g,m,1)
 	assert(is_equal_approx(c.speed(g,m),0.825))
-	g.book.depth=8
+	g.book.depth=11
 	g.book.visit()
 	m=g.mobs[0]
 	g.cards.slots=[-1,-1,1,-1]
