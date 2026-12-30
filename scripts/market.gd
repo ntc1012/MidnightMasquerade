@@ -22,6 +22,7 @@ var arena=preload("res://scripts/arena.gd").new()
 var bolts=[]
 var clips=[]
 var fx_ids={}
+var legend=preload("res://scripts/legend.gd").new()
 var forge=preload("res://scripts/forge.gd").new()
 var loot=preload("res://scripts/loot.gd").new()
 var sounds={}
@@ -285,6 +286,13 @@ func _input(e):
 	if finale.active():
 		if k in [KEY_ESCAPE,KEY_ENTER,KEY_SPACE]:finale.finish(self)
 		return
+	if book.panel=="legend":
+		legend.key(self,k)
+		return
+	if k==KEY_Y and book.panel in ["weapon","route","","hub","level"] and (not ended or book.panel=="hub"):
+		legend.back=book.panel
+		book.panel="legend"
+		return
 	if book.panel=="hub":
 		stall.hub.key(self,k)
 		hud.queue_redraw()
@@ -323,6 +331,7 @@ func _input(e):
 			if lock<=0 and hurt<=0:
 				combat.cancel()
 				dash=0.15
+				if legend.active==3:forge.area(self,hero.position+Vector2(face*70,0),null,7,4,160)
 				if 2 in forge.slots:forge.area(self,hero.position,null,4,4)
 				reactions.twilight.dash_start(self)
 				perfect=false
@@ -553,7 +562,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		if cards.slots[0]==7:push=0
 	var element=source.get("element",cards.slots[0] if melee else (cards.slots[slot] if slot>=0 else -1))
 	if melee or slot>=0:power=relics.direct(self,m,element,power,critical,slot)
-	if melee:power=forge.strike(self,m,power,critical,source)
+	if melee:power=forge.strike(self,m,power,critical,source)+legend.strike(self,m,source,heavy)
 	var breach=melee and not dot and m.state==1 and m.get("cc_ready",0)<=time
 	if melee and not dot and power>0:
 		life.repay(self,source.get("credit",source.get("attack",{})),source.get("counter",combat.counter))
@@ -682,6 +691,9 @@ func defeat(m,allow_event=true,source={}):
 	else:m.a.queue_free()
 	mobs.erase(m)
 	kills+=1
+	if legend.active==6:
+		for other in mobs:
+			if other.a.position.distance_to(m.a.position)<165:reactions.poison(self,other,false,2)
 	forge.kill(self,m,source)
 	book.defeat(m)
 	if arena.paths.trial=="survive":return

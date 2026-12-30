@@ -230,7 +230,7 @@ func pick():
 			if not deal.is_empty():
 				var hint="C   Pact   /   -15 max HP for "+a.ELEMENT[deal[1]]+" II in "+["Attack","Passive","Skill","Ultimate"][deal[0]]
 				center(0,298,640,hint+("   [ON]" if b.wager else "   [OFF]"),11,"ff9191" if b.wager else GOLD)
-			center(0,342,640,"F   Night forge",11,JADE)
+			center(0,342,640,"F   Night forge      Y   Legendary paths",11,JADE)
 			center(0,320,640,"Press 1 to face Madam Market" if num==1 else "1 - 3   Choose     /     Tab   Preview route",12)
 
 func shop():
@@ -347,6 +347,9 @@ func overlay(game):
 	if g.finale.active():
 		var t=g.finale.elapsed
 		if t>0.5:center(0,74,640,"DAWN",22,GOLD)
+		return
+	if b.panel=="legend":
+		g.legend.draw(self,g)
 		return
 	if b.panel=="forge":
 		g.forge.draw(self,g)

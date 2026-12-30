@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.29.1 | Night forge
+# Midnight Masquerade v0.29.2 | Legendary paths
+
+Y opens twelve weapon, element and affix recipes. A/D selects, Enter binds one for the rest of the run. An initial draft can supply a missing partner. Discovered paths are marked in the library.
+
+## Midnight Masquerade v0.29.1 | Night forge
 
 F on route or in shop opens two affix slots with twenty effects. Temper with 1 or 2, lock with Q or W. The first roll is free. Delayed strikes are capped and cannot recursively explode.
 
