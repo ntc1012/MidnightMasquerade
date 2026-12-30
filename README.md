@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.27.3 | Ascension and daily seed
+# Midnight Masquerade v0.27.4 | Rivals of the night
+
+Take the second boss door on floors 4 and 8 for the Undead Executioner and Bringer of Death. Hunt NightBorne and Aislynn on elite routes. A Golem can collapse the bridge in the third arena wave. Optional artwork and installation in [ASSET_MANIFEST.md](ASSET_MANIFEST.md).
+
+## Midnight Masquerade v0.27.3 | Ascension and daily seed
 
 P at weapon select opens records and challenges. A/D and Enter set a rank. Each highest-rank win opens the next through A10. Y starts the UTC daily route on A0. Personal best counts cleared rooms x1000 plus kills. Daily seed fixes map generation, not progression.
 

@@ -172,8 +172,9 @@ func draw(g):
 		Paper.text(b,507,y+21,"Owned" if has(i) else "%d stamp%s"%[GOODS[i][2],"" if i==0 else "s"],11,Paper.TEAL)
 	Paper.text(b,48,290,status if status!="" else "Stamps carry over. Coins and cards stay here.",11,Paper.MUTED)
 	var keys=[["1 2 3","Unlock"],["A D","Stories"]]
-	if settled:keys.append_array([["Tab","Report"],["R","Replay"],["N","New night"]])
-	else:keys.append(["Esc","Weapons"])
 	if b.panel=="hub":keys.append(["Esc","Market"])
-	else:keys.append(["U","Hub"])
+	else:
+		if settled:keys.append_array([["Tab","Report"],["R","Replay"],["N","New night"]])
+		else:keys.append(["Esc","Weapons"])
+		keys.append(["U","Hub"])
 	Paper.keys(b,keys)

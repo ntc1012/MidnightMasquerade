@@ -159,6 +159,10 @@ func archive(g):
 			for i in g.reactions.NAMES.size():
 				var pair=g.reactions.PAIRS[i]
 				rows.append([g.reactions.NAMES[i],g.cards.ELEMENT[pair[0]]+" + "+g.cards.ELEMENT[pair[1]]+"   /   "+g.reactions.journal.NOTES[i][1]])
+	for id in g.enemies.Invaders.PROFILES:
+		if tab==int(id in ["bringer","puppet"]):
+			var profile=g.enemies.Invaders.PROFILES[id]
+			rows.append([profile[0],profile[5]])
 	return rows
 
 func draw(ui,g):
@@ -200,7 +204,16 @@ func draw(ui,g):
 		elif i==2:strip(g,"dummy_hit" if clock-last<0.5 else "dummy",cx,80,48,7 if clock-last<0.5 else 1,1.8)
 		elif i==4:strip(g,"portal",cx,128,128,12,1)
 		else:g.hud.draw_texture_rect_region(preload("res://art/portraits_sheet.png"),Rect2(cx-32,160,64,80),Rect2(128 if i==0 else 256,0,128,160))
-	if not g.visual.fighter.preview(g.hud,weapon,Vector2(x,230)):ui.center(x-20,245,40,"YOU",12)
+	var walking=page=="" and (Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_RIGHT))
+	var run=Art.asset("knight_Run") if walking else null
+	if run:
+		var left=Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)
+		g.hud.draw_texture_rect_region(run,Rect2(x-75,149,-150 if left else 150,100),Rect2(120*(int(clock*12)%10),0,120,80))
+	elif not g.visual.fighter.preview(g.hud,weapon,Vector2(x,230)):
+		var cell=g.actor.texture.get_size()/Vector2(g.actor.hframes,g.actor.vframes)
+		var scale_factor=2 if g.visual.texture else 3
+		var center=Vector2(x,249-g.visual.foot*scale_factor)
+		g.hud.draw_texture_rect_region(g.actor.texture,Rect2(center-cell*scale_factor/2,cell*scale_factor),Rect2(Vector2.ZERO,cell))
 	if extra.get("rescued",false):
 		strip(g,"elf_archer",127,256,256,1,0.19)
 		ui.center(96,188,62,"Linh",11,ui.JADE)
@@ -211,4 +224,3 @@ func draw(ui,g):
 	else:
 		ui.center(0,286,640,STATIONS[station()] if station()!=0 or g.stall.runs else "Auntie opens after your first night",14,ui.JADE)
 		ui.center(0,322,640,"A / D   Walk       E   Interact     C   Stories       Esc   Return")
-

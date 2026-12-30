@@ -28,4 +28,3 @@ func run():
 	assert(t.voice(g,3)!=line)
 	print("PASS 60 bilingual lines, hunt, rescue, bargain")
 	quit()
-

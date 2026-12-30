@@ -133,10 +133,16 @@ static func minotaur(m,clock):
 	return true
 
 static func animate(m,clock):
+	if m.has("invader") and preload("res://scripts/invaders.gd").animate(m,clock):return
 	if m.has("mimic"):
 		var sheet=preload("res://scripts/night_art.gd").asset("chest_attack" if m.state>0 else "chest_crawl")
 		if sheet:
 			var side=sheet.get_height()
+			m.a.frame=0
+			m.a.hframes=1
+			m.a.vframes=1
+			m.a.offset=Vector2.ZERO
+			m.a.scale=Vector2.ONE
 			m.a.texture=sheet
 			m.a.region_enabled=true
 			m.a.region_rect=Rect2(int(clock*9)%int(sheet.get_width()/side)*side,0,side,side)

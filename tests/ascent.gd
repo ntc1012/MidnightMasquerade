@@ -33,4 +33,3 @@ func run():
 	assert(g.ascent.rank==0 and g.run_id==g.ascent.day_seed(g.ascent.date) and g.ascent.limit==10)
 	print("PASS ascension unlock, hazards, final form, daily reload")
 	quit()
-

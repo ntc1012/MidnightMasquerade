@@ -76,4 +76,3 @@ func awaken(g,m):
 	g.message("THE LAST COLLECTOR")
 	g.play("warn")
 	return true
-

@@ -35,6 +35,7 @@ const INFO=["Faster movement and recovery","+2 guard points","Fires one extra sh
 const PALETTE={"market":"ffbd75","roofs":"90eaff","canal":"ff7756","court":"dc9bff","foundry":"88baff"}
 const SHOTS=["single","twin","fan","ray"]
 const RUNS=["rush","feint","sprint","jab"]
+const Invaders=preload("res://scripts/invaders.gd")
 const Cast=preload("res://scripts/cast.gd")
 
 func setup(g,m,mini):
@@ -85,6 +86,7 @@ func prepare(g,m,d):
 	var action=m.profile[1]
 	if m.mini and m.beat%2==1:action=SECOND[g.zone]
 	if m.has("champion"):action=g.champions.move(m)
+	if m.has("invader"):action=Invaders.action(m)
 	if m.get("champion",-1)==2:g.champions.blink(g,m)
 	m.ally=null
 	if action in ["mend","ward"]:
@@ -129,6 +131,7 @@ func launch(g,m):
 	if m.get("champion",-1)==2:g.champions.echo_time=g.time+0.48
 	if m.pattern=="axe":
 		for side in [-1,1]:g.bolts.append([Vector2(m.zones[0].get_center().x,269),Vector2(side*195,0),1.4])
+	if m.get("invader","")=="stone" and m.pattern=="slam":Invaders.break_ground(g,m)
 	if m.pattern=="hex":g.champions.hex(g,m)
 	if m.pattern=="summon":g.champions.summon(g,m)
 	elif m.pattern in RUNS:
@@ -158,7 +161,7 @@ func launch(g,m):
 func tick(g,m,dt):
 	var a=m.a
 	var p=m.profile
-	var flying=m.kind==1 and not m.mini and g.zone!="foundry"
+	var flying=not m.has("invader") and m.kind==1 and not m.mini and g.zone!="foundry"
 	if flying:a.position.y=205+sin(g.time*3+m.home)*11
 	var d=g.hero.position-Vector2(0,29)-a.position
 	var distance=absf(d.x)
@@ -172,7 +175,9 @@ func tick(g,m,dt):
 		var speed=p[3]*(1.34 if m.trait==0 else 1.0)
 		var action=SECOND[g.zone] if m.mini and m.beat%2==1 else p[1]
 		if m.has("champion"):action=g.champions.move(m)
+		if m.has("invader"):action=Invaders.action(m)
 		var reach=p[2]
+		if action=="hammer":reach=74
 		if action in ["axe","hook"]:reach=146
 		if action=="rush" and m.has("champion"):reach=254
 		if action=="bell":reach=120
@@ -273,7 +278,7 @@ func guide(g):
 	var roster=ROSTER[zone].duplicate()
 	for m in g.mobs:
 		if m.has("champion"):roster[3]=m.profile
-		elif m.has("skin"):roster[m.kind]=m.profile
+		elif m.has("skin") or m.has("invader"):roster[m.kind]=m.profile
 	for i in 4:
 		var y=58+i*47
 		var boss=i==3
@@ -283,8 +288,8 @@ func guide(g):
 		Cast.portrait(g.hud,roster[i][0],y-2,68)
 		var name=roster[i][0]
 		for m in g.mobs:
-			if m.has("skin") and m.kind==i:name=m.title
-		if boss and b.node().kind=="mini":name=g.champions.TITLES[int(b.depth==7)]
+			if (m.has("skin") or m.has("invader")) and not m.mini and m.kind==i:name=m.title
+		if boss and b.node().kind=="mini":name=g.champions.title(b.node(),b.depth)
 		Paper.text(b,99,y+20,name,13,Paper.IVORY if boss else Paper.INK)
 		Paper.text(b,99,y+36,"MINI-BOSS" if boss else "WIND-UP   %.2f s"%roster[i][4],10,"ffdda1" if boss else Paper.TEAL)
 		Paper.text(b,234,y+28,roster[i][5],11,Paper.IVORY if boss else Paper.INK)

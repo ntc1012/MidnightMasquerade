@@ -30,6 +30,21 @@ func run():
 			assert(b.panel=="forecast")
 			b.handle(KEY_TAB)
 	assert(b.bonus>=4)
+	b.depth=8
+	b.index=1
+	b.visit()
+	b.handle(KEY_1)
+	g.inv=0
+	g.damage(true)
+	assert(b.passage.cursed and not b.passage.trial)
+	while not g.mobs.is_empty():
+		g.defeat(g.mobs.front())
+		while b.panel in ["level","mastery"]:b.handle(KEY_1)
+	assert(b.panel=="route")
+	b.depth=10
+	b.index=0
+	b.visit()
+	b.handle(KEY_2)
+	assert(not b.passage.cursed)
 	print("PASS six passages and forecast")
 	quit()
-

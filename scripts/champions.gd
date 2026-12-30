@@ -4,6 +4,10 @@ const HINTS=["Parry the rush. Jump the delayed axe.","Defeat the thrall. Leave t
 const MOVES=[["rush","axe","hook"],["summon","fan","hex"]]
 const VARIANTS=[["Cutpurse","feint",144,88,0.53],["Stormcaller","fan",288,55,0.81],["Gravedigger","vents",226,52,0.9]]
 
+func title(room,depth):
+	if room.has("rival"):return preload("res://scripts/invaders.gd").PROFILES[room.rival][0]
+	return TITLES[int(depth==7)]
+
 func recruit(g,m):
 	var room=g.book.node()
 	if m.mini and room.kind=="mini":
@@ -82,7 +86,8 @@ func draw(g,m,clock):
 			g.draw_texture_rect_region(a.texture,Rect2(clone-size*a.scale/2,size*a.scale),src,Color("d087f5a9"))
 			g.draw_dashed_line(clone,g.game.hero.position-Vector2(0,27),Color("e18eff"),1,7)
 		return
-	if m.champion==1:
+	if m.has("invader") and m.pattern!="summon":return
+	if m.champion==1 or m.get("invader","")=="puppet":
 		var orb=at+Vector2(25*m.dir,-23+sin(clock*6)*5)
 		g.draw_circle(orb,13,Color("bb4dff55"))
 		g.draw_arc(orb,8,clock*3,clock*3+5,16,Color("ff85ff"),2)
@@ -137,7 +142,7 @@ func reset(g):
 	echo_time=0
 	intro=""
 	if g.book.node().kind=="boss":announce(g,"MADAM MARKET")
-	elif g.book.node().kind=="mini":announce(g,TITLES[int(g.book.depth==7)].to_upper())
+	elif g.book.node().kind=="mini":announce(g,title(g.book.node(),g.book.depth).to_upper())
 
 func challenge(g):
 	if secret or g.book.node().kind!="treasure" or not g.relics.near(g) or g.relics.opening>=0:return

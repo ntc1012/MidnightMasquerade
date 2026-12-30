@@ -129,4 +129,3 @@ func draw(ui,g):
 	if npc==3:hint=tr_line(h,"Cảm ơn vì đã cứu em.|Thank you for saving me.")
 	ui.center(0,257,640,hint,12,ui.JADE)
 	ui.center(0,317,640,tr_line(h,"A D   Đổi người     E   Tiếp     V   English     Esc   Về|A D   Speaker     E   Next     V   Vietnamese     Esc   Back"),12)
-

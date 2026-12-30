@@ -55,10 +55,12 @@ func spawn(g):
 	var kind=g.book.node().kind
 	var count=1 if kind=="mimic" or (kind=="curse" and wave==3) else 2
 	for i in count:
-		g.spawn_enemy((g.run_id+i+wave)%3,330+i*190)
+		g.spawn_enemy(0 if kind=="mimic" else (g.run_id+i+wave)%3,330+i*190)
 		if kind=="mimic":
 			var m=g.mobs.back()
 			m.title="Mimic"
+			m.erase("skin")
+			m.profile=[m.profile[0],"feint",151,67,0.7,"Watch the lid and parry the lunge."]
 			m.hp*=3
 			m.maxhp=m.hp
 			m.mimic=true
@@ -83,4 +85,3 @@ func draw(ui,g):
 	ui.center(0,250,640,row[5],14)
 	if kind in ["altar","rest","smith"]:ui.center(0,313,640,"Enter   /   Pass")
 	if kind=="curse":ui.center(0,313,640,"Taking a hit leaves a curse (-1 weapon damage). Full bag pays 25 coins.")
-

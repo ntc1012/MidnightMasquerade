@@ -152,3 +152,17 @@ The installer also reads the following packs from MidnightMasquerade_FreeAssets.
 - AlkaKrab music loops (Abyssal Tyrant, Soulrend Sovereign, Veil of Eternal Nightfall) and Torone Dark Fantasy Combat. Retain the original pack license documents with the local source files.
 
 Without these files the game uses its bundled sound cues, music and enemy artwork. The optional content and its archives are excluded from Git.
+
+## v0.27 — Chợ đêm và đối thủ
+
+Chạy `python tools/import_night.py` rồi mở Godot để nhập lại. Có thể truyền thư mục chứa các gói làm đối số đầu tiên. Script tìm các tệp trong `~/Downloads/MidnightMasquerade_FreeAssets` theo mặc định, ghi bản dùng thử vào `art/local_trial/night` và giữ các bản gốc ngoài Git. Rương Mimic cần 7-Zip để đọc RAR.
+
+| Gói cục bộ | Vị trí sử dụng |
+| --- | --- |
+| SpireOfAsh, Mimic Chest | Biểu tượng phòng, rương và hoạt ảnh Mimic |
+| MoonRoar Blacksmith, Training Dummy, Free Pixel Portals | Lò rèn, bia tập, cổng rời chợ |
+| Pixel Dialogue Portraits, Gipsy, Black Scarf NPC | Hội thoại trong chợ và Linh sau khi giải cứu |
+| NightBorne, DarkFantasy Pixel AssetPack | NightBorne, Aislynn và Golem trong phòng tinh nhuệ hoặc võ đài |
+| Undead executioner, Bringer of Death | Nhánh thứ hai của trận cuối hồi I và II |
+
+Khi thiếu sprite cục bộ, đối thủ dùng hình thay thế có sẵn trong game. Các gói này do người dùng cung cấp để thử nghiệm. Kiểm tra điều khoản từng gói trước khi phân phối hình gốc.

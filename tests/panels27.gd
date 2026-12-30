@@ -5,6 +5,9 @@ func run():
 	await scene_changed
 	var g=current_scene
 	var b=g.book
+	if "fallback" in OS.get_cmdline_user_args():
+		for id in ["knight_Idle","smith","dummy","portal","scarf","trader","elf_archer"]:
+			preload("res://scripts/night_art.gd").cache[id]=null
 	b.panel="hub"
 	for page in ["","Library","Moon forge","Training","Stories"]:
 		g.stall.hub.page=page
@@ -23,4 +26,3 @@ func run():
 	await create_timer(0.25).timeout
 	print("PASS market panels")
 	quit()
-

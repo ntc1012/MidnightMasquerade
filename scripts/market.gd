@@ -208,6 +208,7 @@ func spawn_enemy(kind,x,mini=false):
 	mobs.append({"a":a,"kind":kind,"elite":elite,"boss":false,"cap":4 if elite else 2,"guard":4 if elite else 2,"immune":0.0,"hp":points,"maxhp":points,"state":0,"wait":0.0,"cd":0.4,"dir":-1,"home":x})
 	enemies.setup(self,mobs.back(),mini)
 	champions.recruit(self,mobs.back())
+	enemies.Invaders.recruit(self,mobs.back())
 	if ascent.rank>=7:
 		mobs.back().cap+=1
 		mobs.back().guard+=1
@@ -661,7 +662,7 @@ func enter(id):
 	reset_timing()
 	cards.flare=0
 	cards.room_start()
-	if book.node().kind not in ["shop","event","vault","treasure"]:
+	if book.node().kind not in ["shop","event","vault","treasure","smith","altar","rest"]:
 		cards.gain(maxi(0,cards.shields+cards.reserve-2)*20)
 		cards.shields=mini(2,cards.shields+cards.reserve)
 		cards.reserve=0
@@ -694,7 +695,10 @@ func enter(id):
 		tokens=[Vector2(174,194),Vector2(364,133),Vector2(504,196)]
 	elif room.kind=="boss":spawn_madam()
 	elif not book.stop and room.kind!="treasure":
-		for spawn in layout.foes:spawn_enemy(posmod(spawn[0]+(run_id%3 if book.depth>0 else 0),3),spawn[1])
+		for spawn in layout.foes:
+			var pos=spawn[1]
+			if room.kind=="mini" and pos>=440:pos-=116
+			spawn_enemy(posmod(spawn[0]+(run_id%3 if book.depth>0 else 0),3),pos)
 		if ascent.rank>=1 and room.kind in ["coin","xp","hunt","elite"]:spawn_enemy(run_id%3,575)
 		if room.kind=="mini":spawn_enemy(0,510,true)
 	hurt=0

@@ -28,6 +28,8 @@ func run():
 	g.book.panel="weapon"
 	g.book.handle(KEY_1)
 	assert(g.book.xp==10)
+	h.shards=100
+	for i in 20:h.buy(g,i)
+	assert(h.unlocked==1048575 and h.slots==[4,9,14,19])
 	print("PASS hub, loadout, library, dummy and persistence")
 	quit()
-

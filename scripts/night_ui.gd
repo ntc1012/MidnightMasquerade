@@ -213,7 +213,7 @@ func pick():
 				if room.get("trial","")=="survive":info=["Survival","Last 10s / 12 coins",5,"ff9574"]
 				if room.kind=="event":info=[b.event.NAMES[room.event],b.event.HINTS[room.event],2,"d6a3ff"]
 				var mini=room.kind=="mini"
-				if mini:info=[g.champions.TITLES[int(b.depth==6)],info[1]+(" + relic" if b.depth==2 else ""),info[2],"ff9479"]
+				if mini:info=[g.champions.title(room,b.depth+1),info[1]+(" + relic" if b.depth==2 else ""),info[2],"ff9479"]
 				var x=card(i,num,info[3],info[0],info[1],("Boss   /   " if mini else "")+g.Routes.ZONES[room.zone].title)
 				if room.kind in ["shop","boss"]:
 					g.hud.draw_texture_rect_region(PORTRAITS,Rect2(x-32,114,64,80),Rect2(128 if room.kind=="shop" else 384,0,128,160))
@@ -318,7 +318,7 @@ func route_map():
 			var x=45+depth*50
 			var y=163+(i-(layer.size()-1)*0.5)*56
 			var here=depth==b.depth and i==b.index
-			g.rect(x-17,y-17,34,34,JADE if here else "3a2947")
+			g.rect(x-17,y-17,34,34,JADE if here else ("80582b" if b.depth<depth and depth<=b.depth+3 else "3a2947"))
 			reward_mark(layer[i].reward,Vector2(x,y),13.0)
 			if here:center(x-30,y+29,60,"YOU",9,JADE)
 	for i in 4:
@@ -394,7 +394,9 @@ func overlay(game):
 	if g.flash>0:g.rect(0,0,640,360,Color(1,0.1,0.15,g.flash))
 	vitals(b)
 	g.champions.banner(self,g)
-	if g.stall.hub.tales.intro>0:center(0,93,640,g.stall.hub.tales.voice(g,8 if b.depth==11 else (4 if b.depth==3 else 6)),13,GOLD)
+	if g.stall.hub.tales.intro>0:
+		g.rect(153,88,334,21,"120e20dd")
+		center(153,103,334,g.stall.hub.tales.voice(g,8 if b.depth==11 else (4 if b.depth==3 else 6)),12,GOLD)
 	var paths=g.arena.paths
 	if paths.trial=="survive":center(194,51,240,"SURVIVE    %.1f s"%maxf(0,10-paths.clock),12,JADE)
 	if paths.trial=="flawless":center(194,51,240,"UNHURT   +12" if paths.unhurt else "BONUS LOST",11,GOLD)
@@ -474,7 +476,7 @@ func overlay(game):
 		var cue="Wave %d / 3"%b.passage.wave if b.node().kind!="mimic" else "Mimic"
 		if b.passage.trial:cue+="   /   No hits!"
 		if b.passage.cursed:cue+="   /   Cursed: -1 attack"
-		center(0,309,640,cue,12,GOLD)
+		center(181,54,278,cue,12,JADE)
 	if b.node().kind=="vault":center(0,309,640,"SEALS    %d / 3"%(3-g.tokens.size()),12,GOLD)
 	if g.arena.zone!="" and g.arena.elapsed<3.0 and g.combat.reply<=0:
 		center(0,311,640,g.arena.NOTES[g.arena.zone],11,GOLD)

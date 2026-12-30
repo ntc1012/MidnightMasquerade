@@ -15,7 +15,10 @@ def pack(key, items):
         return
     with ZipFile(path) as z:
         for name, suffix in items.items():
-            src = next(n for n in z.namelist() if n.endswith(suffix) and '__MACOSX' not in n)
+            src = next((n for n in z.namelist() if n.endswith(suffix) and '__MACOSX' not in n), None)
+            if not src:
+                print('Optional sprite absent:', suffix)
+                continue
             data = z.read(src)
             if name.endswith('.wav') and data[20:22] == b'\xfe\xff':
                 if not shutil.which('ffmpeg'):
@@ -95,3 +98,8 @@ pack('free-pixel-portals',{'portal.png':'arcane_portal_128x128_idle_strip.png'})
 pack('Pixel_Dialogue_Portraits',{k+'.png':k+'_neutral.png' for k in ['rogue','old_sage','dwarf','elf_archer']})
 
 pack("Black_scarf",{"scarf.png":"Mercenary_Idle_sheet.png"})
+pack("NightBorne",{"nightborne.png":"NightBorne.png"})
+pack("DarkFantasy_Pixel",{"hunter.png":"Aislynn_Bow_32x32-Sheet.png",
+    "stone.png":"Golem-Sheet_Idle.png","stone_attack.png":"Golem_Attack-Sheet.png","stone_run.png":"Golem_Run-Sheet.png"})
+pack("Bringer-Of-Death",{"bringer.png":"Bringer-of-Death-SpritSheet.png"})
+pack("Undead_executioner",{"puppet.png":"png/idle.png","puppet_cast.png":"png/summon.png","puppet_hit.png":"png/attacking.png"})

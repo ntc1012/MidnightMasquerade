@@ -37,7 +37,7 @@ func setup(g,room):
 	area=Rect2(363+offset-width/2,240,width,48)
 	if zone=="court":area=Rect2(375+offset,102,width,186)
 	g.layout.ledges=STEPS[zone].duplicate(true)
-	paths.build(g,posmod(variant+g.book.depth,3))
+	paths.build(g,2 if room.kind=="arena" else posmod(variant+g.book.depth,3))
 	var ledge=g.layout.ledges[1]
 	if not is_instance_valid(paths.platform):ledge[0]+=posmod(variant,2)
 	if variant>=2:g.layout.ledges[0][1]-=1
