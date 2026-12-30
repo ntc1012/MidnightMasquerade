@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.28.4 | Tracking the skyline
+# Midnight Masquerade v0.28.5 | Lantern light
+
+Toon lighting, rim accents and localized flashes on heavy hits and parries. After importing local art run godot --headless --script tools/bake_normals.gd and then godot --headless --import. The height-derived normal maps are optional. Sprite sampling is the fallback.
+
+## Midnight Masquerade v0.28.4 | Tracking the skyline
 
 Seven depth planes including the fighting plane and foreground. Responsive lookahead, bow framing, boss entrances and parry emphasis. F7 toggles steady camera. Reimport to see local cathedral, market and forest layers.
 

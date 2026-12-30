@@ -148,7 +148,7 @@ func _ready():
 	vfx.setup(self)
 	add_child(lighting)
 	lighting.setup(self)
-	actor.material=lighting.surface
+	actor.material=lighting.hero_material
 	book.start(self)
 	stall.start(self)
 	ascent.start(self)
@@ -195,7 +195,7 @@ func build_tiles():
 
 func spawn_enemy(kind,x,mini=false):
 	var a=Sprite2D.new()
-	a.material=lighting.surface
+	a.material=lighting.foe_material
 	a.z_index=2
 	a.position=Vector2(x,202 if kind==1 and zone!="foundry" else 256)
 	add_child(a)
@@ -630,6 +630,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	if not m.has("base_light"):m["base_light"]=m.a.self_modulate
 	m["hit_flash"]=0.065
 	m.a.self_modulate=m.base_light*2.0
+	if heavy or critical or cracked:lighting.flare(contact_point,stage.weapon_color(),cracked)
 	if cracked and melee:
 		cards.gain(10)
 		if cards.slots[0]==5:cards.gain(24 if cards.evolved(0) else 12)

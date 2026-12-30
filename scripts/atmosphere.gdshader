@@ -24,9 +24,9 @@ void fragment() {
 	}
 	vec3 col=textureLod(backdrop,sample_uv,0.0).rgb;
 	float lum=dot(col,vec3(0.2126,0.7152,0.0722));
-	col=mix(vec3(lum),col,1.12)*0.86;
+	col=mix(vec3(lum),col,0.83)*0.84;
 	// Recover luminous windows and hot metal before the glow pass.
-	col+=max(col-vec3(0.28),vec3(0.0))*2.4;
+	col+=max(col-vec3(0.34),vec3(0.0))*0.85;
 	float wind=band(x*1.3+t*0.057)*0.065;
 	float fog=exp(-abs(uv.y-0.62-wind)*10.0)*(0.44+0.2*band(x*3.0-t*0.08));
 	fog+=0.21*exp(-abs(uv.y-0.41+wind*0.52)*14.0);

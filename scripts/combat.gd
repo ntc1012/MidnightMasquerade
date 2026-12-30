@@ -64,6 +64,7 @@ func deflect(g,direction):
 	g.inv=0.28
 	g.hit_stop(5)
 	g.framing.pulse=0.05
+	g.lighting.flare(g.hero.position-Vector2(0,26),Color("7affff"),true)
 	g.shake=maxf(2,g.shake)
 	var point=g.hero.position+Vector2(g.face*26,-31)
 	if g.vfx.enabled:g.vfx.emit(g,g.vfx.PARRY,point,0.24,Vector2.ONE*108,Color.WHITE,g.face)

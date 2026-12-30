@@ -149,7 +149,9 @@ func _process(dt):
 	glow.position=game.hero.position-Vector2(0,35)
 	glow.color=Color(game.emo.tone())
 	glow.energy=0.33+0.05*sin(game.time*4)+splash*2
-	spot.position=Vector2(game.cam.position.x+100*sin(game.time*1.5),120)
+	spot.position=game.cards.source if game.cards.flare>0 else game.cam.position+Vector2(100*sin(game.time*1.5),-36)
+	spot.color=game.cards.light_color if game.cards.flare>0 else Color("ffab81")
+	spot.energy=0.4+minf(1.6,game.cards.flare*3)
 	queue_redraw()
 
 func _draw():

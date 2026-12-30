@@ -14,6 +14,11 @@ var wave=ColorRect.new()
 var copy=BackBufferCopy.new()
 var skyline=Node2D.new()
 var front=Node2D.new()
+var hero_material=ShaderMaterial.new()
+var foe_material=ShaderMaterial.new()
+var flash_light=PointLight2D.new()
+var last_texture
+var flash_until=0.0
 var surface=ShaderMaterial.new()
 var lamps=[]
 var trail=[]
@@ -31,6 +36,9 @@ func screen_pass(rect,shader,depth):
 
 func setup(game):
 	g=game
+	hero_material.shader=preload("res://scripts/character.gdshader")
+	foe_material.shader=hero_material.shader
+	hero_material.set_shader_parameter("rim",0.48)
 	surface.shader=preload("res://scripts/relief.gdshader")
 	var world=WorldEnvironment.new()
 	var env=Environment.new()
@@ -65,6 +73,12 @@ func setup(game):
 	halo.fill_to=Vector2(1,0.5)
 	halo.width=128
 	halo.height=128
+	flash_light.texture=halo
+	flash_light.height=38
+	flash_light.range_z_min=-2
+	flash_light.range_z_max=4
+	flash_light.enabled=false
+	add_child(flash_light)
 	for i in 7:
 		var lamp=PointLight2D.new()
 		lamp.texture=halo
@@ -77,7 +91,31 @@ func setup(game):
 		add_child(lamp)
 		lamps.append(lamp)
 
+func flare(at,tone,wide=false):
+	if g.vfx.quality==0:return
+	flash_light.position=at
+	flash_light.color=tone
+	flash_light.texture_scale=2.4 if wide else 1.35
+	flash_until=g.time+0.15
+
+func update_materials():
+	var tex=g.actor.texture
+	if tex!=last_texture:
+		last_texture=tex
+		var atlas=null
+		if tex and tex.resource_path.begins_with(Night.ROOT):
+			atlas=Night.asset("normal_"+tex.resource_path.get_file().get_basename())
+		if atlas and atlas.get_size()!=tex.get_size():atlas=null
+		hero_material.set_shader_parameter("baked",atlas!=null)
+		hero_material.set_shader_parameter("normals",atlas)
+	hero_material.set_shader_parameter("mirrored",g.actor.flip_h)
+	hero_material.set_shader_parameter("trim",Color(g.emo.tone()) if g.emo.active>=0 else Color("ffdeb1"))
+	for material in [hero_material,foe_material]:material.set_shader_parameter("detailed",g.vfx.quality>0)
+	flash_light.enabled=g.vfx.quality>0 and flash_until>g.time and not g.ended
+	if flash_light.enabled:flash_light.energy=(flash_until-g.time)*(3 if g.framing.reduced else 10)
+
 func rebuild():
+	flash_until=0
 	trail.clear()
 	last_sample=-1
 	var colors=PALETTE[g.zone]
@@ -106,6 +144,7 @@ func _process(_dt):
 func refresh():
 	visible=g.book.panel!="weapon" and not g.book.stop
 	if not visible:return
+	update_materials()
 	var view=Vector2(800,450)/g.framing.ratio
 	var corner=g.cam.position-view*0.5
 	grade.size=view+Vector2(40,40)

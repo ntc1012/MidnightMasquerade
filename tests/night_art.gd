@@ -25,6 +25,11 @@ func run():
 		g.enter(["market","foundry","roofs","canal","court"][w])
 		g.inv=0
 		for i in 6:await physics_frame
+		if "normals" in OS.get_cmdline_user_args():
+			g.lighting.refresh()
+			var mat=g.lighting.hero_material
+			assert(mat.get_shader_parameter("baked"))
+			assert(mat.get_shader_parameter("normals").get_size()==g.actor.texture.get_size())
 		if snaps:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("user://night%d.png"%w)
