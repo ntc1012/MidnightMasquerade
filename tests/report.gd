@@ -12,7 +12,7 @@ func run():
 		r.roll(1)
 		for id in r.offers:assert(r.RANK[id]>=1 and id!=r.TEA)
 	r.owned=[r.PACT]
-	assert(r.max_hp()==4)
+	assert(r.max_hp()==70)
 	var m=g.mobs[0]
 	m.hp=100
 	g.cards.slots=[0,-1,-1,-1]
@@ -23,7 +23,7 @@ func run():
 	g.hp=1
 	g.inv=0
 	g.damage()
-	assert(g.hp==2 and r.phoenix_used and m.hp==78)
+	assert(g.hp==25 and r.phoenix_used and m.hp==78)
 	g.inv=0
 	g.hurt=0
 	g.combat.brace(g)

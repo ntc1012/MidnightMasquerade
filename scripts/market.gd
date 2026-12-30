@@ -27,7 +27,8 @@ var hud=Control.new()
 var time=0.0
 var vfx=preload("res://scripts/eteru.gd").new()
 var relics=preload("res://scripts/relics.gd").new()
-var hp=6
+var life=preload("res://scripts/vitality.gd").new()
+var hp=100
 var kills=0
 var technique=preload("res://scripts/technique.gd").new()
 var visual=preload("res://scripts/hero_visual.gd").new()
@@ -378,7 +379,7 @@ func reset_timing():
 	buffer=0.0
 	air=2
 
-func damage(fall=false,incoming=0.0,cause="battle"):
+func damage(fall=false,incoming=0.0,cause="battle",amount=10):
 	if ended:return
 	if dash>0 and not fall:
 		if not perfect and dash>=0.045:
@@ -415,11 +416,14 @@ func damage(fall=false,incoming=0.0,cause="battle"):
 	arena.paths.unhurt=false
 	enemies.blood(self)
 	technique.stacks=0
-	hp=maxi(0,hp-(2 if not fall and emo.active==0 else 1))
+	if cause.begins_with("Madam"):amount=28
+	if cause=="Sacrifice":amount=20
+	if cause=="Volatile elite":amount=16
+	life.wound(self,amount*(2 if not fall and emo.active==0 else 1),not fall and cause!="hazard")
 	var revive=hp==0 and relics.PHOENIX in relics.owned and not relics.phoenix_used
 	if revive:
 		relics.phoenix_used=true
-		hp=mini(2,relics.max_hp())
+		hp=mini(25,relics.max_hp())
 		message("PHOENIX FEATHER")
 	if hp==0 and relics.MIRROR in relics.owned and not relics.mirror_used:
 		hp=1
@@ -494,6 +498,7 @@ func strike():
 		if cards.slots[0]>=0:slash.self_modulate=stage.weapon_color()*1.4
 	var swing_hits={}
 	var twin_hit={}
+	var credit={}
 	var connected=false
 	for m in mobs.duplicate():
 		if m not in mobs:continue
@@ -504,7 +509,7 @@ func strike():
 		if w==2:
 			knock=0
 			if combo==2 or combat.charged:
-				harm(m,1,0,false,false,true,{"attack":twin_hit})
+				harm(m,1,0,false,false,true,{"attack":twin_hit,"credit":credit})
 				if not m in mobs:continue
 		if w==4:
 			knock=face*55 if combo==2 or combat.charged else 0
@@ -513,7 +518,7 @@ func strike():
 			extra+=3
 			technique.flash(self,"ring",m.a.position,118)
 			message("WALL IMPACT")
-		harm(m,power+extra,knock,combo==2 or w==1 or combat.charged,critical,true,{"attack":swing_hits,"charged":combat.charged,"cleave":combat.counter and w==1})
+		harm(m,power+extra,knock,combo==2 or w==1 or combat.charged,critical,true,{"attack":swing_hits,"credit":credit,"charged":combat.charged,"cleave":combat.counter and w==1})
 	if connected and not ended and book.panel=="":technique.contact(self)
 	if sweep and mastery.branch==mastery.QUAKE and not ended:mastery.wave(self)
 
@@ -536,7 +541,14 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		if cards.slots[0]==7:push=0
 	var element=source.get("element",cards.slots[0] if melee else (cards.slots[slot] if slot>=0 else -1))
 	if melee or slot>=0:power=relics.direct(self,m,element,power,critical,slot)
+	var breach=melee and not dot and m.state==1 and m.get("cc_ready",0)<=time
+	if melee and not dot and power>0:
+		life.repay(self,source.get("credit",source.get("attack",{})),source.get("counter",combat.counter))
 	var guard_damage=2 if heavy else 1
+	if breach:
+		guard_damage+=1 if m.boss or m.mini else 2
+		technique.flash(self,"spark",m.a.position,76)
+		accent("break","impact",-14)
 	if source.get("charged",false) and bonds.on(self,bonds.TEMPER):guard_damage+=1
 	if melee and mastery.branch==mastery.SUNDER:guard_damage+=2
 	if source.get("cleave",false):guard_damage+=2
@@ -593,10 +605,12 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		combat.register_hit(contact_point,before-m.hp,false,m.hp<=0,face)
 		if m.hp<=0:defeat(m,source.get("poison_kill",false) or source.get("burn_kill",false),source)
 		return
-	if (not m.boss and not m.mini and m.get("cc","")=="" and m.get("cc_ready",0)<=time) or cracked:
+	var armored=m.state==1 and (m.elite or m.mini or m.boss)
+	var interrupt=not armored and not m.boss and not m.mini and m.get("cc","")=="" and m.get("cc_ready",0)<=time
+	if interrupt or (cracked and (not m.boss or m.state!=1) and (not m.mini or m.state!=1 or m.pattern in ["rush","axe","hook"])):
 		var stagger=m.wait if m.state==3 else 0.0
 		m.state=3
-		m.wait=maxf(stagger,(0.78 if m.boss else 0.35) if cracked else (0.23 if heavy else 0.12))
+		m.wait=maxf(stagger,0.25 if breach and not m.elite else (0.78 if m.boss else 0.35) if cracked else (0.23 if heavy else 0.12))
 	if not m.boss and (not m.mini or reaction_push) and m.get("cc","")!="pull":
 		m.a.position.x=clampf(m.a.position.x+push,25,WIDTH-25)
 	if cracked:
@@ -657,6 +671,7 @@ func defeat(m,allow_event=true,source={}):
 	if not m.boss:message("+%d XP    +%d COINS"%[20 if m.mini else 10,relics.income(5 if m.mini else 3)])
 
 func enter(id):
+	life.orange=0
 	if "metrics" in OS.get_cmdline_user_args() and not reactions.stats.is_empty():
 		print("ROOM ",zone," ",JSON.stringify(reactions.stats))
 	reset_timing()
@@ -847,7 +862,7 @@ func update_mobs(dt):
 						harm(target,4,0,true)
 						break
 		elif bolt[0].distance_to(hero.position-Vector2(0,28))<19:
-			damage(false,-bolt[1].x,"Reflected shot" if bolt.size()>3 else "Projectile")
+			damage(false,-bolt[1].x,"Reflected shot" if bolt.size()==4 else "Projectile",bolt[4] if bolt.size()>4 else (23 if book.node().kind=="boss" else 10))
 			bolts.erase(bolt)
 		elif bolt[2]<=0:bolts.erase(bolt)
 
@@ -996,7 +1011,7 @@ func _physics_process(dt):
 			if vfx.foes.enabled:vfx.foes.emit(vfx.foes.PICKUP,token,85)
 			else:fx(6,token,1,2.0)
 			book.purse+=2
-			hp=mini(relics.max_hp(),hp+1)
+			hp=mini(relics.max_hp(),hp+10)
 			tokens.erase(token)
 			if book.node().kind=="vault" and tokens.is_empty():
 				book.cleared=true

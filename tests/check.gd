@@ -36,7 +36,7 @@ func run():
 		m.a.position.x=1750
 	key(KEY_SHIFT)
 	game.damage()
-	assert(game.hp==6 and game.cards.energy==15 and game.perfect)
+	assert(game.hp==100 and game.cards.energy==15 and game.perfect)
 	for i in 18:await physics_frame
 	for i in 3:
 		key(KEY_J)

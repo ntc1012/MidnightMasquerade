@@ -42,7 +42,7 @@ func run():
 				assert(m.state==1)
 				m.guard=2
 				g.harm(m,1,0,true)
-				assert(m.state==3 and m.guard==0)
+				assert(m.guard==0 and m.state==(3 if m.pattern in ["rush","axe","hook"] else 1))
 		if zone in ["roofs","court"]:
 			var ally=g.mobs[0]
 			var helper=g.mobs[2 if zone=="roofs" else 1]

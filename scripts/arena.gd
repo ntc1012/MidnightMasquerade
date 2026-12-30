@@ -64,11 +64,12 @@ func inside(p):
 	return p.y>=237 and ((p.x>=area.position.x and p.x<=area.end.x) or (second.has_area() and p.x>=second.position.x and p.x<=second.end.x))
 
 func reflect(g,bolt,old):
-	if zone!="court" or mode=="broken" or bolt.size()>3:return
+	if zone!="court" or mode=="broken" or (bolt.size()>3 and bolt[3]!=null):return
 	var mid=area.get_center().x
 	if bolt[0].y<area.position.y or (old-mid)*(bolt[0].x-mid)>0:return
 	bolt[1].x*=-1
-	bolt.append(mode=="holy")
+	if bolt.size()==3:bolt.append(mode=="holy")
+	else:bolt[3]=mode=="holy"
 	g.play("swap",-18)
 
 func tick(g,dt):

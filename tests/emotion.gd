@@ -22,7 +22,7 @@ func run():
 		if i==0:
 			g.inv=0
 			g.damage()
-			assert(g.hp==4)
+			assert(g.hp==80)
 		if i==1:
 			g.hurt=0
 			g.queued=1

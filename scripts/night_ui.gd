@@ -7,7 +7,7 @@ const MIRROR=preload("res://art/mirror.png")
 const GOLD="ffd58a"
 const JADE="79f5d5"
 var REWARDS={"event":["Encounter","Choose once",2,"d6a3ff"],"vault":["Hidden vault","3 seals / Relic + 28 XP",0,"deabff"],"elite":["Elite patrol","Win a relic",4,"ff805f"],"treasure":["Treasure","Relic + 20 XP",0,GOLD],
-	"coin":["Coin cache","+9 coins",5,GOLD],"xp":["Insight","+8 XP",1,JADE],"hunt":["Hunt","Restore 1 HP",3,"ff8f90"],"shop":["Auntie Ba","Spend coins",0,GOLD],"boss":["Madam Market","Final encounter",4,"ff819b"]}
+	"coin":["Coin cache","+9 coins",5,GOLD],"xp":["Insight","+8 XP",1,JADE],"hunt":["Hunt","Restore 10 HP",3,"ff8f90"],"shop":["Auntie Ba","Spend coins",0,GOLD],"boss":["Madam Market","Final encounter",4,"ff819b"]}
 var g
 
 func text(x,y,s,size=11,c="fff0d5",width=-1,align=HORIZONTAL_ALIGNMENT_LEFT):
@@ -228,7 +228,7 @@ func pick():
 			elif g.arena.paths.door:center(0,281,640,"G    Enter the hidden stall",11,JADE)
 			var deal=b.pact()
 			if not deal.is_empty():
-				var hint="C   Pact   /   -1 max HP for "+a.ELEMENT[deal[1]]+" II in "+["Attack","Passive","Skill","Ultimate"][deal[0]]
+				var hint="C   Pact   /   -15 max HP for "+a.ELEMENT[deal[1]]+" II in "+["Attack","Passive","Skill","Ultimate"][deal[0]]
 				center(0,298,640,hint+("   [ON]" if b.wager else "   [OFF]"),11,"ff9191" if b.wager else GOLD)
 			center(0,320,640,"Press 1 to face Madam Market" if num==1 else "1 - 3   Choose     /     Tab   Preview route",12)
 
@@ -241,9 +241,9 @@ func shop():
 		var sold=i in b.bought
 		g.rect(191,y,393,51,"c9b18b" if sold else "f6dfb5")
 		Paper.text(b,204,y+20,str(i+1)+"     "+b.STOCK[i],13,Paper.RED)
-		Paper.text(b,232,y+39,"Restore 2 HP" if i==0 and g.ascent.rank>=4 else b.BENEFIT[i],11)
+		Paper.text(b,232,y+39,"Restore 20% HP" if i==0 and g.ascent.rank>=4 else b.BENEFIT[i],11)
 		Paper.text(b,501,y+28,"Sold" if sold else "%d coins"%g.relics.cost(b.COST[i]),12,Paper.TEAL)
-	if g.stall.hub.extra.get("offer",false) and g.stall.hub.tales.trades==0:Paper.text(b,54,297,"G   Gipsy   /   1 HP for 16 coins",11,Paper.RED)
+	if g.stall.hub.extra.get("offer",false) and g.stall.hub.tales.trades==0:Paper.text(b,54,297,"G   Gipsy   /   10 HP for 16 coins",11,Paper.RED)
 	Paper.text(b,54,274,"HP   %d / %d      ·      "%[g.hp,g.relics.max_hp()]+b.status,12)
 	Paper.keys(b,[["1 2 3","Buy"],["Enter","Next passage"]])
 
@@ -535,31 +535,10 @@ var changed_at=-1.0
 func vitals(b):
 	var hp=g.hp
 	var cap=g.relics.max_hp()
-	if hp!=last_hp:
-		previous_hp=hp if last_hp<0 else last_hp
-		changed_at=g.time
-		last_hp=hp
-	var elapsed=g.time-changed_at
-	var accent="ff7566" if hp<=1 else GOLD
+	var accent="ff7566" if hp*4<=cap else GOLD
 	g.rect(6,5,189,50,"110e21ed")
-	g.rect(6,5,2,50,accent)
-	g.rect(8,5,187,1,"795135")
-	g.rect(13,12,128,12,"070616")
-	var part=128.0/cap
-	for i in cap:
-		var x=13+roundi(i*part)
-		var width=roundi((i+1)*part)-roundi(i*part)-2
-		g.rect(x,13,width,10,"48273c")
-		if i<hp:
-			g.rect(x,13,width,10,"dd264f")
-			g.rect(x,13,width,2,"ff9b83")
-			g.rect(x,21,width,2,"921445")
-		if elapsed>=0 and elapsed<0.36 and i>=mini(hp,previous_hp) and i<maxi(hp,previous_hp):
-			var tex=Art.asset("heal" if hp>previous_hp else "hp")
-			if tex:
-				var frame=int(elapsed/0.36*(tex.get_height()/16))
-				g.hud.draw_texture_rect_region(tex,Rect2(x,13,width,10),Rect2(0,frame*16,64,16))
-	center(142,22,51,"%d/%d"%[hp,cap],11,accent)
+	g.life.bar(g,12,12,119,12)
+	center(131,22,63,"%d/%d"%[hp,cap],11,accent)
 	g.rect(13,28,174,3,"49405e")
 	g.rect(13,28,174.0*b.xp/b.threshold(),3,JADE)
 	text(13,46,"LV %d"%b.level,10,GOLD)

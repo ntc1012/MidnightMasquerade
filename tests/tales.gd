@@ -13,7 +13,7 @@ func run():
 	t.talk(g,KEY_1)
 	t.bargain(g)
 	t.bargain(g)
-	assert(g.hp==5 and g.book.purse==16)
+	assert(g.hp==90 and g.book.purse==16)
 	t.talk(g,KEY_D)
 	t.talk(g,KEY_1)
 	for i in 3:t.kill(g,{"elite":true})

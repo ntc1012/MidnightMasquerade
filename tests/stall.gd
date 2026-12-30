@@ -31,7 +31,7 @@ func run():
 	g=current_scene
 	s=g.stall
 	assert(s.runs==1 and s.has(0) and g.relics.ITEMS.size()==44 and g.relics.eligible(g.relics.TEA))
-	assert(g.relics.owned.is_empty() and g.hp==6)
+	assert(g.relics.owned.is_empty() and g.hp==100)
 	g.book.handle(KEY_1)
 	g.inv=0
 	g.relics.owned=[g.relics.TEA]

@@ -15,7 +15,7 @@ func run():
 		var p=a.area.get_center()
 		g.hero.position=Vector2(p.x,288)
 		g.inv=0
-		g.hp=6
+		g.hp=100
 		var m=g.mobs.front()
 		m.a.position=Vector2(p.x,256)
 		m.hp=40
@@ -23,7 +23,7 @@ func run():
 			"market","canal":
 				a.touch(g,0 if z=="market" else 2,p,1)
 				a.tick(g,0.1)
-				assert(g.hp==5 and m.hp==38)
+				assert(g.hp==90 and m.hp==38)
 				a.touch(g,7 if z=="market" else 1,p,1)
 				a.tick(g,1)
 				assert(not a.active and m.hp==38)
@@ -51,6 +51,6 @@ func run():
 	b.handle(KEY_C)
 	assert(b.wager and g.relics.debt==0)
 	b.handle(KEY_1)
-	assert(g.cards.evolved(0) and g.relics.max_hp()==5 and not b.wager)
+	assert(g.cards.evolved(0) and g.relics.max_hp()==85 and not b.wager)
 	print("PASS arena geometry, hazards, elemental overrides and optional pact")
 	quit()

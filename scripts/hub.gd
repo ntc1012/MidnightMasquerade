@@ -5,8 +5,8 @@ const LINES=["Supplies","Study","Hunting","Last stand"]
 const GIFTS=[
 	"Start with 8 coins","Start with 10 XP","Start with 25 energy","Start with a shield","One extra reroll",
 	"One extra ban","Shop visits give 4 coins","Events give 5 XP","Hunt rooms give 10 energy","Gain 1 skill damage",
-	"Elites pay 3 extra coins","Miniboss kills heal 1","Every fifth kill gives 5 XP","Every fourth kill gives 15 energy","Arena clear gives one reroll",
-	"Final boss: one shield","Final boss: 30 energy","Final boss: heal 1","Final boss: +2 skill damage","Final boss: +1 weapon damage"]
+	"Elites pay 3 extra coins","Miniboss kills heal 10","Every fifth kill gives 5 XP","Every fourth kill gives 15 energy","Arena clear gives one reroll",
+	"Final boss: one shield","Final boss: 30 energy","Final boss: heal 10","Final boss: +2 skill damage","Final boss: +1 weapon damage"]
 const STATIONS=["Auntie Ba","Moon forge","Training","Library","Depart"]
 var shards=0
 var unlocked=0

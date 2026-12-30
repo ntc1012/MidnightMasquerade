@@ -55,15 +55,16 @@ func run():
 	b.handle(KEY_ESCAPE)
 	assert(b.panel=="")
 	r.owned=[]
+	r.growth=0
 	r.offers=[r.BLOOD]
-	g.hp=6
-	assert(r.take(g,0) and g.hp==5 and r.max_hp()==5)
+	g.hp=100
+	assert(r.take(g,0) and g.hp==85 and r.max_hp()==85)
 	r.owned.append_array([r.GREED,r.GLASS,r.RING])
 	assert(r.weapon(g,true)==5)
 	b.purse=30
-	g.hp=4
+	g.hp=70
 	b.buy(0)
-	assert(g.hp==5 and b.purse==17 and r.income(3)==5)
+	assert(g.hp==85 and b.purse==17 and r.income(3)==5)
 	r.owned=[r.HOURGLASS,r.MIRROR,r.PEARL,r.FLASK]
 	g.skill_cd=4
 	g.dash=0.15
@@ -78,7 +79,7 @@ func run():
 	g.damage()
 	assert(g.hp==1 and r.mirror_used and g.inv>1.5)
 	for i in 5:r.kill(g)
-	assert(g.hp==2)
+	assert(g.hp==11)
 	r.owned=[r.LANTERN,r.LYRE,r.SPARK,r.CANDLE]
 	g.cards.energy=0
 	r.enter(g,"shop")

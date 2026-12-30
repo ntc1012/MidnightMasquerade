@@ -21,7 +21,7 @@ func run():
 	var ev=b.event
 	for id in 6:
 		b.node().event=id
-		g.hp=3
+		g.hp=80
 		b.purse=30
 		b.xp=0
 		b.level=1
@@ -34,11 +34,11 @@ func run():
 			g.hp=1
 			b.handle(KEY_1)
 			assert(ev.result=="" and g.hp==1)
-			g.hp=3
+			g.hp=80
 		b.handle(KEY_1)
 		assert(ev.result!="")
 		match id:
-			ev.ALTAR:assert(g.hp==2 and g.relics.RANK[g.relics.owned.back()]>=1)
+			ev.ALTAR:assert(g.hp==70 and g.relics.RANK[g.relics.owned.back()]>=1)
 			ev.SMITH:assert(b.purse==22 and b.bonus==1)
 			ev.DICE:assert(b.purse in [25,35])
 			ev.SHRINE:assert(g.cards.slots[0]!=2)

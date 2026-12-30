@@ -101,8 +101,8 @@ func kill(g,m):
 		g.stall.save()
 func bargain(g):
 	var h=g.stall.hub
-	if h.extra.get("offer",false) and g.hp>1 and trades==0:
-		g.hp-=1
+	if h.extra.get("offer",false) and g.hp>10 and trades==0:
+		g.hp-=10
 		g.book.purse+=16
 		trades=1
 		g.book.status="Gipsy   +16"
@@ -124,7 +124,7 @@ func draw(ui,g):
 	var hint=tr_line(h,"Qua ba đợt võ đài để cứu Linh.|Clear three arena waves to rescue Linh.")
 	if npc==0 and h.extra.has("cause"):
 		hint=tr_line(h,"Dì nhớ lần trước ở phòng %d|I remember room %d")%int(h.extra.room)+"   /   "+h.extra.weapon+"   /   "+h.extra.cause
-	if npc==1:hint=tr_line(h,"1   Hẹn ở shop   /   1 HP lấy 16 xu|1   Meet at shop   /   1 HP for 16 coins")+("   [ON]" if h.extra.get("offer",false) else "")
+	if npc==1:hint=tr_line(h,"1   Hẹn ở shop   /   10 HP lấy 16 xu|1   Meet at shop   /   10 HP for 16 coins")+("   [ON]" if h.extra.get("offer",false) else "")
 	if npc==2:hint=tr_line(h,"1   Săn tinh nhuệ   /   4 mảnh trăng|1   Elite hunt   /   4 shards")+("   %d/2"%int(h.extra.tally) if h.extra.get("hunt",false) else "")
 	if npc==3:hint=tr_line(h,"Cảm ơn vì đã cứu em.|Thank you for saving me.")
 	ui.center(0,257,640,hint,12,ui.JADE)

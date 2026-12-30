@@ -69,9 +69,9 @@ func run():
 	assert(r.stats.fires[r.PHOENIX]==1)
 	g.hero.position.x=130
 	advance(g,30)
-	assert(g.hp==2 and not r.fields.active.is_empty())
+	assert(g.hp==11 and not r.fields.active.is_empty())
 	advance(g,160)
-	assert(g.hp==2 and r.fields.active.is_empty())
+	assert(g.hp==11 and r.fields.active.is_empty())
 	assert(r.twilight.heal(g,r.PHOENIX) and not r.twilight.heal(g,r.PHOENIX))
 	assert(r.twilight.heal(g,r.BLESSED) and not r.twilight.heal(g,r.ECLIPSE))
 	m=room(g,r.DEATHFROST)
@@ -144,7 +144,7 @@ func run():
 	assert(m.hp==98)
 	g.time+=6
 	r.twilight.sync(g)
-	assert(g.hp==3 and r.twilight.light and r.twilight.wards.size()==1)
+	assert(g.hp==12 and r.twilight.light and r.twilight.wards.size()==1)
 	g.harm(m,1,0,false,false,true)
 	assert(m.hp==97)
 	g.time+=6
@@ -173,14 +173,14 @@ func run():
 	g.cards.energy=0
 	r.poison(g,m,false,3)
 	g.harm(m,1,0,false,false,false,{"slot":0})
-	assert(g.cards.energy==15 and g.hp==2 and m.venom==0)
+	assert(g.cards.energy==15 and g.hp==11 and m.venom==0)
 	m=room(g,r.BLESSED)
 	g.hp=1
 	g.hero.position.x=130
 	trigger(g,m,r.BLESSED)
 	before=m.hp
 	advance(g,181)
-	assert(g.hp==2 and m.hp==before-4)
+	assert(g.hp==11 and m.hp==before-4)
 	r.reset()
 	assert(r.twilight.healed==0 and r.twilight.shades.is_empty())
 	print("PASS poison summon, abyss budget, alchemy and four tide pulses")

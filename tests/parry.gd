@@ -57,7 +57,7 @@ func run():
 		var hp=g.hp
 		press(g,KEY_F)
 		g.damage(false,incoming)
-		assert(g.hp==hp-1 and c.reply==0)
+		assert(g.hp==hp-10 and c.reply==0)
 	var target=room(g,0)
 	target.dir=-1
 	target.pattern="jab"

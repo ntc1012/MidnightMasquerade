@@ -18,18 +18,18 @@ const NOTES=[
 	["Apply both marks to one foe.","Pull enemies in, then launch them.","Strike after landing for extra damage."],
 	["Apply both marks to one foe.","A swamp slows enemies for 4s.","Add poison each second they stay."],
 	["Apply both marks to one foe.","Replace burn with 3s of black flame.","Damage scales with the target’s max HP."],
-	["Kill a burning enemy.","Step into the bloom within 3s for 1 HP.","Restore up to 2 HP per room this way."],
+	["Kill a burning enemy.","Step into the bloom within 3s for 10 HP.","Restore up to 20 HP per room this way."],
 	["Hit a shadowed, chilled foe at 15% HP.","Execute a weakened enemy.","Mini-bosses take +3. Bosses resist."],
 	["Let an ice ward absorb a hit.","Freeze nearby foes and deal 2 damage.","Regenerates if room charges remain."],
 	["Apply both marks to one foe.","Strike again within 3s to summon an echo.","It repeats half the hit after 0.2s."],
 	["Land five direct hits.","Smite the strongest foe for 5 damage.","Strip 2 guard. Mini-bosses come first."],
 	["Finish a dash with both elements.","A shade attacks the nearest foe once.","It deals half a combo hit."],
 	["Use your third jump, then land.","Gain an extra jump at 80% strength.","Landing releases a 3 damage wave."],
-	["Keep both elements for a phase change.","Dark adds 1 damage to weapon hits.","Light grants a ward and restores 1 HP."],
+	["Keep both elements for a phase change.","Dark adds 1 damage to weapon hits.","Light grants a ward and restores 10 HP."],
 	["Let direct poison deal the killing blow.","Raise a fallen enemy for 6s.","Up to two shades fight beside you."],
 	["Apply both marks to one foe.","Pull foes in and store damage for 1.5s.","Return half, up to 6 per foe or 3 on bosses."],
-	["Combine holy light with poison stacks.","Spend poison for up to 15 energy.","Three stacks also heal 1 HP outside bosses."],
-	["Apply both marks to one foe.","Step inside once to regain 1 HP.","The tide hits every 0.75s for 3s."]
+	["Combine holy light with poison stacks.","Spend poison for up to 15 energy.","Three stacks also heal 10 HP outside bosses."],
+	["Apply both marks to one foe.","Step inside once to regain 10 HP.","The tide hits every 0.75s for 3s."]
 ]
 var path=""
 var known=[]

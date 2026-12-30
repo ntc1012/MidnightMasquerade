@@ -5,7 +5,7 @@ const REACH=[83,111,62,440,54]
 const ATK=[[1,1,3],[3,3,5],[1,1,2],[2,2,4],[1,2,3]]
 const NAMES=["Short Sword","Greatsword","Twin Blades","Longbow","Iron Fists"]
 const STOCK=["Hot noodles","Honing stone","Star ink"]
-const BENEFIT=["Restore 3 HP","+1 weapon damage","+3 skill damage"]
+const BENEFIT=["Restore 30% HP","+1 weapon damage","+3 skill damage"]
 const COST=[10,18,14]
 var g
 var event=preload("res://scripts/night_event.gd").new()
@@ -39,7 +39,7 @@ var wager=false
 var passage=preload("res://scripts/passages.gd").new()
 
 func pact():
-	if g.relics.max_hp()<=1 or depth<1 or depth>=7 or g.relics.debt>=2:return []
+	if g.relics.max_hp()<=15 or depth<1 or depth>=7 or g.relics.debt>=2:return []
 	var slots=g.cards.slots
 	for i in 4:
 		if slots[i]>=0 and not g.cards.evolved(i):
@@ -71,6 +71,9 @@ func gain(amount):
 	while xp>=threshold():
 		xp-=threshold()
 		level+=1
+		var old_cap=g.relics.max_hp()
+		g.relics.growth=mini(100,g.relics.growth+12)
+		if g.hp>0:g.hp+=g.relics.max_hp()-old_cap
 		pending+=1
 	if pending>0 and panel!="level":offer()
 
@@ -104,7 +107,7 @@ func defeat(m):
 	match node().reward:
 		"coin":purse+=9
 		"xp":gain(8)
-		"hunt":g.hp=mini(g.relics.max_hp(),g.hp+1)
+		"hunt":g.hp=mini(g.relics.max_hp(),g.hp+10)
 	var prize=node().kind=="mimic" or (node().kind=="curse" and passage.trial)
 	if prize:
 		passage.trial=false
@@ -148,7 +151,7 @@ func buy(i):
 		purse-=g.relics.cost(COST[i])
 		bought.append(i)
 		match i:
-			0:g.hp=mini(g.relics.max_hp(),g.hp+3-int(g.ascent.rank>=4))
+			0:g.hp=mini(g.relics.max_hp(),g.hp+g.life.meal(g))
 			1:bonus+=1
 			2:magic+=3
 		status="Purchased "+STOCK[i]

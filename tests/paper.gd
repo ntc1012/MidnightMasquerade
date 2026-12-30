@@ -22,7 +22,7 @@ func run():
 	b.handle(KEY_1)
 	b.handle(KEY_2)
 	b.handle(KEY_3)
-	assert(b.purse==0 and g.hp==4 and b.bonus==1 and b.magic==3)
+	assert(b.purse==0 and g.hp==31 and b.bonus==1 and b.magic==3)
 	b.handle(KEY_ENTER)
 	assert(b.panel=="route" and b.exits().size()==2)
 	b.handle(KEY_1)

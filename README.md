@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.28.0 | Night palette
+# Midnight Masquerade v0.28.1 | Rally and Breach
+
+Start at 100 HP and gain 12 per level up to 200. Reclaim up to 60% of the last hit with direct weapon hits for two seconds plus one second of fade. One payout per attack, full recovery of orange health on a counter. Interrupt windups or break armor. Falls and paid trades cannot fund Rally.
+
+## Midnight Masquerade v0.28.0 | Night palette
 
 Cooler backdrop grading, Sven sword and shield with three combo clips, four Elementals and a transforming Dark Fairy for Madam. Optional sprites use the local importer. Older silhouettes remain available for missing packs.
 

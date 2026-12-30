@@ -17,14 +17,14 @@ var fraction=0.0
 var sun_ready=true
 var freeze_ready=0.0
 var ITEMS=[
-	[16,"Blood Contract","+1 weapon damage","Lose 1 maximum HP"],
+	[16,"Blood Contract","+1 weapon damage","Lose 15 maximum HP"],
 	[175,"Broken Hourglass","Cut K cooldown by 2s","On a perfect dodge"],
 	[206,"Twin Core","25% to echo 40% damage","Reaction hits only"],
 	[133,"Glass Crown","+1 weapon damage","While at full HP"],
 	[199,"Greedy Coin","+2 coins per kill","Shop prices rise by 25%"],
 	[130,"Swift Boots","20% faster movement","While running"],
 	[164,"Iron Mallet","Strip 1 extra guard","Heavy weapon hits"],
-	[281,"Wolf Claw","+2 weapon damage","While at 2 HP or less"],
+	[281,"Wolf Claw","+2 weapon damage","At or below 25% HP"],
 	[282,"Sky Feather","+1 weapon damage","While airborne"],
 	[168,"Hunter Lens","+1 weapon damage","Against elites and bosses"],
 	[132,"Ring of Ruin","+3 damage","Fully charged strikes"],
@@ -33,7 +33,7 @@ var ITEMS=[
 	[179,"Silver Lyre","Gain 12 energy","Whenever a reaction fires"],
 	[288,"Ember Orb","Gain 10 energy","On each kill"],
 	[218,"Star Scroll","+2 damage","Active skill K"],
-	[144,"Crimson Flask","Restore 1 HP","After every 5 kills"],
+	[144,"Crimson Flask","Restore 10 HP","After every 5 kills"],
 	[135,"Prayer Beads","Stay invincible 0.5s longer","After taking damage"],
 	[177,"Moon Mirror","Survive a lethal hit at 1 HP","Once per run"],
 	[171,"Last Candle","Refund 20 energy","After casting ultimate U"],
@@ -41,7 +41,7 @@ var ITEMS=[
 	[136,"Phoenix Feather","Revive and burst for 8","Once per night"],
 	[8,"Thunder Heart","Chain 4 shock damage","Parry / up to 3 foes"],
 	[4,"Frozen Crown","35% chance to freeze","Critical hit / 2.5s lock"],
-	[219,"Blood Pact","+40% direct damage","Lose 2 maximum HP"],
+	[219,"Blood Pact","+40% direct damage","Lose 30 maximum HP"],
 	[346,"Twin Eclipse","+3 dark phase damage","With Shadow and Holy"],
 	[66,"Hot Coal","+1 Ember damage","Direct hits"],
 	[347,"Ice Chisel","+3 vs frozen targets","Before shatter"],
@@ -60,7 +60,7 @@ var ITEMS=[
 	[178,"Echo Chime","K repeats at half power","After 0.36 seconds"],
 	[176,"Dawn Clock","U resets K and dash","All elements"],
 	[180,"Dark Horizon","K hits the entire room","K cooldown +2s"],
-	[182,"Blood Wick","U costs 70 energy","Lose 1 maximum HP"]
+	[182,"Blood Wick","U costs 70 energy","Lose 15 maximum HP"]
 ]
 var owned=[]
 var offers=[]
@@ -75,12 +75,13 @@ var echoes=[]
 var debt=0
 func ult_cost():return 70 if WICK in owned else 100
 func skill_time():return 4.0+int(INK in owned)+2*int(HORIZON in owned)
-func max_hp():return maxi(1,6-int(WICK in owned)-int(BLOOD in owned)-debt-2*int(PACT in owned))
+var growth=0
+func max_hp():return clampi(100+growth-15*(int(WICK in owned)+int(BLOOD in owned)+debt+2*int(PACT in owned)),15,200)
 func cost(price):return ceili(price*(1.25 if GREED in owned else 1.0)*(0.8 if PURSE in owned else 1.0))
 func income(base):return base+2*int(GREED in owned)+int(BELL in owned)-2*int(TAX in owned)
 
 func eligible(id):
-	return id not in owned and (id!=TEA or tea_open) and (id not in [PACT,BLOOD,WICK] or max_hp()>(2 if id==PACT else 1))
+	return id not in owned and (id!=TEA or tea_open) and (id not in [PACT,BLOOD,WICK] or max_hp()>=(45 if id==PACT else 30))
 
 func roll(minimum=0):
 	offers.clear()
@@ -111,7 +112,7 @@ func enter(g,kind):
 
 func weapon(g,charged):
 	var extra=2*int(TAX in owned)+int(BLOOD in owned)+int(GLASS in owned and g.hp==max_hp())
-	if FANG in owned and g.hp<=2:extra+=2
+	if FANG in owned and g.hp*4<=max_hp():extra+=2
 	if FEATHER in owned and not g.hero.is_on_floor():extra+=1
 	if RING in owned and charged:extra+=3
 	if HORN in owned and g.time<horn_end:extra+=2
@@ -122,7 +123,7 @@ func kill(g):
 	if FLASK in owned:
 		kills+=1
 		if kills%(4 if g.bonds.on(g,g.bonds.HARVEST) else 5)==0 and g.hp<max_hp():
-			g.hp+=1
+			g.hp=mini(max_hp(),g.hp+10)
 			g.effect("healing-wave",g.hero.position,1,2)
 
 func echo(g,m,damage):

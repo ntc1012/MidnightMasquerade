@@ -23,7 +23,7 @@ func heal(g,id):
 		if blooms>=2:return false
 		blooms+=1
 	healed+=1
-	g.hp+=1
+	g.hp=mini(g.relics.max_hp(),g.hp+10)
 	g.effect("healing-wave",center(g),1,2)
 	return true
 

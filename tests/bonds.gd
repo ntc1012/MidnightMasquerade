@@ -29,7 +29,7 @@ func run():
 	g.enter("market")
 	assert(g.cards.energy==40)
 	for i in 4:r.kill(g)
-	assert(g.hp==4 and g.cards.energy==100)
+	assert(g.hp==13 and g.cards.energy==100)
 	var m=g.mobs[0]
 	m.guard=1
 	m.hp=100

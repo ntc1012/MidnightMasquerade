@@ -5,8 +5,8 @@ const ROOMS={
 	"curse":["Cursed chest","Rare relic trial",0,"da86ff","1   Defeat five without taking damage for a rare relic","2   Leave with 8 coins","treasure"],
 	"arena":["Ring of fire","Three waves",0,"ff8969","1   Fight three waves for 20 coins","","elite"],
 	"mimic":["Strange chest","A suspicious lock",0,"bdd483","E   Open the chest","","treasure"],
-	"altar":["Blood shrine","Trade life for power",0,"ff627a","1   Pay 2 HP for +2 weapon damage","2   Pay 1 HP for +4 skill damage","event"],
-	"rest":["Sanctuary","Recover or cleanse",0,"6fffd4","1   Recover 3 HP","2   Clear all pact debt and the chest curse","rest"]}
+	"altar":["Blood shrine","Trade life for power",0,"ff627a","1   Pay 20 HP for +2 weapon damage","2   Pay 10 HP for +4 skill damage","event"],
+	"rest":["Sanctuary","Recover or cleanse",0,"6fffd4","1   Recover 30% HP","2   Clear all pact debt and the chest curse","rest"]}
 var wave=0
 var cursed=false
 var trial=false
@@ -28,13 +28,13 @@ func choose(b,k):
 			if first:b.bonus+=2
 			else:speed=0.8
 		"altar":
-			var price=2 if first else 1
+			var price=20 if first else 10
 			if g.hp<=price:return
 			g.hp-=price
 			if first:b.bonus+=2
 			else:b.magic+=4
 		"rest":
-			if first:g.hp=mini(g.relics.max_hp(),g.hp+3-int(g.ascent.rank>=4))
+			if first:g.hp=mini(g.relics.max_hp(),g.hp+g.life.meal(g)-int(g.ascent.rank>=4))
 			else:
 				g.relics.debt=0
 				cursed=false
@@ -81,7 +81,7 @@ func draw(ui,g):
 	var tex=Art.asset("chest_idle" if kind=="mimic" else "node_"+row[6])
 	if tex:g.hud.draw_texture_rect_region(tex,Rect2(276,100,88,88),Rect2(0,0,tex.get_height(),tex.get_height()))
 	else:ui.reward_mark(kind,Vector2(320,144),32)
-	ui.center(0,216,640,"1   Recover 2 HP" if kind=="rest" and g.ascent.rank>=4 else row[4],14,row[3])
+	ui.center(0,216,640,"1   Recover 20% HP" if kind=="rest" and g.ascent.rank>=4 else row[4],14,row[3])
 	ui.center(0,250,640,row[5],14)
 	if kind in ["altar","rest","smith"]:ui.center(0,313,640,"Enter   /   Pass")
 	if kind=="curse":ui.center(0,313,640,"Taking a hit leaves a curse (-1 weapon damage). Full bag pays 25 coins.")

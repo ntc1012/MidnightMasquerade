@@ -5,13 +5,13 @@ const SLOT=["Attack","Passive","Skill  K","Ultimate  U"]
 const EFFECT=[
 	["+1 damage and burn","Slow on contact","Every third hit arcs","Push foes back","+2 vs low HP","Break adds 12 energy","Add 1 poison stack","Pull enemies closer"],
 	["Heal 1 every 4 kills","Dash recovers faster","Move 18% faster","Jump speed +12%","Longer hurt immunity","Block first hit per room","Dodge poisons foes","Kills refund 1s on K"],
-	["Blast nearby foes","Freeze nearby foes","Lightning at range","Push and clear shots","Drain 1 HP on hit","Smite and gain guard","Poison nearby foes","Pull foes into range"],
-	["Inferno across room","Blizzard and shield","Thunder across room","Vortex clears shots","Execute wounded foes","Smite and heal 2 HP","Poison the room","Tidal wave resets K"]]
+	["Blast nearby foes","Freeze nearby foes","Lightning at range","Push and clear shots","Drain 10 HP on hit","Smite and gain guard","Poison nearby foes","Pull foes into range"],
+	["Inferno across room","Blizzard and shield","Thunder across room","Vortex clears shots","Execute wounded foes","Smite and heal 20 HP","Poison the room","Tidal wave resets K"]]
 const EVOLVED=[
 	["+2 damage per hit","Freeze every third hit","Arc every second hit","Push and slow","+4 vs low HP","Break adds 24 energy","Add 2 poison stacks","Pull and slow"],
 	["Heal 1 every 3 kills","Dash cooldown -45%","Move 30% faster","Jump speed +22%","2s immunity after hit","Block two hits per room","Dodge adds 2 stacks","Kills refund 2s on K"],
-	["Wider blast, +3 damage","Freeze for 0.75s","Room-wide lightning","Clear shots, refill jumps","Drain up to 2 HP","Gain two guard charges","2 stacks and slow","Pull and slow"],
-	["Inferno +6 damage","3 seconds of immunity","Thunder +6 damage","Vortex and slow","Stronger execution","Heal 3 HP and guard","Four poison stacks","Reset K and heal 2 HP"]]
+	["Wider blast, +3 damage","Freeze for 0.75s","Room-wide lightning","Clear shots, refill jumps","Drain up to 20 HP","Gain two guard charges","2 stacks and slow","Pull and slow"],
+	["Inferno +6 damage","3 seconds of immunity","Thunder +6 damage","Vortex and slow","Stronger execution","Heal 30 HP and guard","Four poison stacks","Reset K and heal 20 HP"]]
 const DIR="res://art/local_trial/skills/"
 const ICONS=[[18,19,27,9,14,39,8,45],[16,22,30,10,20,36,12,49],[3,23,34,24,15,6,11,46],[5,47,28,25,13,53,35,48]]
 const CLIPS=[
@@ -116,7 +116,7 @@ func passive_kill(g):
 	if slots[1]==0:
 		feast+=1
 		if feast%(3 if evolved(1) else 4)==0 and g.hp<g.relics.max_hp():
-			g.hp+=1
+			g.hp=mini(g.relics.max_hp(),g.hp+10)
 			if not g.vfx.magic.passive(g,0,g.hero.position-Vector2(0,26)):g.effect(CLIPS[1][0],g.hero.position,1.3,1.7)
 	if slots[1]==7 and g.skill_cd>0:
 		g.skill_cd=maxf(0,g.skill_cd-(2 if evolved(1) else 1))
@@ -213,13 +213,13 @@ func cast(g,ultimate):
 				g.air=2
 				wind_jump=true
 		5:
-			if ultimate:g.hp=mini(g.relics.max_hp(),g.hp+(3 if boosted else 2))
+			if ultimate:g.hp=mini(g.relics.max_hp(),g.hp+(30 if boosted else 20))
 			if not ultimate or boosted:shields=maxi(shields,2 if boosted and not ultimate else 1)
 			g.reactions.twilight.sync(g)
 		7:
 			if ultimate:
 				g.skill_cd=0
-				if boosted:g.hp=mini(g.relics.max_hp(),g.hp+2)
+				if boosted:g.hp=mini(g.relics.max_hp(),g.hp+20)
 	var drained=false
 	for m in g.mobs.duplicate():
 		if m not in g.mobs or m.a.position.distance_to(g.hero.position)>reach:continue
@@ -234,7 +234,7 @@ func cast(g,ultimate):
 			4:
 				if ultimate and m.hp*2<=m.maxhp:power+=12 if boosted else 6
 				if not ultimate and not drained:
-					g.hp=mini(g.relics.max_hp(),g.hp+(2 if boosted else 1))
+					g.hp=mini(g.relics.max_hp(),g.hp+(20 if boosted else 10))
 					drained=true
 			6:
 				if boosted and not ultimate:m.slow_until=g.time+2.0

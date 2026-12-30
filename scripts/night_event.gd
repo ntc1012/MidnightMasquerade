@@ -37,7 +37,7 @@ func open(g):
 			for i in mini(3,pool.size()):
 				var item=pool.pop_at(rng.randi_range(0,pool.size()-1))
 				var desc=r.ITEMS[item]
-				entries.append([desc[1],desc[2]+" / "+desc[3],"1 HP" if id==ALTAR else "8 coins",item])
+				entries.append([desc[1],desc[2]+" / "+desc[3],"10 HP" if id==ALTAR else "8 coins",item])
 		SMITH:entries=[["Hone","+1 weapon damage","8 coins"],["Engrave","+3 skill and ultimate damage","10 coins"]]
 		DICE:
 			for stake in [5,10,15]:entries.append(["Stake "+str(stake),"50%% to win %d or lose %d coins"%[stake,stake],str(stake)+" coins",stake])
@@ -47,7 +47,7 @@ func open(g):
 				if old<0:continue
 				var el=(old+rng.randi_range(1,7))%8
 				entries.append([g.cards.SLOT[slot],g.cards.ELEMENT[old]+"  >  "+g.cards.ELEMENT[el]+(" II" if el in g.cards.slots else ""),"Swap",[slot,el]])
-		REST:entries=[["Hot soup","Recover up to 3 HP","Free"],["Training","+1 weapon damage","Free"]]
+		REST:entries=[["Hot soup","Recover %d HP"%g.life.meal(g),"Free"],["Training","+1 weapon damage","Free"]]
 	if entries.is_empty():error="No eligible trades. Continue to the next passage."
 
 func handle(g,key):
@@ -70,7 +70,7 @@ func handle(g,key):
 	if b.purse<cost:
 		error="Not enough coins."
 		return
-	if id==ALTAR and g.hp<=1:
+	if id==ALTAR and g.hp<=10:
 		error="Keep your last HP."
 		return
 	if id in [ALTAR,DEALER] and r.owned.size()>=r.LIMIT:
@@ -81,7 +81,7 @@ func handle(g,key):
 	match id:
 		ALTAR,DEALER:
 			r.offers=[entry[3]]
-			if id==ALTAR:g.hp-=1
+			if id==ALTAR:g.hp-=10
 			r.take(g,0)
 		SMITH:
 			if i==0:b.bonus+=1
@@ -95,7 +95,7 @@ func handle(g,key):
 			g.reactions.twilight.sync(g)
 			result=entry[1]
 		REST:
-			if i==0:g.hp=mini(g.hp+3,r.max_hp())
+			if i==0:g.hp=mini(g.hp+g.life.meal(g),r.max_hp())
 			else:b.bonus+=1
 	b.purse-=cost
 	g.play("swap")

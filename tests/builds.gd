@@ -24,7 +24,7 @@ func run():
 	assert(g.cards.shields==2 and g.cards.energy==20 and g.cards.reserve==0)
 	g.cards.slots=[-1,-1,0,1]
 	r.owned=[r.HORIZON,r.WICK,r.REWIND,r.CHIME]
-	assert(r.max_hp()==5 and r.ult_cost()==70)
+	assert(r.max_hp()==97 and r.ult_cost()==70)
 	var m=g.mobs.front()
 	m.hp=100
 	m.a.position.x=700
