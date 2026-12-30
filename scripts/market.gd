@@ -1140,7 +1140,7 @@ func _draw():
 		if m.get("venom",0)>0:world_text(m.a.position+Vector2(20,-48),"• %d"%m.venom,11,Color("bbff67"))
 		var at=m.a.position
 		if m.boss:continue
-		if m.hp<m.maxhp or m.state==1:
+		if m.hp<m.maxhp:
 			draw_rect(Rect2(at.x-14,at.y-53,28,3),Color("1b1026"))
 			draw_rect(Rect2(at.x-14,at.y-53,28.0*m.hp/m.maxhp,2),Color("ff595b"))
 

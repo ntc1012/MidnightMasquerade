@@ -402,33 +402,24 @@ func overlay(game):
 	if paths.trial=="flawless":center(194,51,240,"UNHURT   +12" if paths.unhurt else "BONUS LOST",11,GOLD)
 	for i in g.relics.owned.size():
 		var id=g.relics.owned[i]
-		var x=12+i*24
-		g.rect(x,84,22,22,"160e24dc")
-		g.relics.icon(g.hud,id,Vector2(x+11,95),20)
-		if id==g.relics.MIRROR and g.relics.mirror_used:g.rect(x,84,22,22,"160e24ae")
+		var x=144+i*23
+		g.rect(x,295,22,22,"160e24dc")
+		g.relics.icon(g.hud,id,Vector2(x+11,306),20)
+		if id==g.relics.MIRROR and g.relics.mirror_used:g.rect(x,295,22,22,"160e24ae")
 	var shields=a.shields+g.reactions.twilight.wards.size()
-	if shields>0:text(154,46,"+"+str(shields),10,GOLD)
-	g.rect(435,5,199,21,"120e20ed")
-	text(444,21,"%02d / 12    "%(b.depth+1)+g.Routes.ZONES[g.zone].title.to_upper(),11,GOLD)
-	g.rect(435,26,199,39,"120e20ed")
-	g.rect(435,5,199,1,"795135")
-	g.rect(632,5,2,60,GOLD)
-	for i in 12:g.rect(443+i*15,24,13,2,GOLD if i==b.depth else (JADE if i<b.depth else "483951"))
+	if shields>0:g.rect(12,326,mini(181,shields*32),3,"60e8ff")
+	radar(b)
 	for slot in 4:
 		var el=a.slots[slot]
-		var x=[455,487,520,579][slot]
-		icon(Vector2(x,43),slot,el,24)
-		if el<0:center(x-12,47,24,["AT","PS","–","–"][slot],9,"a699bd")
-		if a.evolved(slot):
-			g.rect(x+3,28,11,11,GOLD)
-			center(x+3,37,11,"II",9,"211533")
-		if slot<2:continue
-		var ready=g.skill_cd<=0 if slot==2 else a.energy>=g.relics.ult_cost()
-		var value="%.1f"%g.skill_cd if slot==2 else str(a.energy)
-		text(x+17,41,"K" if slot==2 else "U",10,GOLD)
-		if el>=0:
-			text(x+17,54,"OK" if ready else value,9,JADE if ready else "fff0d5")
-			g.rect(x-12,59,24*clampf(1-g.skill_cd/g.relics.skill_time() if slot==2 else float(a.energy)/g.relics.ult_cost(),0,1),2,a.COLORS[el])
+		var x=25+slot*31
+		icon(Vector2(x,306),slot,el,26)
+		if el<0:center(x-13,310,26,["AT","PS","K","U"][slot],10,"b89bcc")
+		if a.evolved(slot):center(x+4,299,14,"II",9,GOLD)
+		if slot<2 or el<0:continue
+		var charge=clampf(1-g.skill_cd/g.relics.skill_time() if slot==2 else float(a.energy)/g.relics.ult_cost(),0,1)
+		g.rect(x-13,293,26,26*(1-charge),"090519b0")
+		g.rect(x-13,319,26*charge,2,a.COLORS[el])
+		center(x-14,313,28,("K" if slot==2 else "U") if charge==1 else ("%.1f"%g.skill_cd if slot==2 else str(a.energy)),10)
 	var r=g.reactions
 	if r.discovery>=0 and g.time<r.discovery_until:
 		var id=r.discovery
@@ -445,21 +436,6 @@ func overlay(game):
 		g.rect(x,y,3,20,a.COLORS[burst.inner])
 		g.rect(x+117,y,3,20,a.COLORS[burst.outer])
 		center(x,y+14,120,r.NAMES[burst.id].to_upper(),11,a.COLORS[burst.outer])
-	var links=r.links(a.slots)
-	for index in links.size():
-		var id=links[index]
-		var x=441+index%3*65
-		var y=67+int(index/3)*17
-		var left=maxf(r.global_ready,r.ready[id])-g.time
-		g.rect(x,y,61,16,"120e20ed")
-		if g.report.fires[id]>=3:g.rect(x,y,61,1,GOLD)
-		for j in 2:g.rect(x+4+j*8,y+5,6,6,a.COLORS[r.PAIRS[id][j]])
-		var trigger={r.STEP:"DASH",r.NERVE:"TICK",r.MIASMA:"KILL",r.PLAGUE:"DOT",r.PHOENIX:"KILL",
-			r.GALE:"DASH",r.SKY:"JUMP",r.AEGIS:"WARD",r.JUDGMENT:"%d/5"%mini(5,r.twilight.hits),
-			r.DEATHFROST:"15%",r.ECLIPSE:"SUN" if r.twilight.light else "DARK"}.get(id,"LINK")
-		if id in [r.AEGIS,r.SKY]:left=r.ready[id]-g.time
-		if id==r.ECLIPSE:left=0
-		center(x+20,y+12,40,"%.1fs"%left if left>0 else trigger,9,GOLD if left>0 else JADE)
 	var leader=g.mobs.filter(func(m):return m.has("champion"))
 	if not leader.is_empty():
 		var chief=leader.front()
@@ -496,11 +472,9 @@ func overlay(game):
 	elif g.combat.cooldown>0:
 		g.rect(290,319,60,3,"302d43")
 		g.rect(290,319,60*(1-g.combat.cooldown/g.combat.COOLDOWN),3,JADE)
-	g.rect(0,326,640,34,"0d0a19ef")
-	g.rect(0,326,640,1,"68442e")
-	var jumps=3 if r.unlocked(g,r.SKY) and not g.layout.get("no_extra_jump",false) else 2
-	center(0,339,640,"AD  Move    Space  Jump ×%d    Shift  Dodge    F  Parry    J  Combo    L  Charge    S+J  Slam    K  Skill    U  Ult"%jumps,10)
-	center(0,353,640,(g.mastery.chosen() if g.mastery.branch>=0 else b.NAMES[g.gear])+"      /      Tab   Map    B   Relics    I   Journal    T   Foes    M   Audio    R   Retry    N   New",10,JADE)
+	if b.depth==0 and g.stall.runs<2 and g.time<7:
+		center(240,332,260,"A D   Move     Space   Jump     Shift   Dash",10)
+		center(240,348,260,"J   Attack     F   Parry     L   Charge     Tab   Map",10,JADE)
 	if e.banner>0 and e.active>=0:
 		var i=e.active
 		if e.full:
@@ -528,21 +502,27 @@ func overlay(game):
 		center(0,173,640,"%d foes    /    Level %d    /    %d coins"%[g.kills,b.level,b.purse],18,GOLD)
 		center(0,223,640,"R   Replay this seed       N   New night",13,JADE)
 
-var last_hp=-1
-var previous_hp=0
-var changed_at=-1.0
+func radar(b):
+	g.rect(512,297,120,56,"110e21de")
+	center(512,310,120,"%02d / 12   %s"%[b.depth+1,g.Routes.ZONES[g.zone].title],10,GOLD)
+	var scale_x=108.0/g.WIDTH
+	if not b.history.is_empty():
+		for ledge in g.layout.ledges:
+			g.rect(518+ledge[0]*32*scale_x,314+ledge[1]*2,ledge[2]*32*scale_x,1,"918aa6")
+		g.rect(518,332,108,1,"918aa6")
+		for foe in g.mobs:g.hud.draw_circle(Vector2(518+foe.a.position.x*scale_x,314+foe.a.position.y/16),2,Color("ff6e74"))
+		g.hud.draw_circle(Vector2(518+g.hero.position.x*scale_x,314+g.hero.position.y/16),2.5,Color(JADE))
+	center(512,348,120,"%d coins   /   %d shards"%[b.purse,g.stall.hub.shards],10,GOLD)
 
 func vitals(b):
 	var hp=g.hp
 	var cap=g.relics.max_hp()
 	var accent="ff7566" if hp*4<=cap else GOLD
-	g.rect(6,5,189,50,"110e21ed")
-	g.life.bar(g,12,12,119,12)
-	center(131,22,63,"%d/%d"%[hp,cap],11,accent)
-	g.rect(13,28,174,3,"49405e")
-	g.rect(13,28,174.0*b.xp/b.threshold(),3,JADE)
-	text(13,46,"LV %d"%b.level,10,GOLD)
-	text(51,46,"%d/%d XP"%[b.xp,b.threshold()],10,JADE)
-	g.hud.draw_circle(Vector2(114,42),4,Color("ffb943"))
-	g.rect(113,39,2,5,"fff3ac")
-	text(122,46,str(b.purse),10,GOLD)
+	g.rect(6,323,203,31,"110e21ee")
+	var track=Art.asset("health_track")
+	if track:g.hud.draw_texture_rect(track,Rect2(7,326,201,20),false)
+	g.life.bar(g,12,330,191,12)
+	center(12,340,191,"%d / %d"%[hp,cap],11,"ffffff")
+	g.rect(48,347,155,3,"49405e")
+	g.rect(48,347,155.0*b.xp/b.threshold(),3,JADE)
+	text(11,352,"Lv %d"%b.level,10,accent)

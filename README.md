@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.28.1 | Rally and Breach
+# Midnight Masquerade v0.28.2 | Combat HUD
+
+Continuous health and Rally at bottom left with shields, skill cooldowns and XP. Live room radar and currencies on the right. Blue exclamation marks indicate parryable attacks, crosses mark danger, purple stars announce magic. Starter controls fade after seven seconds.
+
+## Midnight Masquerade v0.28.1 | Rally and Breach
 
 Start at 100 HP and gain 12 per level up to 200. Reclaim up to 60% of the last hit with direct weapon hits for two seconds plus one second of fade. One payout per attack, full recovery of orange health on a counter. Interrupt windups or break armor. Falls and paid trades cannot fund Rally.
 

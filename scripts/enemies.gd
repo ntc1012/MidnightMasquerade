@@ -121,7 +121,7 @@ func prepare(g,m,d):
 			m.speed={"rush":370,"feint":455,"sprint":487,"jab":132}[action]
 			m.travel={"rush":0.55,"feint":0.32,"sprint":0.44,"jab":0.18}[action]
 	if m.has("champion"):g.champions.prepare(g,m)
-	g.play("warn",-16)
+	g.play("warn",-15,1.32 if action in RUNS else (1.08 if action in SHOTS else 0.76))
 
 func launch(g,m):
 	var at=m.a.position
@@ -239,7 +239,7 @@ func mark(c,m,labels):
 	var width=ThemeDB.fallback_font.get_string_size(text,0,-1,10).x*c.render_scale/c.cam.zoom.x
 	var pos=at-Vector2(width/2,74)
 	var bounds=Rect2(pos.x-4,pos.y-14,width+8,18)
-	var show=true
+	var show=m.elite and m.state!=1
 	for label in labels:
 		if label.intersects(bounds):
 			show=false
@@ -257,6 +257,13 @@ func mark(c,m,labels):
 	var progress=clampf(1-m.wait/m.wind,0,1)
 	var alert=Color("ffb75e") if progress<0.72 else Color("ff4062")
 	if m.pattern in RUNS or m.pattern in SHOTS:alert=Color("82fbed") if progress>=0.72 else Color("6eaadb")
+	var cue=at-Vector2(0,75)
+	var parry=m.pattern in RUNS or m.pattern in SHOTS
+	var symbol="!" if parry else ("*" if m.pattern in ["hex","summon","vent","vents"] else "X")
+	if symbol=="*":alert=Color("de92ff")
+	c.draw_circle(cue,11 if progress>=0.72 else 9,Color("160d24"))
+	c.draw_arc(cue,11,0,TAU*progress,20,alert,2)
+	c.world_text(cue-Vector2(4 if parry else 6,-6),symbol,14,alert)
 	c.draw_arc(at,38,-PI/2,TAU*progress-PI/2,28,alert,2)
 	for box in m.zones:
 		c.draw_rect(box,Color(alert,0.12+0.22*progress))
