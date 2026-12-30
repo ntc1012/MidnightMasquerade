@@ -22,6 +22,7 @@ var arena=preload("res://scripts/arena.gd").new()
 var bolts=[]
 var clips=[]
 var fx_ids={}
+var forge=preload("res://scripts/forge.gd").new()
 var loot=preload("res://scripts/loot.gd").new()
 var sounds={}
 var hud=Control.new()
@@ -322,6 +323,7 @@ func _input(e):
 			if lock<=0 and hurt<=0:
 				combat.cancel()
 				dash=0.15
+				if 2 in forge.slots:forge.area(self,hero.position,null,4,4)
 				reactions.twilight.dash_start(self)
 				perfect=false
 				lock=0.46*((0.55 if cards.evolved(1) else 0.72) if cards.slots[1]==1 else 1.0)*(1.6 if emo.active==1 else 1.0)
@@ -366,6 +368,7 @@ func try_attack():
 		duration=combat.RIPOSTE_TIME[family()]
 	else:duration=book.passage.speed*[0.25,0.29,0.4][combo]*book.SPEED[family()]*(0.72 if emo.active==1 else 1.0)
 	technique.begin(self)
+	if 1 in forge.slots and hp*2<relics.max_hp():duration*=0.82
 	if stall.swift:duration*=0.82
 	if mastery.branch==mastery.FLURRY:duration*=0.8
 	swing=duration
@@ -550,10 +553,12 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		if cards.slots[0]==7:push=0
 	var element=source.get("element",cards.slots[0] if melee else (cards.slots[slot] if slot>=0 else -1))
 	if melee or slot>=0:power=relics.direct(self,m,element,power,critical,slot)
+	if melee:power=forge.strike(self,m,power,critical,source)
 	var breach=melee and not dot and m.state==1 and m.get("cc_ready",0)<=time
 	if melee and not dot and power>0:
 		life.repay(self,source.get("credit",source.get("attack",{})),source.get("counter",combat.counter))
 	var guard_damage=2 if heavy else 1
+	if heavy and melee and 10 in forge.slots:guard_damage+=2
 	if breach:
 		guard_damage+=1 if m.boss or m.mini else 2
 		technique.flash(self,"spark",m.a.position,76)
@@ -607,6 +612,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		cracked=false
 		message("ACT II" if m.hp==80 else "ACT III")
 		play("warn")
+	if melee:forge.drain(self,before-m.hp)
 	report.hit(before-m.hp,element,report.category(source,melee),breakdown)
 	reactions.fields.record(self,m,before-m.hp)
 	if dot or (reaction_guard>=0 and not cracked):
@@ -676,6 +682,7 @@ func defeat(m,allow_event=true,source={}):
 	else:m.a.queue_free()
 	mobs.erase(m)
 	kills+=1
+	forge.kill(self,m,source)
 	book.defeat(m)
 	if arena.paths.trial=="survive":return
 	if m.boss and "metrics" in OS.get_cmdline_user_args():print("ROOM boss ",JSON.stringify(reactions.stats))
@@ -683,6 +690,7 @@ func defeat(m,allow_event=true,source={}):
 
 func enter(id):
 	loot.drops.clear()
+	forge.queue.clear()
 	if finale.active():finale.finish(self)
 	life.orange=0
 	if "metrics" in OS.get_cmdline_user_args() and not reactions.stats.is_empty():
@@ -949,6 +957,8 @@ func _physics_process(dt):
 	visual.cast_time=maxf(0,visual.cast_time-dt)
 	technique.tick(self,dt)
 	combat.tick(self,dt)
+	forge.step(self)
+	if ended or book.panel!="":return
 	vfx.tick(self)
 	emo.tick(self,dt)
 	cards.flare=maxf(0,cards.flare-dt)

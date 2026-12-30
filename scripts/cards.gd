@@ -181,6 +181,7 @@ func cast(g,ultimate):
 	var boosted=evolved(slot)
 	if ultimate:
 		if energy<g.relics.ult_cost():return
+		if 17 in g.forge.slots:shields=maxi(1,shields)
 		energy=energy-g.relics.ult_cost()+int(g.relics.CANDLE in g.relics.owned)*20
 		if g.relics.REWIND in g.relics.owned:
 			g.skill_cd=0

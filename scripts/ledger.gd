@@ -51,6 +51,7 @@ func pact():
 func start(owner_node):
 	g=owner_node
 	rng.seed=g.run_id*53
+	g.forge.rng.seed=g.run_id*131
 	graph=g.Routes.graph(g.run_id)
 	g.relics.rng.seed=g.run_id*97
 	g.relics.spark_rng.seed=g.run_id*103
@@ -166,6 +167,13 @@ func resume_rewards():
 func handle(k):
 	if g.ended:return false
 	var i=k-KEY_1
+	if panel=="forge":
+		g.forge.key(g,k)
+		return true
+	if panel in ["route","shop"] and k==KEY_F:
+		g.forge.back=panel
+		panel="forge"
+		return true
 	if panel=="":
 		if k==KEY_X and node().kind=="treasure":g.champions.challenge(g)
 		elif k==KEY_E and node().kind=="treasure" and not g.champions.secret:g.relics.open(g)

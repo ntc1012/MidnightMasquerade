@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.29.0 | Loot and rarity
+# Midnight Masquerade v0.29.1 | Night forge
+
+F on route or in shop opens two affix slots with twenty effects. Temper with 1 or 2, lock with Q or W. The first roll is free. Delayed strikes are capped and cannot recursively explode.
+
+## Midnight Masquerade v0.29.0 | Loot and rarity
 
 Bouncing rewards auto-credit on kill, including a shard every five kills and three extra at dawn. Elite offers start at Rare. Choose 1-3 and replace a held relic or press S to salvage for 25 coins.
 

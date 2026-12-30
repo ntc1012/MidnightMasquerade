@@ -76,7 +76,8 @@ var debt=0
 func ult_cost():return 70 if WICK in owned else 100
 func skill_time():return 4.0+int(INK in owned)+2*int(HORIZON in owned)
 var growth=0
-func max_hp():return clampi(100+growth-15*(int(WICK in owned)+int(BLOOD in owned)+debt+2*int(PACT in owned)),15,200)
+var penalty=0
+func max_hp():return clampi(100+growth-penalty-15*(int(WICK in owned)+int(BLOOD in owned)+debt+2*int(PACT in owned)),15,200)
 func cost(price):return ceili(price*(1.25 if GREED in owned else 1.0)*(0.8 if PURSE in owned else 1.0))
 func income(base):return base+2*int(GREED in owned)+int(BELL in owned)-2*int(TAX in owned)
 
