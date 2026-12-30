@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.27.4 | Rivals of the night
+# Midnight Masquerade v0.28.0 | Night palette
+
+Cooler backdrop grading, Sven sword and shield with three combo clips, four Elementals and a transforming Dark Fairy for Madam. Optional sprites use the local importer. Older silhouettes remain available for missing packs.
+
+## Midnight Masquerade v0.27.4 | Rivals of the night
 
 Take the second boss door on floors 4 and 8 for the Undead Executioner and Bringer of Death. Hunt NightBorne and Aislynn on elite routes. A Golem can collapse the bridge in the third arena wave. Optional artwork and installation in [ASSET_MANIFEST.md](ASSET_MANIFEST.md).
 

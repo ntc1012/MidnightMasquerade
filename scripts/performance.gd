@@ -130,7 +130,8 @@ func scenery(zone):
 			game.layers[i].get_child(0).visible=zone=="market"
 			if zone=="market":game.layers[i].texture=null
 		if zone=="market" and i==3:game.layers[i].texture=null
-		game.layers[i].modulate=Color("c1c4e4") if zone=="market" else Color.WHITE
+		var grade={"market":"a0aacd","roofs":"a3bad4","canal":"987d92","court":"8186b7","foundry":"a99088"}
+		game.layers[i].modulate=Color(grade[zone]).lerp(Color.WHITE,0.075*i)
 
 func _process(dt):
 	blend(dt)

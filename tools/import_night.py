@@ -103,3 +103,18 @@ pack("DarkFantasy_Pixel",{"hunter.png":"Aislynn_Bow_32x32-Sheet.png",
     "stone.png":"Golem-Sheet_Idle.png","stone_attack.png":"Golem_Attack-Sheet.png","stone_run.png":"Golem_Run-Sheet.png"})
 pack("Bringer-Of-Death",{"bringer.png":"Bringer-of-Death-SpritSheet.png"})
 pack("Undead_executioner",{"puppet.png":"png/idle.png","puppet_cast.png":"png/summon.png","puppet_hit.png":"png/attacking.png"})
+
+# 0.28: retain the original frames in the ignored local installation.
+sven = next((p for p in sources if p.name == 'Hero_Knight.zip'), None)
+if sven:
+    with ZipFile(sven) as z:
+        for n in z.namelist():
+            if '/Sprites/HeroKnight/' in n and n.endswith('.png'):
+                (out/Path(n).name.replace(' ', '_')).write_bytes(z.read(n))
+pack('darkfairy_full', {f'fairy_{clip}.png':f'/spritesheets/darkfairy_{clip}.png'
+    for clip in ['phase1_idle','phase2_idle','phase1_castspell','phase2_castspell',
+                 'phase1_hurt','phase2_hurt','transformation_into_phase2','phase2_death','phase2_summonspirits']})
+pack('infernal-ui-lite', {f'health_{k}.png':f'1x/controls/bar_{k}.png' for k in ['track','fill_red']})
+pack('Dark_Gothic_Cathedral', {f'abbey{i}.png':n for i,n in enumerate(['01_far_bg_sky.png','02_mid_bg_castle.png','03_ground_walkway.png','04_fg_debris.png','dg_tileset_grimdark_32x32.png'])})
+pack('LanternStreetShops',{'shops28.png':'lantern_street_shops_800x200.png'})
+pack('GaslitStreets',{'street28.png':'gaslit_streets_ground_800x200.png'})

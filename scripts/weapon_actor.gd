@@ -24,7 +24,15 @@ var active=false
 static func sheet(w,row):
 	return Art.asset("knight_"+str(row) if w==0 and row is String else NAMES[w])
 
+static func sven(clip,index):
+	return Art.asset("HeroKnight_%s_%d"%[clip,index])
+
 static func preview(canvas,w,pos):
+	if w==0:
+		var knight=sven("Idle",int(Time.get_ticks_msec()/120)%8)
+		if knight:
+			canvas.draw_texture_rect(knight,Rect2(pos-Vector2(60,36),Vector2(120,66)),false)
+			return true
 	var tex=sheet(w,0)
 	if not tex:return false
 	var size=SIZE[int(w!=0)]
@@ -33,7 +41,43 @@ static func preview(canvas,w,pos):
 	canvas.draw_texture_rect_region(tex,Rect2((origin-size*0.625).round(),size*1.25),Rect2(Vector2(frame*size.x,0),size))
 	return true
 
+func knight_pose(g,row,step):
+	var clip="Idle"
+	var index=int(g.time*8)%8
+	if row==-1:
+		clip="DeathNoBlood"
+		index=mini(9,int(g.combat.death*10))
+	elif row in [6,4]:
+		clip="Hurt" if row==6 else "Roll"
+		index=int(step*(3 if row==6 else 9)/15)
+	elif g.combat.guarding():
+		clip="Block"
+		index=3
+	elif row in [5,8,9] or g.visual.cast_time>0:
+		var part=2 if g.combat.charged or g.combat.diving else g.combo
+		clip="Attack"+str(part+1)
+		index=int(step*2/5) if step<5 else 2+int((step-5)*(6 if part==2 else 4)/10)
+	elif row==1:
+		clip="Run"
+		index=int(g.stride*10)%10
+	elif row in [2,3]:
+		var rising=g.hero.velocity.y<0
+		clip="Jump" if rising else "Fall"
+		index=mini(2 if rising else 3,int(absf(g.hero.velocity.y)/120))
+	var tex=sven(clip,index)
+	if not tex:return false
+	g.actor.frame=0
+	g.actor.hframes=1
+	g.actor.vframes=1
+	g.actor.texture=tex
+	g.actor.modulate=Color.WHITE
+	g.visual.foot=25.5
+	g.visual.zoom=1.6
+	active=true
+	return true
+
 func pose(g,row,step):
+	if g.gear==0 and knight_pose(g,row,step):return true
 	var w=g.gear
 	var strip=0
 	var index=int(g.time*8)%IDLE[w]

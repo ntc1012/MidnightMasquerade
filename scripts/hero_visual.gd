@@ -55,6 +55,7 @@ func switch_actor(sprite):
 	configure(sprite)
 
 func credit():
+	if selected==0 and fighter.sven("Idle",0):return "Sven   /   Elementals"
 	if selected==0 and fighter.sheet(0,0):return "FreeKnight   /   Elementals"
 	if adventurer:return "Adventurer   /   rvros"
 	return "Male Hero   /   Ozzbit Games" if texture else "Soldier"

@@ -166,3 +166,7 @@ Chạy `python tools/import_night.py` rồi mở Godot để nhập lại. Có t
 | Undead executioner, Bringer of Death | Nhánh thứ hai của trận cuối hồi I và II |
 
 Khi thiếu sprite cục bộ, đối thủ dùng hình thay thế có sẵn trong game. Các gói này do người dùng cung cấp để thử nghiệm. Kiểm tra điều khoản từng gói trước khi phân phối hình gốc.
+
+## 0.28 — Local trial art
+
+Run python tools/import_night.py and reimport in Godot. Sven Thole Hero Knight supplies the sword and shield, chierit Elementals supplies the other four weapons. Dark Fairy replaces the procedural Madam silhouette. Infernal UI, Dark Gothic Cathedral, Lantern Street Shops and Gaslit Streets are local overrides. Original archives and derived textures stay outside Git. FreeKnight, the earlier hero sheets and procedural art are retained for fallback. Review each archive license before distribution.

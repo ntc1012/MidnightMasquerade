@@ -10,7 +10,27 @@ func _process(dt):
 	queue_redraw()
 func shape(c,pts):
 	draw_colored_polygon(PackedVector2Array(pts),Color(c))
+const Art=preload("res://scripts/night_art.gd")
+var transition=-1.0
+var previous=1
+func fairy():
+	if previous==1 and phase>1:transition=clock
+	previous=phase
+	var morph=transition>=0 and clock-transition<0.9
+	var clip="phase%d_"%mini(phase,2)+("hurt" if stunned else ("castspell" if casting else "idle"))
+	if morph:clip="transformation_into_phase2"
+	var sheet=Art.asset("fairy_"+clip)
+	if not sheet:return false
+	var cols=int(sheet.get_width()/64)
+	var total=cols*int(sheet.get_height()/64)
+	var frame=int((clock-transition)*total/0.9) if morph else int(clock*9)%total
+	var hue=Color("ff817a") if phase==3 else Color("ddcfff")
+	draw_circle(Vector2.ZERO,58,Color(hue,0.13))
+	draw_texture_rect_region(sheet,Rect2(-69,-69,138,138),Rect2(frame%cols*64,int(frame/cols)*64,64,64),hue*1.65)
+	return true
+
 func _draw():
+	if fairy():return
 	var glow=Color("ffb55e") if phase==1 else Color("83efed")
 	if stunned:glow=Color.WHITE
 	var ink=Color("180d28")
