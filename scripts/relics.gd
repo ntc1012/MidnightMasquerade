@@ -99,6 +99,7 @@ func take(g,index):
 	if not eligible(id):return false
 	offers.clear()
 	owned.append(id)
+	if RANK[id]>=2:g.accent("legend","win",-12)
 	g.hp=mini(g.hp,max_hp())
 	g.play("swap")
 	return true
@@ -174,7 +175,7 @@ func near(g):
 func open(g):
 	if opening>=0 or not near(g):return
 	opening=0
-	g.play("swap")
+	g.accent("treasure","swap",-11)
 	g.hero.velocity=Vector2.ZERO
 	if g.vfx.foes.enabled:g.vfx.foes.emit(g.vfx.foes.TREASURE,CHEST-Vector2(0,58),158,0.65)
 	else:g.effect("holy-nova",CHEST-Vector2(0,32),1.1,1.4)
@@ -207,6 +208,8 @@ func icon(canvas,id,p,size):
 func chest(g):
 	var t=clampf(opening*3,0,1)
 	var p=CHEST-Vector2(0,28)
+	var burst=preload("res://scripts/night_art.gd").asset("reward")
+	if burst and opening>=0 and opening<0.65:g.draw_texture_rect_region(burst,Rect2(p-Vector2.ONE*96,Vector2.ONE*192),Rect2(int(opening*21)*128,0,128,128))
 	if g.vfx.foes.enabled and opening<0:g.vfx.foes.frame(g,g.vfx.foes.GOLD,p-Vector2(0,21),Vector2.ONE*107,pingpong(g.time,1.0),0.85)
 	for i in 4:g.draw_circle(p,74-i*13,Color(1,0.67,0.14,0.045+t*0.04))
 	g.draw_set_transform(p,0,Vector2(1,1+0.08*sin(g.time*4)*(1-t)))

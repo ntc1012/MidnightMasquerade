@@ -179,3 +179,6 @@ Run python tools/import_night.py and reimport in Godot. Sven Thole Hero Knight s
 4. Verify the five local weapon sets with `godot --headless --script tests/night_art.gd -- test fresh seed=48126 local normals` using an isolated MM_TEST_DIR.
 
 Dark Fairy supplies the phase transition and death strips. Missing optional files retain the procedural silhouette. LuizMelo alternatives and 3D prototype packs remain unmodified outside the repository.
+
+### 0.29 local packs
+Run tools/import_night.py on MidnightMasquerade_FreeAssets folders 26–31. PixelUIPickupFX, Pixel Pickups SFX Lite, SuperPixelEffects, Free Pixel Magic Circle, Pixel Art Rock Pile and Emberforge Relics are optional, local-only. Keep the original licenses with the packs. Public builds use the existing atlas, procedural shapes and sound cues.

@@ -86,7 +86,7 @@ func offer():
 
 func defeat(m):
 	if g.arena.paths.trial=="survive":return
-	purse+=g.relics.income(5 if m.boss or m.get("mini",false) else 3)
+	g.loot.reward(g,m)
 	g.relics.kill(g)
 	g.cards.passive_kill(g)
 	if m.boss:
@@ -111,14 +111,13 @@ func defeat(m):
 	var prize=node().kind=="mimic" or (node().kind=="curse" and passage.trial)
 	if prize:
 		passage.trial=false
-		if g.relics.owned.size()>=g.relics.LIMIT:purse+=25
 	relic_due=prize or g.champions.secret or node().kind=="elite" or (node().kind=="mini" and depth==3)
 	if pending==0:finish_room()
 	g.play("win",-10)
 
 func finish_room():
-	if relic_due and g.relics.owned.size()<g.relics.LIMIT:
-		g.relics.roll(2 if g.champions.secret or node().kind=="curse" else 0)
+	if relic_due:
+		g.relics.roll(2 if g.champions.secret or node().kind=="curse" else (1 if node().kind in ["mini","elite"] else 0))
 		if g.relics.offers.is_empty():g.relics.roll()
 		panel="relic"
 	else:panel="route"
@@ -225,8 +224,7 @@ func handle(k):
 				g.mastery.branch=g.gear*2+i
 				g.play("swap")
 				resume_rewards()
-		"relic":
-			if g.relics.take(g,i):panel="route"
+		"relic","replace":g.loot.choose(self,k,i)
 		"bag":
 			if k in [KEY_B,KEY_ESCAPE]:panel=""
 			elif k==KEY_TAB:

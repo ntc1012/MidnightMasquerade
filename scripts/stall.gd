@@ -109,7 +109,7 @@ func finish(g,cause):
 	best=maxi(best,g.book.depth+1)
 	earned=1+int(g.book.depth/4)+int(won)*2
 	stamps+=earned
-	hub.shards+=earned+int(g.kills/5)
+	hub.shards+=earned
 	chapter=mini(runs-1,TALES.size())
 	var lines=[]
 	if won:lines.append("Madam left a silver coin in your bowl. She never tips.")

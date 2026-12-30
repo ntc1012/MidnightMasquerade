@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.28.6 | Last light
+# Midnight Masquerade v0.29.0 | Loot and rarity
+
+Bouncing rewards auto-credit on kill, including a shard every five kills and three extra at dawn. Elite offers start at Rare. Choose 1-3 and replace a held relic or press S to salvage for 25 coins.
+
+## Midnight Masquerade v0.28.6 | Last light
 
 Madam gains a telegraphed crossfire, a 150 ms final impact and 300 ms of slow motion. Enter, Space or Esc skips the ending animation. F7 limits camera movement, flashes and distortion. F6 cycles quality and shadow cost. Progress saves before the final animation.
 

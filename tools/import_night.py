@@ -121,3 +121,10 @@ pack('GaslitStreets',{'street28.png':'gaslit_streets_ground_800x200.png'})
 
 pack('pixel-parallax-backgrounds', {f'forest{i}.png':'haunted_gothic_forest_'+name+'.png'
      for i,name in enumerate(['L0_sky_moon','L1_far_cathedral','L2_mid_dead_trees','L3_near_fog_graves','L4_foreground_branches'])})
+
+pack("PixelUIPickupFX",{"gold.png":"coin_gold_spin_loop_16_16x16_8f.png","orb.png":"xp_orb_loop_16_16x16_8f.png","moon.png":"gem_ruby_sparkle_loop_16_16x16_8f.png","reward.png":"reward_chest_burst_128_128x128_14f.png"})
+pack("pixel-pickups-sfx",{"treasure.ogg":"chest_open_01.ogg","pickup.ogg":"coin_01.ogg","legend.ogg":"loot_beam_rare_01.ogg"})
+pack("SuperPixelEffects",{"temper.png":"block_parry_flash_128_128x128_7f.png"})
+pack("free-pixel-magic-circle.",{"evolve.png":"hexagram-loop-blue-32.png"})
+pack("Pixel_Art_Rock_Pile",{"rubble.png":"Rock Pile 1 - AZURE - BIG.PNG"})
+pack("Emberforge_Relics",{f"stone{i}.png":src+".png" for i,src in enumerate("gem_soulstone crystal_ember crystal_void crystal_soul gem_firestone coins_gold gem_sapphire ore_iron ore_gold crystal_azure gem_topaz gem_emerald crystal_verdant crystal_crimson gem_amethyst ore_frostite".split())})

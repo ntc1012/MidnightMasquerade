@@ -22,6 +22,7 @@ var arena=preload("res://scripts/arena.gd").new()
 var bolts=[]
 var clips=[]
 var fx_ids={}
+var loot=preload("res://scripts/loot.gd").new()
 var sounds={}
 var hud=Control.new()
 var time=0.0
@@ -106,6 +107,7 @@ func _ready():
 			bg.add_child(gallery)
 	for s in ["swing","impact","jump","land","dash","warn","hurt","fall","swap","win","step","bolt"]:
 		sounds[s]=load("res://sound/"+s+".wav")
+	loot.setup(self)
 	cards.load_assets(self)
 	for cue in ["charge","parry","slam","break"]:
 		var path="res://art/local_trial/combat/"+cue+".wav"
@@ -680,6 +682,7 @@ func defeat(m,allow_event=true,source={}):
 	if not m.boss:message("+%d XP    +%d COINS"%[20 if m.mini else 10,relics.income(5 if m.mini else 3)])
 
 func enter(id):
+	loot.drops.clear()
 	if finale.active():finale.finish(self)
 	life.orange=0
 	if "metrics" in OS.get_cmdline_user_args() and not reactions.stats.is_empty():
@@ -893,6 +896,7 @@ func update_mobs(dt):
 		elif bolt[2]<=0:bolts.erase(bolt)
 
 func _physics_process(dt):
+	loot.step(self,dt)
 	if finale.active():
 		finale.step(self,dt)
 		return
@@ -1129,6 +1133,7 @@ func _draw():
 			draw_texture_rect_region(preload("res://fx/env_foundry_fx.png"),Rect2(pt,Vector2(32,32)),Rect2(((int(time*8)+j)%6)*32,0,32,32))
 	Places.Night.residents(self)
 	champions.hazards(self)
+	loot.draw(self)
 	if book.node().kind=="treasure" and not champions.secret:
 		relics.chest(self)
 		if relics.near(self) and relics.opening<0:world_text(relics.CHEST-Vector2(72,108),"X   Challenge the shadow",11,Color("edafff"))

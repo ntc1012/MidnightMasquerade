@@ -261,7 +261,7 @@ func relic_pick():
 		g.hud.draw_arc(p,32,0,TAU,40,Color(tint,0.65),1)
 		r.icon(g.hud,id,p,46)
 		center(x-87,278,174,g.bonds.preview(g,-1,-1,id),10,JADE)
-	center(0,320,640,"Press 1, 2 or 3 to keep one relic",12)
+	center(0,320,640,"1 - 3   Take or replace      S   Salvage for 25 coins",12)
 
 func bag():
 	var b=g.book
@@ -373,6 +373,9 @@ func overlay(game):
 				return
 			"weapon","level","route":
 				pick()
+				return
+			"replace":
+				g.loot.replace_menu(self,g)
 				return
 			"relic":
 				relic_pick()
