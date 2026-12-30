@@ -34,12 +34,27 @@ static func weather(canvas,g,near):
 	return true
 
 static func backdrop(canvas,g):
+	var corner=g.cam.position-Vector2(400,225)
+	var altitude=clampf((156-g.cam.position.y)/480.0,0,1)
+	if altitude>0 and asset("forest0"):
+		for i in 4:
+			var tex=asset("forest%d"%i)
+			if not tex:continue
+			var scroll=fposmod(g.stroll*g.framing.DRIFT[i],880)
+			for j in 2:
+				canvas.draw_texture_rect(tex,Rect2(corner+Vector2(j*880-scroll-40,-28),Vector2(880,495)),false,Color(0.76,0.8,1,altitude))
+	if altitude>=1:return
 	var forge=g.zone=="foundry"
+	var strip=asset("shops28" if g.zone=="market" else "street28")
+	if strip and not forge:
+		for i in range(-1,3):
+			var x=roundf(g.stroll*0.25)+i*800+floorf(g.stroll*0.75/800)*800
+			canvas.draw_texture_rect(strip,Rect2(x,88,800,200),false,Color(0.62,0.69,0.89,0.58*(1-altitude)))
 	if not forge and g.zone!="market":return
 	var tex=asset("forge" if forge else "skyline")
 	if not tex:return
 	var size=Vector2(384,256) if forge else Vector2(735,540)
-	var left=floorf(g.stroll*0.35/size.x)*size.x+roundf(g.stroll*0.65)
+	var left=floorf(g.stroll*0.75/size.x)*size.x+roundf(g.stroll*0.25)
 	var tint=Color("6093b286") if forge else Color("c89adbb0")
 	for i in range(-1,4):
 		var pos=Vector2(left+i*size.x,288-size.y)
@@ -52,7 +67,7 @@ static func residents(g):
 	elif g.zone=="market" and asset("keeper") and not g.book.stop:
 		g.draw_texture_rect_region(asset("keeper"),Rect2(700,240,48,48),Rect2(int(g.time*5)%4*32,0,32,32),Color("cba8b3"))
 	if g.zone=="canal" and asset("water"):
-		for i in 13:
+		for i in range(int(g.stroll/64),int(g.stroll/64)+15):
 			g.draw_texture_rect_region(asset("water"),Rect2(i*64,329,64,16),Rect2(int(g.time*6)%4*64,0,64,16),Color("78b8eaba"))
 
 static func font(size):

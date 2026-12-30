@@ -106,13 +106,18 @@ func _process(_dt):
 func refresh():
 	visible=g.book.panel!="weapon" and not g.book.stop
 	if not visible:return
-	var corner=g.cam.position-Vector2(400,225)
+	var view=Vector2(800,450)/g.framing.ratio
+	var corner=g.cam.position-view*0.5
+	grade.size=view+Vector2(40,40)
+	wave.size=grade.size
 	grade.position=corner-Vector2(20,20)
 	grade.material.set_shader_parameter("scroll",g.stroll/1600.0)
 	grade.material.set_shader_parameter("clock",g.time)
 	grade.material.set_shader_parameter("waterline",0.62+(156-g.cam.position.y)*0.00035)
 	for i in lamps.size():
 		var lamp=lamps[i]
+		var slot=i+7*floori((g.cam.position.x-153-i*268+938)/1876)
+		lamp.position=Vector2(153+slot*268,82+[0,-14,-18][i%3]+minf(0,g.cam.position.y-156))
 		lamp.visible=absf(lamp.position.x-g.cam.position.x)<[290,410,560][g.vfx.quality]
 		var pulse=maxf(0.0,1.0-absf(g.hero.position.x-lamp.position.x)/250.0)*g.stage.splash
 		lamp.color=tint.lerp(g.cards.light_color,pulse)
@@ -126,7 +131,7 @@ func refresh():
 	copy.visible=wave.visible
 	if wave.visible:
 		wave.position=grade.position
-		wave.material.set_shader_parameter("center",(g.cards.source-corner)/Vector2(800,450))
+		wave.material.set_shader_parameter("center",(g.cards.source-corner)/view)
 		wave.material.set_shader_parameter("progress",1.0-g.cards.flare/g.cards.span)
 		wave.material.set_shader_parameter("hue",g.cards.light_color)
 	if g.vfx.quality>0 and not g.vfx.enabled and g.dash>0 and g.time-last_sample>0.028:
@@ -147,7 +152,7 @@ func _draw():
 		draw_texture_rect(halo,Rect2(p-Vector2(68,68),Vector2(136,136)),false,Color(tint,0.25))
 		var lantern=Night.asset("lantern")
 		if lantern:
-			var frame=(int(g.time*12)+int(p.x))%38
+			var frame=posmod(int(g.time*12)+int(p.x),38)
 			draw_texture_rect_region(lantern,Rect2(p-Vector2(15,23),Vector2(30,42)),Rect2(frame%7*40,int(frame/7)*56,40,56),tint.lerp(Color.WHITE,0.65))
 			continue
 		draw_rect(Rect2(p-Vector2(7,12),Vector2(14,23)),Color("251930"))
@@ -195,8 +200,15 @@ func foreground():
 			var p=g.cam.position+Vector2(x+12*sin(i+g.time*1.7),y)
 			front.draw_rect(Rect2(p,Vector2.ONE*(2+i%3)),Color("d7f7ff80"))
 	# Near silhouettes move faster than the walkway and stay below the action.
-	for i in 14:
-		var x=i*161-0.23*g.stroll
+	var near=Night.asset("forest4")
+	if near and g.vfx.quality>0 and g.zone in ["court","roofs"]:
+		var scroll=fposmod(g.stroll*1.2,880)
+		for tile in 2:
+			var pos=g.cam.position+Vector2(tile*880-440-scroll,-250)
+			var opacity=0.1 if absf(pos.x-g.hero.position.x)<140 or absf(pos.x+880-g.hero.position.x)<140 else 0.28
+			front.draw_texture_rect(near,Rect2(pos,Vector2(880,495)),false,Color(0.41,0.4,0.66,opacity))
+	for i in range(floori(g.stroll*1.2/161)-1,floori(g.stroll*1.2/161)+8):
+		var x=i*161-0.20*g.stroll
 		var y=316+int(7*sin(i*5))
 		var dark=Color("0c091bee")
 		front.draw_rect(Rect2(x,y,10,78),dark)

@@ -22,12 +22,22 @@ func run():
 			g.hero.position=g.tokens.back()
 			g.framing.follow(g,0.5)
 			assert(g.cam.position.y<0)
+			if "capture" in OS.get_cmdline_user_args():
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_png("user://summit.png")
 		g.hero.position=Vector2(g.WIDTH-65,288)
 		g.framing.reset(g)
 		assert(g.stroll>0)
 		if "capture" in OS.get_cmdline_user_args():
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("user://chunk%d.png"%d)
+	g.framing.toggle(g)
+	assert(g.framing.reduced and g.cam.offset==Vector2.ZERO)
+	g.framing.toggle(g)
+	g.combat.parry=0.1
+	g.combat.deflect(g,g.face)
+	g.framing.follow(g,0.016)
+	assert(g.framing.ratio>1)
 	print("PASS seeded long rooms, summit and collision coverage")
 	unload_current_scene()
 	await create_timer(0.25).timeout

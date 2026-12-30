@@ -131,9 +131,14 @@ func scenery(zone):
 			if zone=="market":game.layers[i].texture=null
 		if zone=="market" and i==3:game.layers[i].texture=null
 		var layer=game.layers[i]
+		if zone=="court" and i<2:
+			var cathedral=preload("res://scripts/night_art.gd").asset("abbey%d"%i)
+			if cathedral:layer.texture=cathedral
 		layer.texture_repeat=CanvasItem.TEXTURE_REPEAT_MIRROR
 		layer.region_enabled=layer.texture!=null
 		if layer.texture:layer.region_rect=Rect2(0,0,maxf(2400,layer.texture.get_width()),layer.texture.get_height())
+		if zone=="court" and i>=2 and preload("res://scripts/night_art.gd").asset("abbey1"):layer.self_modulate.a=0.32
+		else:layer.self_modulate.a=1.0
 		var grade={"market":"a0aacd","roofs":"a3bad4","canal":"987d92","court":"8186b7","foundry":"a99088"}
 		game.layers[i].modulate=Color(grade[zone]).lerp(Color.WHITE,0.075*i)
 

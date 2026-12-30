@@ -118,3 +118,6 @@ pack('infernal-ui-lite', {f'health_{k}.png':f'1x/controls/bar_{k}.png' for k in 
 pack('Dark_Gothic_Cathedral', {f'abbey{i}.png':n for i,n in enumerate(['01_far_bg_sky.png','02_mid_bg_castle.png','03_ground_walkway.png','04_fg_debris.png','dg_tileset_grimdark_32x32.png'])})
 pack('LanternStreetShops',{'shops28.png':'lantern_street_shops_800x200.png'})
 pack('GaslitStreets',{'street28.png':'gaslit_streets_ground_800x200.png'})
+
+pack('pixel-parallax-backgrounds', {f'forest{i}.png':'haunted_gothic_forest_'+name+'.png'
+     for i,name in enumerate(['L0_sky_moon','L1_far_cathedral','L2_mid_dead_trees','L3_near_fog_graves','L4_foreground_branches'])})

@@ -263,6 +263,9 @@ func _input(e):
 			if emo.full and emo.banner>0:combat.cancel()
 			else:combat.release(self)
 		return
+	if k==KEY_F7:
+		framing.toggle(self)
+		return
 	if k==KEY_F6:
 		vfx.set_quality(self,vfx.quality-1)
 		return
@@ -932,7 +935,7 @@ func _physics_process(dt):
 	reactions.tick(self,dt)
 	if ended or book.panel!="":return
 	shake=move_toward(shake,0,dt*29)
-	cam.offset=Vector2(round(sin(time*126)*shake+technique.recoil),round(cos(time*193)*shake))
+	cam.offset=Vector2.ZERO if framing.reduced else Vector2(round(sin(time*126)*shake+technique.recoil),round(cos(time*193)*shake))
 	var axis=int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A))+demo_axis
 	var dashing=dash>0
 	for key in ["chain","queued","skill_cd","notice_t","dash","lock","hurt","inv","swing","landed","flash"]:set(key,maxf(0,get(key)-dt))

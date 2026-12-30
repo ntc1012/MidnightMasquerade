@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.28.3 | High streets
+# Midnight Masquerade v0.28.4 | Tracking the skyline
+
+Seven depth planes including the fighting plane and foreground. Responsive lookahead, bow framing, boss entrances and parry emphasis. F7 toggles steady camera. Reimport to see local cathedral, market and forest layers.
+
+## Midnight Masquerade v0.28.3 | High streets
 
 Seeded combat rooms span 1440 to 2720 world pixels, with an 800 pixel opener, short trials and 1056 pixel boss floors. Long routes offer a low road and an optional upper climb. Collect the three vault seals including the summit. Gold dots show pickup positions.
 
