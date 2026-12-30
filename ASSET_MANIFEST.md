@@ -170,3 +170,12 @@ Khi thiếu sprite cục bộ, đối thủ dùng hình thay thế có sẵn tro
 ## 0.28 — Local trial art
 
 Run python tools/import_night.py and reimport in Godot. Sven Thole Hero Knight supplies the sword and shield, chierit Elementals supplies the other four weapons. Dark Fairy replaces the procedural Madam silhouette. Infernal UI, Dark Gothic Cathedral, Lantern Street Shops and Gaslit Streets are local overrides. Original archives and derived textures stay outside Git. FreeKnight, the earlier hero sheets and procedural art are retained for fallback. Review each archive license before distribution.
+
+### Rebuilding the 0.28 visual overrides
+
+1. Run `python tools/import_night.py` against the local collection, including the forest layers from Pixel Parallax Backgrounds Vol 1.
+2. Run `godot --headless --import` followed by `godot --headless --script tools/bake_normals.gd`.
+3. Run `godot --headless --import` again. The normal maps use luminance from the sprite sheets. They share the original sheet layouts.
+4. Verify the five local weapon sets with `godot --headless --script tests/night_art.gd -- test fresh seed=48126 local normals` using an isolated MM_TEST_DIR.
+
+Dark Fairy supplies the phase transition and death strips. Missing optional files retain the procedural silhouette. LuizMelo alternatives and 3D prototype packs remain unmodified outside the repository.

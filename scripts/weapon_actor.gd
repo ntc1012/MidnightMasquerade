@@ -3,7 +3,7 @@ const Art=preload("res://scripts/night_art.gd")
 const NAMES=["knight_Idle","fire","wind","leaf","earth"]
 const SIZE=[Vector2(120,80),Vector2(288,128)]
 const FOOT=[40,63,63,63,57]
-const ZOOM=[1.6,1.4,1.65,1.4,1.75]
+const ZOOM=[1.6,1.4,1.65,1.4,1.8]
 const IDLE=[10,8,8,12,6]
 # Row, first frame, damage frame, last frame. The longer strips include earlier swings.
 const STRIKES=[
@@ -54,7 +54,7 @@ func knight_pose(g,row,step):
 		clip="Block"
 		index=3
 	elif row in [5,8,9] or g.visual.cast_time>0:
-		var part=2 if g.combat.charged or g.combat.diving else g.combo
+		var part=2 if g.combat.charged or g.combat.holding or g.combat.diving else clampi(g.combo,0,2)
 		clip="Attack"+str(part+1)
 		index=int(step*2/5) if step<5 else 2+int((step-5)*(6 if part==2 else 4)/10)
 	elif row==1:

@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.28.5 | Lantern light
+# Midnight Masquerade v0.28.6 | Last light
+
+Madam gains a telegraphed crossfire, a 150 ms final impact and 300 ms of slow motion. Enter, Space or Esc skips the ending animation. F7 limits camera movement, flashes and distortion. F6 cycles quality and shadow cost. Progress saves before the final animation.
+
+## Midnight Masquerade v0.28.5 | Lantern light
 
 Toon lighting, rim accents and localized flashes on heavy hits and parries. After importing local art run godot --headless --script tools/bake_normals.gd and then godot --headless --import. The height-derived normal maps are optional. Sprite sampling is the fallback.
 

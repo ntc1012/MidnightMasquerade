@@ -17,6 +17,7 @@ var front=Node2D.new()
 var hero_material=ShaderMaterial.new()
 var foe_material=ShaderMaterial.new()
 var flash_light=PointLight2D.new()
+var quality=-1
 var last_texture
 var flash_until=0.0
 var surface=ShaderMaterial.new()
@@ -110,7 +111,10 @@ func update_materials():
 		hero_material.set_shader_parameter("normals",atlas)
 	hero_material.set_shader_parameter("mirrored",g.actor.flip_h)
 	hero_material.set_shader_parameter("trim",Color(g.emo.tone()) if g.emo.active>=0 else Color("ffdeb1"))
-	for material in [hero_material,foe_material]:material.set_shader_parameter("detailed",g.vfx.quality>0)
+	if quality!=g.vfx.quality:
+		quality=g.vfx.quality
+		for material in [hero_material,foe_material]:material.set_shader_parameter("detailed",quality>0)
+		for lamp in lamps:lamp.shadow_enabled=quality>=2
 	flash_light.enabled=g.vfx.quality>0 and flash_until>g.time and not g.ended
 	if flash_light.enabled:flash_light.energy=(flash_until-g.time)*(3 if g.framing.reduced else 10)
 
@@ -166,7 +170,7 @@ func refresh():
 			weather_glow=0.16*beat+0.12*sin(g.time*13+i) if g.zone=="foundry" else 0.12*beat
 			if g.zone=="roofs":weather_glow+=0.34*pow(maxf(0,sin(g.time*0.8)),28)
 		lamp.energy=weather_glow+1.28+0.12*sin(g.time*4+i*7)+pulse*1.8
-	wave.visible=g.cards.flare>0 and g.vfx.quality>0
+	wave.visible=g.cards.flare>0 and g.vfx.quality>0 and not g.framing.reduced
 	copy.visible=wave.visible
 	if wave.visible:
 		wave.position=grade.position

@@ -74,13 +74,13 @@ func enter(g):
 		"boss":
 			if 15 in slots:g.cards.shields=mini(2,g.cards.shields+1)
 			if 16 in slots:g.cards.gain(30)
-			if 17 in slots:g.hp=mini(g.hp+1,g.relics.max_hp())
+			if 17 in slots:g.hp=mini(g.hp+10,g.relics.max_hp())
 			if 18 in slots:b.magic+=2
 			if 19 in slots:b.bonus+=1
 
 func kill(g,m):
 	if m.elite and 10 in slots:g.book.purse+=3
-	if m.get("mini",false) and 11 in slots:g.hp=mini(g.hp+1,g.relics.max_hp())
+	if m.get("mini",false) and 11 in slots:g.hp=mini(g.hp+10,g.relics.max_hp())
 	if not m.boss:
 		if g.kills%5==0 and 12 in slots:g.book.gain(5)
 		if g.kills%4==0 and 13 in slots:g.cards.gain(15)

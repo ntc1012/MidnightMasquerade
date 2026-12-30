@@ -27,6 +27,7 @@ var hud=Control.new()
 var time=0.0
 var vfx=preload("res://scripts/eteru.gd").new()
 var relics=preload("res://scripts/relics.gd").new()
+var finale=preload("res://scripts/finale.gd").new()
 var life=preload("res://scripts/vitality.gd").new()
 var hp=100
 var kills=0
@@ -277,6 +278,9 @@ func _input(e):
 			muted=not muted
 			AudioServer.set_bus_mute(0,muted)
 		stage.adjust(k)
+		return
+	if finale.active():
+		if k in [KEY_ESCAPE,KEY_ENTER,KEY_SPACE]:finale.finish(self)
 		return
 	if book.panel=="hub":
 		stall.hub.key(self,k)
@@ -629,14 +633,14 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 		spark.z_index=2
 	if not m.has("base_light"):m["base_light"]=m.a.self_modulate
 	m["hit_flash"]=0.065
-	m.a.self_modulate=m.base_light*2.0
+	m.a.self_modulate=m.base_light*(1.18 if framing.reduced else 2.0)
 	if heavy or critical or cracked:lighting.flare(contact_point,stage.weapon_color(),cracked)
 	if cracked and melee:
 		cards.gain(10)
 		if cards.slots[0]==5:cards.gain(24 if cards.evolved(0) else 12)
 	combat.register_hit(m.a.position,before-maxi(0,m.hp),critical,m.hp<=0,source.get("direction",face))
 	var force=clampf(power*0.005+(0.032 if heavy else 0.012)+(0.018 if critical else 0.0),0.017,0.09)
-	hit_stop(6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
+	hit_stop(7 if m.hp<=0 and m.mini else 6 if m.hp<=0 else 5 if cracked or critical else 4 if heavy else 2)
 	shake=maxf(shake,force*66)
 	if melee:
 		technique.recoil=-source.get("direction",face)*(4.0 if heavy else 2.0)
@@ -666,7 +670,8 @@ func defeat(m,allow_event=true,source={}):
 	if vfx.foes.enabled:vfx.foes.death(m)
 	else:fx(4,m.a.position,1,1.7)
 	play("fall")
-	m.a.queue_free()
+	if m.boss:finale.begin(self,m)
+	else:m.a.queue_free()
 	mobs.erase(m)
 	kills+=1
 	book.defeat(m)
@@ -675,6 +680,7 @@ func defeat(m,allow_event=true,source={}):
 	if not m.boss:message("+%d XP    +%d COINS"%[20 if m.mini else 10,relics.income(5 if m.mini else 3)])
 
 func enter(id):
+	if finale.active():finale.finish(self)
 	life.orange=0
 	if "metrics" in OS.get_cmdline_user_args() and not reactions.stats.is_empty():
 		print("ROOM ",zone," ",JSON.stringify(reactions.stats))
@@ -767,6 +773,7 @@ func update_boss(m,dt):
 	a.phase=phase
 	a.stunned=m.state==3
 	a.casting=m.state==1
+	a.summoning=phase>=2 and a.casting and m.beat%4==0
 	a.modulate=Color("ffad83") if m.state==1 else Color.WHITE
 	m.wait-=dt
 	m.cd-=dt
@@ -786,10 +793,16 @@ func update_boss(m,dt):
 			m.reprise=(phase==3 or ascent.rank>=5) and m.beat%4==0
 			m.wait=[0.88,0.72,0.56][phase-1]
 			if m.reprise:m.wait=0.94
+			a.summoning=phase>=2 and m.beat%4==0
 			m.wind=m.wait
 			play("warn",-9)
 	elif m.wait<=0:
-		if m.get("reprise",false):
+		if phase==2 and m.beat%4==0 and not m.get("reprise",false):
+			for side in [-1,1]:
+				var source=Vector2(clampf(m.target+side*164,24,WIDTH-24),132)
+				bolts.append([source,(Vector2(m.target,260)-source).normalized()*195,2.6])
+			play("bolt")
+		elif m.get("reprise",false):
 			for side in [-1,1]:
 				bolts.append([Vector2(m.target+side*190,260),Vector2(-side*228,0),2.2])
 				if m.get("true_form",false):bolts.append([Vector2(m.target+side*270,194),Vector2(-side*228,0),2.5])
@@ -824,6 +837,11 @@ func draw_guard(m,labels):
 		if m.state==1 and m.get("reprise",false):
 			champions.reprise(self,m)
 			if m.has("true_form"):draw_line(Vector2(m.target-270,194),Vector2(m.target+270,194),Color("ff908599"),3)
+		if m.state==1 and m.beat%4==0 and m.hp<=80 and not m.get("reprise",false):
+			for side in [-1,1]:
+				var source=Vector2(clampf(m.target+side*164,24,WIDTH-24),132)
+				draw_circle(source,13,Color("d28dff88"))
+				draw_dashed_line(source,Vector2(m.target,260),Color("b0efff"),2,5)
 		if m.state==1 and m.beat%2==1:
 			for shift in ([0] if m.hp>80 else [-86,0,86]):
 				draw_rect(Rect2(m.target+shift-30,210,60,78),Color("ff345f66"))
@@ -875,6 +893,9 @@ func update_mobs(dt):
 		elif bolt[2]<=0:bolts.erase(bolt)
 
 func _physics_process(dt):
+	if finale.active():
+		finale.step(self,dt)
+		return
 	if book.panel=="hub":stall.hub.step(dt)
 	if book.panel=="":stall.hub.tales.intro=maxf(0,stall.hub.tales.intro-dt)
 	if vfx.foes.enabled and not vfx.foes.live.is_empty() and (ended or book.panel in ["level","route","relic"] or (book.panel=="" and frozen<=0 and not (emo.banner>0 and emo.full))):

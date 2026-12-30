@@ -31,5 +31,12 @@ func run():
 	h.shards=100
 	for i in 20:h.buy(g,i)
 	assert(h.unlocked==1048575 and h.slots==[4,9,14,19])
+	h.slots=[-1,-1,11,17]
+	g.hp=30
+	h.kill(g,{"elite":false,"mini":true,"boss":false})
+	assert(g.hp==40)
+	g.book.depth=11
+	g.book.visit()
+	assert(g.hp==50)
 	print("PASS hub, loadout, library, dummy and persistence")
 	quit()

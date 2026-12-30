@@ -42,6 +42,8 @@ func run():
 	g.book.visit()
 	for i in 3:g.harm(g.mobs.front(),500,0,true)
 	assert(s.wins==1 and s.stamps==5 and s.runs==2)
+	assert(g.finale.active())
+	key(g,KEY_ESCAPE)
 	key(g,KEY_3)
 	assert(s.has(2))
 	reload_current_scene()

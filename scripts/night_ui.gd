@@ -343,6 +343,10 @@ func overlay(game):
 	var b=g.book
 	var e=g.emo
 	var a=g.cards
+	if g.finale.active():
+		var t=g.finale.elapsed
+		if t>0.5:center(0,74,640,"DAWN",22,GOLD)
+		return
 	if b.panel=="ascent":
 		g.ascent.draw(self,g)
 		return
@@ -391,7 +395,7 @@ func overlay(game):
 			"map","forecast":
 				route_map()
 				return
-	if g.flash>0:g.rect(0,0,640,360,Color(1,0.1,0.15,g.flash))
+	if g.flash>0 and not g.framing.reduced:g.rect(0,0,640,360,Color(1,0.1,0.15,g.flash))
 	vitals(b)
 	g.champions.banner(self,g)
 	if g.stall.hub.tales.intro>0:
@@ -518,6 +522,8 @@ func radar(b):
 
 func vitals(b):
 	var hp=g.hp
+	var reclaim=g.life.available(g)
+	if reclaim>0:text(214,341,"+%d"%reclaim,11,"ffb46d")
 	var cap=g.relics.max_hp()
 	var accent="ff7566" if hp*4<=cap else GOLD
 	g.rect(6,323,203,31,"110e21ee")

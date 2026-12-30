@@ -1,9 +1,11 @@
 extends Node2D
 # The silhouette opens into a folding fan as the cast approaches.
+var dissolve=-1.0
 var clock=0.0
 var phase=1
 var casting=false
 var stunned=false
+var summoning=false
 func _process(dt):
 	if get_parent().book.panel!="" or get_parent().frozen>0 or (get_parent().emo.full and get_parent().emo.banner>0):return
 	clock+=dt
@@ -18,18 +20,22 @@ func fairy():
 	previous=phase
 	var morph=transition>=0 and clock-transition<0.9
 	var clip="phase%d_"%mini(phase,2)+("hurt" if stunned else ("castspell" if casting else "idle"))
-	if morph:clip="transformation_into_phase2"
+	if dissolve>=0:clip="phase2_death"
+	elif morph:clip="transformation_into_phase2"
+	elif summoning:clip="phase2_summonspirits"
 	var sheet=Art.asset("fairy_"+clip)
 	if not sheet:return false
 	var cols=int(sheet.get_width()/64)
 	var total=cols*int(sheet.get_height()/64)
 	var frame=int((clock-transition)*total/0.9) if morph else int(clock*9)%total
+	if dissolve>=0:frame=mini(13,int(dissolve*14))
 	var hue=Color("ff817a") if phase==3 else Color("ddcfff")
 	draw_circle(Vector2.ZERO,58,Color(hue,0.13))
 	draw_texture_rect_region(sheet,Rect2(-69,-69,138,138),Rect2(frame%cols*64,int(frame/cols)*64,64,64),hue*1.65)
 	return true
 
 func _draw():
+	if dissolve>=0:modulate.a=1-smoothstep(0.6,1.0,dissolve)
 	if fairy():return
 	var glow=Color("ffb55e") if phase==1 else Color("83efed")
 	if stunned:glow=Color.WHITE
