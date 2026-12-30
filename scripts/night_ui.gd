@@ -167,7 +167,9 @@ func pick():
 			backdrop("Choose your weapon",("DAILY "+g.ascent.daily if g.ascent.daily else "ASCENSION %d"%g.ascent.rank)+"     /     NIGHT %05d"%g.run_id)
 			hero_preview()
 			arsenal(b)
-			if g.stall.has(1):center(0,300,640,"Q    "+("Swift   /   18% shorter swings, up to -2 finisher damage" if g.stall.swift else "Standard   /   Switch to Swift stance"),11,JADE)
+			var resume="C   Continue room %d"%(g.archive.saved.state[1].depth+1) if not g.archive.saved.is_empty() else g.archive.warning
+			var stance="Q   "+("Swift" if g.stall.swift else "Standard") if g.stall.has(1) else ""
+			center(0,300,640,"I   History      Y   Legends      "+resume+"      "+stance,11,JADE)
 			center(0,320,640,"1–5   Choose for this run      /      F   Parry a rush or shot      J   Counter",12)
 			center(0,346,640,"P   Ascension    /    U   Hub    /    "+("H   Auntie Ba      /      " if g.stall.runs>0 else "")+("V   Change hero      /      " if g.visual.outfits.size()>1 else "")+g.visual.credit(),10,GOLD)
 		"level":
@@ -353,6 +355,9 @@ func overlay(game):
 	if g.finale.active():
 		var t=g.finale.elapsed
 		if t>0.5:center(0,74,640,"DAWN",22,GOLD)
+		return
+	if b.panel=="history":
+		g.archive.draw(self,g)
 		return
 	if b.panel=="secret":
 		g.secrets.menu(self,g)

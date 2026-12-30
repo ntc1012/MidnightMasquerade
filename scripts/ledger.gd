@@ -15,6 +15,7 @@ var index=0
 var panel="weapon":
 	set(value):
 		panel=value
+		if g and value=="route":g.archive.save(g)
 		if g:
 			for child in g.get_children():
 				if child is AnimatedSprite2D:child.speed_scale=child.get_meta("rate",1.0) if value=="" else 0.0
@@ -196,7 +197,13 @@ func handle(k):
 			elif k in [KEY_A,KEY_D]:g.stall.read(k)
 			else:g.stall.buy(g,i)
 		"ascent":g.ascent.key(g,k)
+		"history":g.archive.key(g,k)
 		"weapon":
+			if k==KEY_C and not g.archive.saved.is_empty():
+				var save=g.archive.saved
+				g.archive.launch(g,save.seed,save.rank,save.daily,true)
+				return true
+			if k==KEY_I:panel="history"
 			if k==KEY_P:panel="ascent"
 			if k==KEY_H and g.stall.runs>0:panel="stall"
 			if k==KEY_Q and g.stall.has(1):g.stall.swift=not g.stall.swift

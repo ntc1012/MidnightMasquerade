@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.29.4 | Hidden chambers
+# Midnight Masquerade v0.29.5 | Continue and history
+
+C resumes the last route checkpoint, including draft and forge RNG. The next completed route replaces it. Death or victory clears it. I browses the ten most recent results and R replays a seed. Corrupt checkpoints are retained.
+
+## Midnight Masquerade v0.29.4 | Hidden chambers
 
 Two to four seeded secrets per night. Hit cracks with weapons, arrows or skills. After clearing, E searches or enters, Esc returns. Eight finds include a bell race, a shrine bargain and an elemental cache.
 

@@ -20,6 +20,7 @@ func repay(g,token,counter):
 	if credit<=0:return
 	var heal=credit if counter or g.legend.active==9 else mini(credit,RETURN[g.gear])
 	g.hp+=heal
+	g.archive.rallied+=heal
 	g.relics.advance(g,g.relics.BLOOD,heal)
 	# Keep the original deadline when hitting during decay.
 	orange=maxi(0,orange-ceili(heal/maxf(0.001,clampf(until+1-g.time,0,1))))

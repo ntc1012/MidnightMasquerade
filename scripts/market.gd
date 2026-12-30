@@ -22,6 +22,7 @@ var arena=preload("res://scripts/arena.gd").new()
 var bolts=[]
 var clips=[]
 var fx_ids={}
+var archive=preload("res://scripts/archive.gd").new()
 var secrets=preload("res://scripts/secrets.gd").new()
 var legend=preload("res://scripts/legend.gd").new()
 var forge=preload("res://scripts/forge.gd").new()
@@ -168,6 +169,7 @@ func _ready():
 	ui.add_child(hud)
 	hud.draw.connect(draw_hud)
 	for i in 68:dust.append(Vector2(randf()*640,randf()*340))
+	archive.start(self)
 	hud.queue_redraw()
 
 func build_tiles():
