@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.27.0 | Three acts
+# Midnight Masquerade v0.27.1 | Moon market
+
+U at weapons or after a run opens the hub. Walk with A/D, E interacts. Spend shards on 20 unlocks across four slots. J tests base combo timing and DPS. Tab cycles library collections. Progress extends auntie23.json.
+
+## Midnight Masquerade v0.27.0 | Three acts
 
 12 seeded rooms. Tab previews the route. After the Necromancer choose a forge or cursed chest, arena or mimic, then sanctuary or blood shrine. Run python tools/import_night.py for optional local sprites.
 

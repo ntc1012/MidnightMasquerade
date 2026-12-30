@@ -89,3 +89,8 @@ if rar and Path(seven).exists():
         if data.startswith(b'\x89PNG'):
             (out/f'chest_{target}.png').write_bytes(data)
 
+pack('FREE_Character_Blacksmith',{'smith.png':'03_[Work_Loop].png'})
+pack('Training_Dummy_2D',{'dummy.png':'IDLE.png','dummy_hit.png':'HIT.png'})
+pack('free-pixel-portals',{'portal.png':'arcane_portal_128x128_idle_strip.png'})
+pack('Pixel_Dialogue_Portraits',{k+'.png':k+'_neutral.png' for k in ['rogue','old_sage','dwarf','elf_archer']})
+

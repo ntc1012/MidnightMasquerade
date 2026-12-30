@@ -39,12 +39,12 @@ func room_song(zone,kind):
 	else:song(ROOM_MUSIC.get(kind,ZONE_MUSIC[zone]))
 
 func song(title,custom=null):
-	if title==track and (active<0 or players[active].get_meta("custom",null)==custom):return
+	if title==track and (active<0 or players[active].get_meta("custom",false)==(custom if custom else false)):return
 	track=title
 	if players.is_empty():return
 	var next=1 if active==0 else 0
 	var player=players[next]
-	if not player.playing or player.get_meta("title","")!=title or player.get_meta("custom",null)!=custom:
+	if not player.playing or player.get_meta("title","")!=title or player.get_meta("custom",false)!=(custom if custom else false):
 		player.stop()
 		player.set_meta("custom",custom)
 		player.stream=custom if custom else load("res://sound/"+title+".ogg")

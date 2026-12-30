@@ -267,6 +267,14 @@ func _input(e):
 			AudioServer.set_bus_mute(0,muted)
 		stage.adjust(k)
 		return
+	if book.panel=="hub":
+		stall.hub.key(self,k)
+		hud.queue_redraw()
+		return
+	if k==KEY_U and (book.panel in ["weapon","stall"] or (ended and stall.settled and (hp>0 or combat.death>=1))):
+		book.panel="hub"
+		stall.hub.page=""
+		return
 	if ended and stall.settled and (hp>0 or combat.death>=1):
 		if k==KEY_TAB:report.visible=not report.visible
 		if report.visible and k in [KEY_A,KEY_D]:report.by_source=not report.by_source
@@ -828,6 +836,7 @@ func update_mobs(dt):
 		elif bolt[2]<=0:bolts.erase(bolt)
 
 func _physics_process(dt):
+	if book.panel=="hub":stall.hub.step(dt)
 	if vfx.foes.enabled and not vfx.foes.live.is_empty() and (ended or book.panel in ["level","route","relic"] or (book.panel=="" and frozen<=0 and not (emo.banner>0 and emo.full))):
 		vfx.foes.tick(dt)
 		queue_redraw()

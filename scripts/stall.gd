@@ -16,6 +16,7 @@ const AFTER=[
 	"That second bowl is still warm. Someone was here.",
 	"A coin rolled uphill this morning. Straight into your bowl.",
 	"I heard a thirteenth chime. Did you hear it too?"]
+var hub=preload("res://scripts/hub.gd").new()
 var file=""
 var records={}
 var stamps=0
@@ -39,6 +40,7 @@ func start(g):
 	if FileAccess.file_exists(file):
 		var data=JSON.parse_string(FileAccess.get_file_as_string(file))
 		if valid(data):
+			if data.has("moon"):hub.load_data(data.moon)
 			stamps=int(data.stamps)
 			runs=int(data.runs)
 			wins=int(data.wins)
@@ -70,6 +72,11 @@ func valid(data):
 	if not data is Dictionary or data.get("version",0)!=1:return false
 	for k in ["stamps","runs","wins","best","bits"]:
 		if typeof(data.get(k)) not in [TYPE_FLOAT,TYPE_INT] or data[k]<0 or data[k]!=floor(data[k]):return false
+	if data.has("moon"):
+		var moon=data.moon
+		if not moon is Dictionary or not moon.get("slots") is Array or moon.slots.size()!=4:return false
+		for v in moon.slots+[moon.get("shards"),moon.get("bits")]:
+			if typeof(v) not in [TYPE_INT,TYPE_FLOAT] or v!=floor(v):return false
 	if data.bits>7 or data.best>12 or data.wins>data.runs:return false
 	if not data.get("line") is String or not data.get("seen") is Array:return false
 	for s in data.seen:
@@ -81,7 +88,7 @@ func save():
 	var temp=file+".tmp"
 	var out=FileAccess.open(temp,FileAccess.WRITE)
 	if out:
-		out.store_string(JSON.stringify({"version":1,"records":records,"stamps":stamps,"runs":runs,"wins":wins,"best":best,"bits":bits,"line":line,"seen":seen}))
+		out.store_string(JSON.stringify({"version":1,"moon":hub.data(),"records":records,"stamps":stamps,"runs":runs,"wins":wins,"best":best,"bits":bits,"line":line,"seen":seen}))
 		out.flush()
 		var ok=out.get_error()==OK
 		out.close()
@@ -100,6 +107,7 @@ func finish(g,cause):
 	best=maxi(best,g.book.depth+1)
 	earned=1+int(g.book.depth/4)+int(won)*2
 	stamps+=earned
+	hub.shards+=earned+int(g.kills/5)
 	chapter=mini(runs-1,TALES.size())
 	var lines=[]
 	if won:lines.append("Madam left a silver coin in your bowl. She never tips.")
@@ -164,4 +172,6 @@ func draw(g):
 	var keys=[["1 2 3","Unlock"],["A D","Stories"]]
 	if settled:keys.append_array([["Tab","Report"],["R","Replay"],["N","New night"]])
 	else:keys.append(["Esc","Weapons"])
+	if b.panel=="hub":keys.append(["Esc","Market"])
+	else:keys.append(["U","Hub"])
 	Paper.keys(b,keys)

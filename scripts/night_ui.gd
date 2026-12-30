@@ -169,7 +169,7 @@ func pick():
 			arsenal(b)
 			if g.stall.has(1):center(0,300,640,"Q    "+("Swift   /   18% shorter swings, up to -2 finisher damage" if g.stall.swift else "Standard   /   Switch to Swift stance"),11,JADE)
 			center(0,320,640,"1–5   Choose for this run      /      F   Parry a rush or shot      J   Counter",12)
-			center(0,346,640,("H   Auntie Ba      /      " if g.stall.runs>0 else "")+("V   Change hero      /      " if g.visual.outfits.size()>1 else "")+g.visual.credit(),10,GOLD)
+			center(0,346,640,"U   Hub    /    "+("H   Auntie Ba      /      " if g.stall.runs>0 else "")+("V   Change hero      /      " if g.visual.outfits.size()>1 else "")+g.visual.credit(),10,GOLD)
 		"level":
 			backdrop("Choose an element","LEVEL %d     /     %d PICK%s LEFT"%[b.level,b.pending,"S" if b.pending>1 else ""])
 			for i in 3:
@@ -338,6 +338,9 @@ func overlay(game):
 	var b=g.book
 	var e=g.emo
 	var a=g.cards
+	if b.panel=="hub":
+		g.stall.hub.draw(self,g)
+		return
 	if b.panel=="passage":
 		b.passage.draw(self,g)
 		return

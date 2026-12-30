@@ -93,6 +93,7 @@ func defeat(m):
 		g.play("win")
 		return
 	passage.next(g)
+	g.stall.hub.kill(g,m)
 	gain(20 if m.mini else 10)
 	if not g.mobs.is_empty():return
 	g.bolts.clear()
@@ -130,6 +131,7 @@ func visit():
 	bought=[]
 	panel="shop" if stop else ""
 	g.enter(node().zone)
+	g.stall.hub.enter(g)
 	if node().kind in passage.ROOMS:passage.open(self)
 	if node().kind=="event":
 		panel="event"
