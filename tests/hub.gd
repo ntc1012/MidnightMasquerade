@@ -16,9 +16,8 @@ func run():
 	h.key(g,KEY_ESCAPE)
 	h.x=320
 	h.key(g,KEY_E)
-	h.key(g,KEY_J)
-	h.key(g,KEY_J)
-	assert(h.damage==1)
+	h.key(g,KEY_3)
+	assert(h.page=="Training" and h.weapon==2)
 	for i in 4:
 		h.tab=i
 		assert(h.archive(g).size()>=3)

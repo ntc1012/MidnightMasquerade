@@ -84,7 +84,7 @@ func strike(g,m,power,crit,source):
 	if 15 in slots and crit:g.reactions.poison(g,m)
 	if 18 in slots:power+=6 if rng.randf()<0.25 else -1
 	if 19 in slots:power+=3
-	return maxi(1,power)
+	return maxi(0,power)
 
 func drain(g,damage):
 	if 0 not in slots:return

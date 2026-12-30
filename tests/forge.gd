@@ -30,5 +30,22 @@ func run():
 	b.panel=""
 	f.step(g)
 	assert(m.hp==94)
+	f.slots=[4,15]
+	m.hp=10
+	m.maxhp=100
+	assert(f.strike(g,m,1,true,{})==10 and m.venom==1)
+	m.mini=true
+	assert(f.strike(g,m,1,false,{})==1)
+	m.mini=false
+	m.boss=true
+	assert(f.strike(g,m,1,false,{})==1)
+	for i in 30:f.schedule(g,m,5,2)
+	assert(f.queue.size()==24)
+	m.state=0
+	m.hp=1000
+	g.time+=1
+	f.step(g)
+	m.boss=false
+	assert(m.hp==1000-24*2 and f.queue.is_empty())
 	print("PASS forge")
 	quit()

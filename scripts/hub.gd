@@ -16,12 +16,7 @@ var page=""
 var tab=0
 var offset=0
 var clock=0.0
-var last=-10.0
-var start_time=0.0
-var damage=0
-var chain=0
 var weapon=0
-var ready_at=0.0
 var status=""
 var extra={}
 var tales=preload("res://scripts/tales.gd").new()
@@ -112,19 +107,8 @@ func key(g,k):
 			tab=(tab+1)%4
 			offset=0
 	elif page=="Training":
-		if i>=0 and i<5:
-			weapon=i
-			last=-10
-		if k==KEY_J and clock>=ready_at:
-			if clock-last>2:
-				start_time=clock
-				damage=0
-				chain=0
-			last=clock
-			ready_at=clock+[0.25,0.29,0.4][chain]*b.SPEED[weapon]
-			damage+=b.ATK[weapon][chain]
-			chain=(chain+1)%3
-			g.play("swing")
+		if i>=0 and i<5:weapon=i
+		if k in [KEY_J,KEY_ENTER]:g.training.launch(g,weapon)
 	elif k in [KEY_E,KEY_ENTER]:
 		tab=0
 		offset=0
@@ -201,7 +185,7 @@ func draw(ui,g):
 		var cx=68+i*126
 		ui.center(cx-62,116,124,STATIONS[i],13,ui.JADE if station()==i else ui.GOLD)
 		if i==1:strip(g,"smith",cx,64,64,10,1.6)
-		elif i==2:strip(g,"dummy_hit" if clock-last<0.5 else "dummy",cx,80,48,7 if clock-last<0.5 else 1,1.8)
+		elif i==2:strip(g,"dummy",cx,80,48,1,1.8)
 		elif i==4:strip(g,"portal",cx,128,128,12,1)
 		else:g.hud.draw_texture_rect_region(preload("res://art/portraits_sheet.png"),Rect2(cx-32,160,64,80),Rect2(128 if i==0 else 256,0,128,160))
 	var walking=page=="" and (Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_RIGHT))
@@ -219,8 +203,8 @@ func draw(ui,g):
 		ui.center(96,188,62,"Linh",11,ui.JADE)
 	g.hud.draw_circle(Vector2(x,253),4,Color(ui.JADE))
 	if page=="Training":
-		ui.center(0,285,640,"%s    /    Base combo   %d damage    %.1f DPS"%[b.NAMES[weapon],damage,damage/maxf(0.1,ready_at-start_time)],14)
-		ui.center(0,320,640,"1-5 weapon     J strike     Esc back")
+		ui.center(0,285,640,b.NAMES[weapon]+"   /   Practice room",14)
+		ui.center(0,320,640,"1-5 weapon     J enter training     Esc back")
 	else:
 		ui.center(0,286,640,STATIONS[station()] if station()!=0 or g.stall.runs else "Auntie opens after your first night",14,ui.JADE)
 		ui.center(0,322,640,"A / D   Walk       E   Interact     C   Stories       Esc   Return")

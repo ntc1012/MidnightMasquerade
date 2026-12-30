@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.29.5 | Continue and history
+# Midnight Masquerade v0.29.6 | Practice room and balance
+
+U opens the hub. Walk to Training, press E then J. Use T to edit weapon, four elements, two affixes, four relics and a discovered legend. R restarts the sample and keeps previous DPS. Esc returns to the hub. Practice uses live combat and leaves checkpoints and discoveries untouched. Tests cover boss mitigation, bounded procs and all five weapons.
+
+## Midnight Masquerade v0.29.5 | Continue and history
 
 C resumes the last route checkpoint, including draft and forge RNG. The next completed route replaces it. Death or victory clears it. I browses the ten most recent results and R replays a seed. Corrupt checkpoints are retained.
 

@@ -22,6 +22,7 @@ var arena=preload("res://scripts/arena.gd").new()
 var bolts=[]
 var clips=[]
 var fx_ids={}
+var training=preload("res://scripts/training.gd").new()
 var archive=preload("res://scripts/archive.gd").new()
 var secrets=preload("res://scripts/secrets.gd").new()
 var legend=preload("res://scripts/legend.gd").new()
@@ -170,6 +171,7 @@ func _ready():
 	hud.draw.connect(draw_hud)
 	for i in 68:dust.append(Vector2(randf()*640,randf()*340))
 	archive.start(self)
+	training.start(self)
 	hud.queue_redraw()
 
 func build_tiles():
@@ -271,6 +273,7 @@ func _input(e):
 			if emo.full and emo.banner>0:combat.cancel()
 			else:combat.release(self)
 		return
+	if training.active and training.key(self,k):return
 	if k==KEY_F7:
 		framing.toggle(self)
 		return
@@ -404,7 +407,7 @@ func reset_timing():
 	air=2
 
 func damage(fall=false,incoming=0.0,cause="battle",amount=10):
-	if ended:return
+	if ended or training.active:return
 	if dash>0 and not fall:
 		if not perfect and dash>=0.045:
 			perfect=true
@@ -567,7 +570,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	if melee or slot>=0:power=relics.direct(self,m,element,power,critical,slot)
 	if melee and heavy and relics.IRON in relics.owned:power+=1
 	if melee and combo==2 and relics.PYRE in relics.owned:power+=4
-	if melee:power=forge.strike(self,m,power,critical,source)+legend.strike(self,m,source,heavy)
+	if melee and power>0:power=forge.strike(self,m,power,critical,source)+legend.strike(self,m,source,heavy)
 	var breach=melee and not dot and m.state==1 and m.get("cc_ready",0)<=time
 	if melee and not dot and power>0:
 		life.repay(self,source.get("credit",source.get("attack",{})),source.get("counter",combat.counter))
@@ -672,6 +675,9 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 	if m.hp<=0:defeat(m,reaction_guard<0 or source.get("poison_kill",false),source)
 
 func defeat(m,allow_event=true,source={}):
+	if training.active:
+		m.hp=m.maxhp
+		return
 	if m not in mobs:return
 	if ascent.awaken(self,m):return
 	if m.get("thrall",false):
@@ -898,6 +904,9 @@ func update_mobs(dt):
 			m.immune-=dt
 			if m.immune<=0:m.guard=m.cap
 		if reactions.control.step(self,m,dt):continue
+		if training.active:
+			m.a.position=Vector2(280,258)
+			continue
 		var speed=dt if m.state==3 else dt*reactions.control.speed(self,m)
 		if m.state==0 and not m.boss and not m.mini and absf(m.a.position.x-hero.position.x)>510:continue
 		if m.boss:
@@ -972,7 +981,7 @@ func _physics_process(dt):
 		hud.queue_redraw()
 		return
 	time+=dt
-	if not mobs.is_empty():report.seconds+=dt
+	if not mobs.is_empty() and (not training.active or training.started):report.seconds+=dt
 	visual.cast_time=maxf(0,visual.cast_time-dt)
 	technique.tick(self,dt)
 	combat.tick(self,dt)
@@ -1086,7 +1095,7 @@ func _physics_process(dt):
 	if swing>0 and swing<=duration*(1-combat.TIMING[family()]) and not hit:
 		hit=true
 		strike()
-	if not ended and book.panel=="":arena.tick(self,dt)
+	if not training.active and not ended and book.panel=="":arena.tick(self,dt)
 	if not ended and book.panel=="":update_mobs(dt)
 	var row=0
 	var frame=int(time*6.2)%15
@@ -1191,6 +1200,7 @@ func _draw():
 	var ordered=mobs.duplicate()
 	ordered.sort_custom(func(a,b):return int(a.elite)>int(b.elite))
 	for m in ordered:
+		if training.active:training.dummy(self,m)
 		draw_guard(m,labels)
 		var at_head=m.a.position-Vector2(0,138 if m.boss else 95)
 		var count=0

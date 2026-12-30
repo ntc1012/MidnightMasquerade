@@ -13,6 +13,7 @@ func category(source,melee):
 	if melee or source.get("weapon",false):return 0
 	if source.get("slot",-1)==2:return 1
 	if source.get("slot",-1)==3:return 2
+	if source.get("affix",false):return 0
 	if source.get("echo",false) or source.get("relic",false):return 5
 	if source.get("dot",false) or source.has("poison_kill"):return 4
 	if source.has("reaction_guard"):return 3

@@ -75,7 +75,7 @@ func gain(amount):
 		xp-=threshold()
 		level+=1
 		var old_cap=g.relics.max_hp()
-		g.relics.growth=mini(100,g.relics.growth+12)
+		g.relics.growth=maxi(g.relics.growth,mini(100,g.relics.growth+12))
 		if g.hp>0:g.hp+=g.relics.max_hp()-old_cap
 		pending+=1
 	if pending>0 and panel!="level":offer()

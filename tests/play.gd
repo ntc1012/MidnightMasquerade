@@ -19,7 +19,9 @@ func run():
 				shops+=1
 				b.handle(KEY_2)
 				b.handle(KEY_ENTER)
+			elif b.panel=="replace":b.handle(KEY_1)
 			elif b.panel=="route":
+				assert(not g.archive.read_save(g).is_empty())
 				var target=0
 				for i in b.exits().size():
 					var room=b.exits()[i]

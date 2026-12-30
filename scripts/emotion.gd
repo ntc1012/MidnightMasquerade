@@ -35,7 +35,7 @@ func event(g,id):
 	windows.fill(0.0)
 	full=id not in known
 	banner=1.35 if full else 0.85
-	if full:
+	if full and not g.training.active:
 		known.append(id)
 		var file=FileAccess.open(path,FileAccess.WRITE)
 		if file:file.store_var(known)

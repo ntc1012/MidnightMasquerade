@@ -233,7 +233,8 @@ func pick():
 				var hint="C   Pact   /   -15 max HP for "+a.ELEMENT[deal[1]]+" II in "+["Attack","Passive","Skill","Ultimate"][deal[0]]
 				center(0,298,640,hint+("   [ON]" if b.wager else "   [OFF]"),11,"ff9191" if b.wager else GOLD)
 			var clue=""
-			if g.secrets.available():clue="     E   "+("Hidden chamber" if g.secrets.opened else "Search cracks   /   Esc return")
+			if g.archive.warning!="":clue="   "+g.archive.warning
+			elif g.secrets.available():clue="     E   "+("Hidden chamber" if g.secrets.opened else "Search cracks   /   Esc return")
 			center(0,342,640,"F   Night forge      Y   Legendary paths"+clue,11,JADE)
 			center(0,320,640,"Press 1 to face Madam Market" if num==1 else "1 - 3   Choose     /     Tab   Preview route",12)
 
@@ -352,6 +353,9 @@ func overlay(game):
 	var b=g.book
 	var e=g.emo
 	var a=g.cards
+	if g.training.active:
+		g.training.draw(self,g)
+		return
 	if g.finale.active():
 		var t=g.finale.elapsed
 		if t>0.5:center(0,74,640,"DAWN",22,GOLD)

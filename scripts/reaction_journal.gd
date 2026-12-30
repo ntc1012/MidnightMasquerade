@@ -31,6 +31,7 @@ const NOTES=[
 	["Combine holy light with poison stacks.","Spend poison for up to 15 energy.","Three stacks also heal 10 HP outside bosses."],
 	["Apply both marks to one foe.","Step inside once to regain 10 HP.","The tide hits every 0.75s for 3s."]
 ]
+var practice=false
 var path=""
 var known=[]
 var cursor=0
@@ -51,6 +52,7 @@ func discover(r,id):
 	if id in known:return false
 	known.append(id)
 	cursor=id
+	if practice:return true
 	var saved=[]
 	for entry in known:saved.append(r.PAIRS[entry])
 	var file=FileAccess.open(path,FileAccess.WRITE)

@@ -51,7 +51,10 @@ func read_save(g):
 	for i in d.state.size():
 		if not d.state[i] is Dictionary:return {}
 		for key in groups(g)[i][1].split(" "):
-			if not d.state[i].has(key) or typeof(d.state[i][key])!=typeof(groups(g)[i][0].get(key)):return {}
+			if not d.state[i].has(key):return {}
+			var expected=typeof(groups(g)[i][0].get(key))
+			var actual=typeof(d.state[i][key])
+			if actual!=expected and not (actual in [TYPE_INT,TYPE_FLOAT] and expected in [TYPE_INT,TYPE_FLOAT]):return {}
 	var b=d.state[1]
 	if b.depth<0 or b.depth>=11 or b.index<0 or b.index>=g.book.graph[b.depth].size():return {}
 	if d.state[0].gear not in range(5) or d.state[4].slots.size()!=4:return {}
@@ -99,7 +102,8 @@ func restore(g):
 	var list=groups(g)
 	for i in list.size():
 		for key in list[i][1].split(" "):list[i][0].set(key,saved.state[i][key])
-	g.stall.hub.extra.legends=saved.legends
+	g.stall.hub.extra.legends=int(g.stall.hub.extra.get("legends",0))|saved.legends
+	if g.emo.active>=0:g.actor.self_modulate=Color(g.emo.TONES[g.emo.active]).lightened(0.28)
 	var rng=streams(g)
 	for i in rng.size():rng[i].state=saved.rng[i]
 	g.forge.sync(g)
