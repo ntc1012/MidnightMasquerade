@@ -22,6 +22,7 @@ var arena=preload("res://scripts/arena.gd").new()
 var bolts=[]
 var clips=[]
 var fx_ids={}
+var secrets=preload("res://scripts/secrets.gd").new()
 var legend=preload("res://scripts/legend.gd").new()
 var forge=preload("res://scripts/forge.gd").new()
 var loot=preload("res://scripts/loot.gd").new()
@@ -737,6 +738,7 @@ func enter(id):
 	arena.setup(self,room)
 	if room.kind=="vault":layout.ledges=[[4,7,3],[9,5,5],[15,7,3]]
 	WIDTH=Routes.extend(layout,room,book.depth,run_id)
+	secrets.enter(self)
 	if is_instance_valid(walkway):
 		walkway.name="Previous"
 		walkway.queue_free()
@@ -1176,6 +1178,7 @@ func _draw():
 		vfx.magic.draw(self)
 		reactions.draw(self)
 	arena.draw(self)
+	secrets.draw(self)
 	enemies.warnings(self)
 	vfx.foes.draw(self)
 	for b in bolts:

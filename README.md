@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.29.3 | Relic evolution
+# Midnight Masquerade v0.29.4 | Hidden chambers
+
+Two to four seeded secrets per night. Hit cracks with weapons, arrows or skills. After clearing, E searches or enters, Esc returns. Eight finds include a bell race, a shrine bargain and an elemental cache.
+
+## Midnight Masquerade v0.29.3 | Relic evolution
 
 60 relics and 24 bonds. Track Rally, parries, kills or a post-revival boss kill in the bag. Ten kills cleanse an equipped curse. P trades an offer for one duplicate upgrade on the first unpolished relic.
 

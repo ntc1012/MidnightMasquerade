@@ -53,6 +53,7 @@ func start(owner_node):
 	rng.seed=g.run_id*53
 	g.forge.rng.seed=g.run_id*131
 	graph=g.Routes.graph(g.run_id)
+	g.secrets.generate(g.run_id)
 	g.relics.rng.seed=g.run_id*97
 	g.relics.spark_rng.seed=g.run_id*103
 	g.relics.echo_rng.seed=g.run_id*101
@@ -168,6 +169,7 @@ func resume_rewards():
 func handle(k):
 	if g.ended:return false
 	var i=k-KEY_1
+	if g.secrets.key(g,k):return true
 	if panel=="forge":
 		g.forge.key(g,k)
 		return true

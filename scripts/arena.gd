@@ -48,6 +48,7 @@ func setup(g,room):
 	if g.ascent.rank>=8 and zone!="court":second=Rect2(150,240,66,48)
 
 func touch(g,el,at,reach):
+	g.secrets.touch(g,el,at,reach)
 	props.touch(g,el,at,reach)
 	if zone=="" or el<0 or not (area.grow(reach).has_point(at) or (second.has_area() and second.grow(reach).has_point(at))):return
 	var next={"market":{0:"burn",7:"wet"},"roofs":{3:"gust",1:"still"},
