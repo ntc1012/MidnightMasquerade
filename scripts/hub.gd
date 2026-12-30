@@ -133,6 +133,7 @@ func key(g,k):
 		if page=="Depart":
 			page=""
 			if g.ended:
+				g.get_tree().set_meta("daily","")
 				g.get_tree().set_meta("night_seed",randi_range(10000,99999))
 				g.get_tree().reload_current_scene()
 			else:b.panel="weapon"

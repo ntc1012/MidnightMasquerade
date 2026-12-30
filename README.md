@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.27.2 | Stories after midnight
+# Midnight Masquerade v0.27.3 | Ascension and daily seed
+
+P at weapon select opens records and challenges. A/D and Enter set a rank. Each highest-rank win opens the next through A10. Y starts the UTC daily route on A0. Personal best counts cleared rooms x1000 plus kills. Daily seed fixes map generation, not progression.
+
+## Midnight Masquerade v0.27.2 | Stories after midnight
 
 Press C in the hub. A/D selects speakers, E continues and V changes dialogue language. Use 1 to arrange a bargain or accept a bounty. G trades at a shop once per night. Clear the arena to rescue Linh. 60 bilingual dialogue lines.
 

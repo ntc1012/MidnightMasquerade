@@ -11,6 +11,7 @@ const STEPS={
 var paths=preload("res://scripts/crossroads.gd").new()
 var props=preload("res://scripts/breakables.gd").new()
 var zone=""
+var second=Rect2()
 var area=Rect2()
 var elapsed=0.0
 var mode=""
@@ -28,6 +29,7 @@ func setup(g,room):
 	active=false
 	props.items.clear()
 	paths.reset(room)
+	second=Rect2()
 	if zone=="":return
 	var variant=g.Routes.ZONES[zone].pool.find(room.part)
 	var offset=32*(posmod(variant,3)-1)
@@ -42,10 +44,12 @@ func setup(g,room):
 	g.layout.shards=[Vector2((ledge[0]+1)*32,ledge[1]*32-24)]
 	props.setup(g,zone)
 	period=5.2 if zone=="market" else 4.2
+	if g.ascent.rank>=6:period*=0.84
+	if g.ascent.rank>=8 and zone!="court":second=Rect2(150,240,66,48)
 
 func touch(g,el,at,reach):
 	props.touch(g,el,at,reach)
-	if zone=="" or el<0 or not area.grow(reach).has_point(at):return
+	if zone=="" or el<0 or not (area.grow(reach).has_point(at) or (second.has_area() and second.grow(reach).has_point(at))):return
 	var next={"market":{0:"burn",7:"wet"},"roofs":{3:"gust",1:"still"},
 		"canal":{2:"charge",1:"ice",6:"toxic"},"court":{5:"holy",4:"broken"},
 		"foundry":{1:"jam",2:"reverse"}}[zone].get(el,"")
@@ -57,7 +61,7 @@ func touch(g,el,at,reach):
 	if g.vfx.magic.enabled:g.vfx.magic.contact(g,0,el,area.get_center())
 
 func inside(p):
-	return p.x>=area.position.x and p.x<=area.end.x and p.y>=237
+	return p.y>=237 and ((p.x>=area.position.x and p.x<=area.end.x) or (second.has_area() and p.x>=second.position.x and p.x<=second.end.x))
 
 func reflect(g,bolt,old):
 	if zone!="court" or mode=="broken" or bolt.size()>3:return
@@ -137,6 +141,9 @@ func draw(g):
 			g.draw_line(p-Vector2(0,84),p,Color("311e36"),2)
 			g.draw_rect(Rect2(p-Vector2(6,9),Vector2(12,18)),tone)
 			g.draw_rect(Rect2(p-Vector2(9,12),Vector2(18,4)),Color("321f30"))
+	if second.has_area():
+		g.draw_rect(second,Color(tone,0.42 if active else (0.25 if warn else 0.09)))
+		g.draw_line(Vector2(150,286),Vector2(216,286),tone,3)
 	if active or warn:g.draw_rect(area,Color(tone,0.25 if active else 0.12))
 	g.draw_line(Vector2(area.position.x,286),Vector2(area.end.x,286),tone,3)
 	for i in 15:

@@ -16,6 +16,7 @@ var champions=preload("res://scripts/champions.gd").new()
 var bonds=preload("res://scripts/bonds.gd").new()
 var mastery=preload("res://scripts/mastery.gd").new()
 var report=preload("res://scripts/run_report.gd").new()
+var ascent=preload("res://scripts/ascent.gd").new()
 var stall=preload("res://scripts/stall.gd").new()
 var arena=preload("res://scripts/arena.gd").new()
 var bolts=[]
@@ -149,6 +150,7 @@ func _ready():
 	actor.material=lighting.surface
 	book.start(self)
 	stall.start(self)
+	ascent.start(self)
 	stage.scenery("market")
 	stage.song("looking-glass")
 	hero.visible=false
@@ -196,8 +198,9 @@ func spawn_enemy(kind,x,mini=false):
 	a.z_index=2
 	a.position=Vector2(x,202 if kind==1 and zone!="foundry" else 256)
 	add_child(a)
-	var elite=not mini and (book.node().kind=="elite" or mobs.size()==3 or (book.node().kind=="hunt" and mobs.size()==1 and book.depth>0))
+	var elite=not mini and ((ascent.rank>=3 and book.node().kind in ["coin","xp"] and mobs.size()<2) or book.node().kind=="elite" or mobs.size()==3 or (book.node().kind=="hunt" and mobs.size()==1 and book.depth>0))
 	var points=[8,7,9][kind]+2*(Routes.ZONES[zone].tier-1)+int(elite)*8
+	if ascent.rank>=2:points+=2
 	if elite:
 		a.scale=Vector2(1.25,1.25)
 		a.modulate=Color("ffbc87")
@@ -205,6 +208,9 @@ func spawn_enemy(kind,x,mini=false):
 	mobs.append({"a":a,"kind":kind,"elite":elite,"boss":false,"cap":4 if elite else 2,"guard":4 if elite else 2,"immune":0.0,"hp":points,"maxhp":points,"state":0,"wait":0.0,"cd":0.4,"dir":-1,"home":x})
 	enemies.setup(self,mobs.back(),mini)
 	champions.recruit(self,mobs.back())
+	if ascent.rank>=7:
+		mobs.back().cap+=1
+		mobs.back().guard+=1
 	vfx.foes.emit(vfx.foes.ELITE if mobs.back().elite else vfx.foes.ENTRY,a.position,95,0.45)
 
 func play(s,db=-9,pitch=1.0):
@@ -292,6 +298,7 @@ func _input(e):
 		hud.queue_redraw()
 		return
 	if k in [KEY_R,KEY_N]:
+		if k==KEY_N:get_tree().set_meta("daily","")
 		get_tree().set_meta("night_seed",run_id if k==KEY_R else randi_range(10000,99999))
 		get_tree().reload_current_scene()
 		return
@@ -621,6 +628,7 @@ func harm(m,power,push,heavy,critical=false,melee=false,source={}):
 
 func defeat(m,allow_event=true,source={}):
 	if m not in mobs:return
+	if ascent.awaken(self,m):return
 	if m.get("thrall",false):
 		vfx.foes.emit(vfx.foes.SOUL,m.a.position,90)
 		m.a.queue_free()
@@ -687,6 +695,7 @@ func enter(id):
 	elif room.kind=="boss":spawn_madam()
 	elif not book.stop and room.kind!="treasure":
 		for spawn in layout.foes:spawn_enemy(posmod(spawn[0]+(run_id%3 if book.depth>0 else 0),3),spawn[1])
+		if ascent.rank>=1 and room.kind in ["coin","xp","hunt","elite"]:spawn_enemy(run_id%3,575)
 		if room.kind=="mini":spawn_enemy(0,510,true)
 	hurt=0
 	landed=0
@@ -748,7 +757,7 @@ func update_boss(m,dt):
 			m.state=1
 			m.beat+=1
 			m.target=hero.position.x
-			m.reprise=phase==3 and m.beat%4==0
+			m.reprise=(phase==3 or ascent.rank>=5) and m.beat%4==0
 			m.wait=[0.88,0.72,0.56][phase-1]
 			if m.reprise:m.wait=0.94
 			m.wind=m.wait
@@ -757,6 +766,7 @@ func update_boss(m,dt):
 		if m.get("reprise",false):
 			for side in [-1,1]:
 				bolts.append([Vector2(m.target+side*190,260),Vector2(-side*228,0),2.2])
+				if m.get("true_form",false):bolts.append([Vector2(m.target+side*270,194),Vector2(-side*228,0),2.5])
 			play("bolt")
 		elif m.beat%2:
 			for shift in ([0] if phase==1 else [-86,0,86]):
@@ -769,7 +779,7 @@ func update_boss(m,dt):
 			vfx.foes.emit(vfx.foes.VOLLEY,a.position,107)
 			var aim=(hero.position-Vector2(0,26)-a.position).normalized()
 			for j in range(-phase,phase+1):
-				bolts.append([a.position,aim.rotated(0.34*j)*154,3.5])
+				bolts.append([a.position,aim.rotated(0.34*j)*(188 if ascent.rank>=9 else 154),3.5])
 			play("bolt")
 		m.state=0
 		m.cd=[0.9,0.65,0.42][phase-1]
@@ -785,13 +795,15 @@ func draw_guard(m,labels):
 	var at=pos-Vector2(0,62 if not m.boss else 99)
 	var col=Color("ffc169")
 	if m.boss:
-		if m.state==1 and m.get("reprise",false):champions.reprise(self,m)
+		if m.state==1 and m.get("reprise",false):
+			champions.reprise(self,m)
+			if m.has("true_form"):draw_line(Vector2(m.target-270,194),Vector2(m.target+270,194),Color("ff908599"),3)
 		if m.state==1 and m.beat%2==1:
 			for shift in ([0] if m.hp>80 else [-86,0,86]):
 				draw_rect(Rect2(m.target+shift-30,210,60,78),Color("ff345f66"))
 				draw_rect(Rect2(m.target+shift-30,285,60,3),Color("ffe46e"))
 		draw_rect(Rect2(at.x-68,at.y-30,136,22),Color("100e20e7"))
-		world_text(at-Vector2(61,14),"ACT %d    %03d / 120"%[1 if m.hp>80 else (2 if m.hp>40 else 3),m.hp],11,Color("fff0cd"))
+		world_text(at-Vector2(61,14),"ACT %d    %03d / %d"%[4 if m.has("true_form") else (1 if m.hp>80 else (2 if m.hp>40 else 3)),m.hp,m.maxhp],11,Color("fff0cd"))
 	else:enemies.mark(self,m,labels)
 	draw_rect(Rect2(at.x-16,at.y,32,5),Color("1e1128"))
 	draw_rect(Rect2(at.x-15,at.y+1,30.0*m.guard/m.cap,3),col)

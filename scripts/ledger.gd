@@ -148,7 +148,7 @@ func buy(i):
 		purse-=g.relics.cost(COST[i])
 		bought.append(i)
 		match i:
-			0:g.hp=mini(g.relics.max_hp(),g.hp+3)
+			0:g.hp=mini(g.relics.max_hp(),g.hp+3-int(g.ascent.rank>=4))
 			1:bonus+=1
 			2:magic+=3
 		status="Purchased "+STOCK[i]
@@ -182,7 +182,9 @@ func handle(k):
 			if k in [KEY_ESCAPE,KEY_H]:panel="weapon"
 			elif k in [KEY_A,KEY_D]:g.stall.read(k)
 			else:g.stall.buy(g,i)
+		"ascent":g.ascent.key(g,k)
 		"weapon":
+			if k==KEY_P:panel="ascent"
 			if k==KEY_H and g.stall.runs>0:panel="stall"
 			if k==KEY_Q and g.stall.has(1):g.stall.swift=not g.stall.swift
 			if k==KEY_V:g.visual.switch_actor(g.actor)

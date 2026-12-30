@@ -164,12 +164,12 @@ func pick():
 	match b.panel:
 		"weapon":
 			g.hud.draw_texture_rect(MIRROR,Rect2(0,0,640,360),false)
-			backdrop("Choose your weapon","MIDNIGHT MASQUERADE     /     NIGHT %05d"%g.run_id)
+			backdrop("Choose your weapon",("DAILY "+g.ascent.daily if g.ascent.daily else "ASCENSION %d"%g.ascent.rank)+"     /     NIGHT %05d"%g.run_id)
 			hero_preview()
 			arsenal(b)
 			if g.stall.has(1):center(0,300,640,"Q    "+("Swift   /   18% shorter swings, up to -2 finisher damage" if g.stall.swift else "Standard   /   Switch to Swift stance"),11,JADE)
 			center(0,320,640,"1–5   Choose for this run      /      F   Parry a rush or shot      J   Counter",12)
-			center(0,346,640,"U   Hub    /    "+("H   Auntie Ba      /      " if g.stall.runs>0 else "")+("V   Change hero      /      " if g.visual.outfits.size()>1 else "")+g.visual.credit(),10,GOLD)
+			center(0,346,640,"P   Ascension    /    U   Hub    /    "+("H   Auntie Ba      /      " if g.stall.runs>0 else "")+("V   Change hero      /      " if g.visual.outfits.size()>1 else "")+g.visual.credit(),10,GOLD)
 		"level":
 			backdrop("Choose an element","LEVEL %d     /     %d PICK%s LEFT"%[b.level,b.pending,"S" if b.pending>1 else ""])
 			for i in 3:
@@ -241,7 +241,7 @@ func shop():
 		var sold=i in b.bought
 		g.rect(191,y,393,51,"c9b18b" if sold else "f6dfb5")
 		Paper.text(b,204,y+20,str(i+1)+"     "+b.STOCK[i],13,Paper.RED)
-		Paper.text(b,232,y+39,b.BENEFIT[i],11)
+		Paper.text(b,232,y+39,"Restore 2 HP" if i==0 and g.ascent.rank>=4 else b.BENEFIT[i],11)
 		Paper.text(b,501,y+28,"Sold" if sold else "%d coins"%g.relics.cost(b.COST[i]),12,Paper.TEAL)
 	if g.stall.hub.extra.get("offer",false) and g.stall.hub.tales.trades==0:Paper.text(b,54,297,"G   Gipsy   /   1 HP for 16 coins",11,Paper.RED)
 	Paper.text(b,54,274,"HP   %d / %d      ·      "%[g.hp,g.relics.max_hp()]+b.status,12)
@@ -343,6 +343,9 @@ func overlay(game):
 	var b=g.book
 	var e=g.emo
 	var a=g.cards
+	if b.panel=="ascent":
+		g.ascent.draw(self,g)
+		return
 	if b.panel=="hub":
 		g.stall.hub.draw(self,g)
 		return
@@ -464,8 +467,8 @@ func overlay(game):
 		if chief.state==1:center(218,52,202,chief.pattern.to_upper(),11,JADE if chief.pattern in g.enemies.RUNS+g.enemies.SHOTS else "ff8d70")
 	elif not g.mobs.is_empty() and g.mobs[0].boss:
 		g.rect(218,5,202,34,"110e21ed")
-		center(218,20,202,"MADAM MARKET",11,GOLD)
-		g.rect(227,27,184*g.mobs[0].hp/120.0,5,"ff5d7b")
+		center(218,20,202,"LAST COLLECTOR" if g.mobs[0].has("true_form") else "MADAM MARKET",11,GOLD)
+		g.rect(227,27,184*float(g.mobs[0].hp)/g.mobs[0].maxhp,5,"ff5d7b")
 	elif g.notice_t>0:center(196,29,238,g.notice,12,GOLD)
 	if b.passage.wave>0 and b.panel=="":
 		var cue="Wave %d / 3"%b.passage.wave if b.node().kind!="mimic" else "Mimic"

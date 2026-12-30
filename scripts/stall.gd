@@ -101,6 +101,7 @@ func finish(g,cause):
 	settled=true
 	hub.tales.memory(g,cause)
 	g.report.finish(g,cause)
+	g.ascent.finish(g)
 	records=g.report.best
 	var won=g.hp>0
 	runs+=1

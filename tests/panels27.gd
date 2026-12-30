@@ -15,7 +15,7 @@ func run():
 	b.visit()
 	await process_frame
 	await process_frame
-	for panel in ["route","forecast"]:
+	for panel in ["route","forecast","ascent"]:
 		b.panel=panel
 		await process_frame
 		await process_frame

@@ -34,7 +34,7 @@ func choose(b,k):
 			if first:b.bonus+=2
 			else:b.magic+=4
 		"rest":
-			if first:g.hp=mini(g.relics.max_hp(),g.hp+3)
+			if first:g.hp=mini(g.relics.max_hp(),g.hp+3-int(g.ascent.rank>=4))
 			else:
 				g.relics.debt=0
 				cursed=false
@@ -79,7 +79,7 @@ func draw(ui,g):
 	var tex=Art.asset("chest_idle" if kind=="mimic" else "node_"+row[6])
 	if tex:g.hud.draw_texture_rect_region(tex,Rect2(276,100,88,88),Rect2(0,0,tex.get_height(),tex.get_height()))
 	else:ui.reward_mark(kind,Vector2(320,144),32)
-	ui.center(0,216,640,row[4],14,row[3])
+	ui.center(0,216,640,"1   Recover 2 HP" if kind=="rest" and g.ascent.rank>=4 else row[4],14,row[3])
 	ui.center(0,250,640,row[5],14)
 	if kind in ["altar","rest","smith"]:ui.center(0,313,640,"Enter   /   Pass")
 	if kind=="curse":ui.center(0,313,640,"Taking a hit leaves a curse (-1 weapon damage). Full bag pays 25 coins.")
