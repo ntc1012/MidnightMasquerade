@@ -11,7 +11,7 @@ var REWARDS={"event":["Encounter","Choose once",2,"d6a3ff"],"vault":["Hidden vau
 var g
 
 func text(x,y,s,size=11,c="fff0d5",width=-1,align=HORIZONTAL_ALIGNMENT_LEFT):
-	var font=Art.font(size)
+	var font=Art.font(size) if s.length()==s.to_utf8_buffer().size() else ThemeDB.fallback_font
 	if width>0 and font.get_string_size(s,0,-1,size).x>width:font=ThemeDB.fallback_font
 	g.hud.draw_string(font,Vector2(x,y),s,align,width,size,Color(c))
 
@@ -221,7 +221,11 @@ func pick():
 				if room.kind=="event":center(x-88,187,176,"+%d XP"%(g.Routes.PARTS[room.part][1].size()*10),10,JADE)
 				elif room.kind not in ["shop","treasure","vault","boss"]:
 					center(x-92,187,184,g.arena.NAMES[room.zone],10,JADE)
-			if g.arena.paths.door:center(0,281,640,"G    Enter the hidden stall",11,JADE)
+			if b.node().kind=="mini":center(0,281,640,g.stall.hub.tales.voice(g,5 if b.depth==3 else 7),11,JADE)
+			elif b.node().kind=="arena" and g.stall.hub.tales.rescued_now:center(0,281,640,"Linh   /   +3 Moon Shards",11,JADE)
+			elif g.stall.hub.tales.completed:
+				center(0,281,640,"Black Scarf   /   +4 Moon Shards",11,JADE)
+			elif g.arena.paths.door:center(0,281,640,"G    Enter the hidden stall",11,JADE)
 			var deal=b.pact()
 			if not deal.is_empty():
 				var hint="C   Pact   /   -1 max HP for "+a.ELEMENT[deal[1]]+" II in "+["Attack","Passive","Skill","Ultimate"][deal[0]]
@@ -239,6 +243,7 @@ func shop():
 		Paper.text(b,204,y+20,str(i+1)+"     "+b.STOCK[i],13,Paper.RED)
 		Paper.text(b,232,y+39,b.BENEFIT[i],11)
 		Paper.text(b,501,y+28,"Sold" if sold else "%d coins"%g.relics.cost(b.COST[i]),12,Paper.TEAL)
+	if g.stall.hub.extra.get("offer",false) and g.stall.hub.tales.trades==0:Paper.text(b,54,297,"G   Gipsy   /   1 HP for 16 coins",11,Paper.RED)
 	Paper.text(b,54,274,"HP   %d / %d      ·      "%[g.hp,g.relics.max_hp()]+b.status,12)
 	Paper.keys(b,[["1 2 3","Buy"],["Enter","Next passage"]])
 
@@ -386,6 +391,7 @@ func overlay(game):
 	if g.flash>0:g.rect(0,0,640,360,Color(1,0.1,0.15,g.flash))
 	vitals(b)
 	g.champions.banner(self,g)
+	if g.stall.hub.tales.intro>0:center(0,93,640,g.stall.hub.tales.voice(g,8 if b.depth==11 else (4 if b.depth==3 else 6)),13,GOLD)
 	var paths=g.arena.paths
 	if paths.trial=="survive":center(194,51,240,"SURVIVE    %.1f s"%maxf(0,10-paths.clock),12,JADE)
 	if paths.trial=="flawless":center(194,51,240,"UNHURT   +12" if paths.unhurt else "BONUS LOST",11,GOLD)

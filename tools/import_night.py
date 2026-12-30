@@ -94,3 +94,4 @@ pack('Training_Dummy_2D',{'dummy.png':'IDLE.png','dummy_hit.png':'HIT.png'})
 pack('free-pixel-portals',{'portal.png':'arcane_portal_128x128_idle_strip.png'})
 pack('Pixel_Dialogue_Portraits',{k+'.png':k+'_neutral.png' for k in ['rogue','old_sage','dwarf','elf_archer']})
 
+pack("Black_scarf",{"scarf.png":"Mercenary_Idle_sheet.png"})

@@ -6,7 +6,7 @@ func run():
 	var g=current_scene
 	var b=g.book
 	b.panel="hub"
-	for page in ["","Library","Moon forge","Training"]:
+	for page in ["","Library","Moon forge","Training","Stories"]:
 		g.stall.hub.page=page
 		await process_frame
 		await process_frame

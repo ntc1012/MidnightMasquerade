@@ -837,6 +837,7 @@ func update_mobs(dt):
 
 func _physics_process(dt):
 	if book.panel=="hub":stall.hub.step(dt)
+	if book.panel=="":stall.hub.tales.intro=maxf(0,stall.hub.tales.intro-dt)
 	if vfx.foes.enabled and not vfx.foes.live.is_empty() and (ended or book.panel in ["level","route","relic"] or (book.panel=="" and frozen<=0 and not (emo.banner>0 and emo.full))):
 		vfx.foes.tick(dt)
 		queue_redraw()

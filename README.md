@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.27.1 | Moon market
+# Midnight Masquerade v0.27.2 | Stories after midnight
+
+Press C in the hub. A/D selects speakers, E continues and V changes dialogue language. Use 1 to arrange a bargain or accept a bounty. G trades at a shop once per night. Clear the arena to rescue Linh. 60 bilingual dialogue lines.
+
+## Midnight Masquerade v0.27.1 | Moon market
 
 U at weapons or after a run opens the hub. Walk with A/D, E interacts. Spend shards on 20 unlocks across four slots. J tests base combo timing and DPS. Tab cycles library collections. Progress extends auntie23.json.
 

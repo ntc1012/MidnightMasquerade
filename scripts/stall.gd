@@ -99,6 +99,7 @@ func save():
 func finish(g,cause):
 	if settled:return
 	settled=true
+	hub.tales.memory(g,cause)
 	g.report.finish(g,cause)
 	records=g.report.best
 	var won=g.hp>0
@@ -156,7 +157,7 @@ func draw(g):
 	Paper.page(b,"AUNTIE BA'S STALL","NIGHT %d    /    BEST %d"%[runs,best],"+%d    /    %d STAMPS"%[earned,stamps])
 	g.hud.draw_texture_rect_region(preload("res://art/portraits_sheet.png"),Rect2(45,62,92,115),Rect2(128,0,128,160))
 	Paper.text(b,151,77,(("DAWN" if g.hp>0 else "NIGHT FALLEN") if settled else "BY THE FIRE")+"    /    %d FOES    /    %d WINS"%[g.kills,wins],11,Paper.RED)
-	Paper.text(b,151,99,line,11,Paper.INK)
+	Paper.text(b,151,99,hub.tales.voice(g,9) if settled and g.hp>0 else line,11,Paper.INK)
 	Paper.text(b,151,122,"MARKET TALES    "+str(chapter+1)+" / "+str(TALES.size()) if chapter<TALES.size() else "AFTER HOURS",10,Paper.TEAL)
 	var story=AFTER[(runs-1)%AFTER.size()] if chapter==TALES.size() else TALES[chapter]
 	Paper.text(b,151,141,story,11,Paper.INK)

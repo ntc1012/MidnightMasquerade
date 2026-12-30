@@ -93,6 +93,7 @@ func defeat(m):
 		g.play("win")
 		return
 	passage.next(g)
+	g.stall.hub.tales.kill(g,m)
 	g.stall.hub.kill(g,m)
 	gain(20 if m.mini else 10)
 	if not g.mobs.is_empty():return
@@ -123,6 +124,7 @@ func finish_room():
 func visit():
 	relic_due=false
 	cleared=false
+	g.stall.hub.tales.completed=false
 	passage.wave=0
 	stop=node().kind in passage.ROOMS or node().kind in ["shop","event"]
 	history.append(index)
@@ -132,6 +134,7 @@ func visit():
 	panel="shop" if stop else ""
 	g.enter(node().zone)
 	g.stall.hub.enter(g)
+	g.stall.hub.tales.intro=2.4 if node().kind in ["mini","boss"] else 0.0
 	if node().kind in passage.ROOMS:passage.open(self)
 	if node().kind=="event":
 		panel="event"
@@ -248,7 +251,8 @@ func handle(k):
 				depth+=1
 				visit()
 		"shop":
-			if i in [0,1,2]:buy(i)
+			if k==KEY_G:g.stall.hub.tales.bargain(g)
+			elif i in [0,1,2]:buy(i)
 			elif k in [KEY_E,KEY_ENTER]:panel="route"
 		"journal":
 			if k in [KEY_ESCAPE,KEY_I]:panel=""

@@ -24,6 +24,7 @@ var weapon=0
 var ready_at=0.0
 var status=""
 var extra={}
+var tales=preload("res://scripts/tales.gd").new()
 func load_data(data):
 	shards=clampi(int(data.shards),0,999999)
 	unlocked=int(data.bits)&1048575
@@ -97,7 +98,9 @@ func key(g,k):
 		else:b.panel="" if g.ended else "weapon"
 		return
 	var i=k-KEY_1
-	if page=="Auntie Ba":
+	if page=="Stories":tales.talk(g,k)
+	elif page=="" and k==KEY_C:page="Stories"
+	elif page=="Auntie Ba":
 		if k in [KEY_A,KEY_D]:g.stall.read(k)
 		elif i in [0,1,2]:g.stall.buy(g,i)
 	elif page=="Moon forge":
@@ -159,6 +162,9 @@ func archive(g):
 
 func draw(ui,g):
 	var b=g.book
+	if page=="Stories":
+		tales.draw(ui,g)
+		return
 	if page=="Auntie Ba":
 		g.stall.draw(g)
 		return
@@ -194,11 +200,14 @@ func draw(ui,g):
 		elif i==4:strip(g,"portal",cx,128,128,12,1)
 		else:g.hud.draw_texture_rect_region(preload("res://art/portraits_sheet.png"),Rect2(cx-32,160,64,80),Rect2(128 if i==0 else 256,0,128,160))
 	if not g.visual.fighter.preview(g.hud,weapon,Vector2(x,230)):ui.center(x-20,245,40,"YOU",12)
+	if extra.get("rescued",false):
+		strip(g,"elf_archer",127,256,256,1,0.19)
+		ui.center(96,188,62,"Linh",11,ui.JADE)
 	g.hud.draw_circle(Vector2(x,253),4,Color(ui.JADE))
 	if page=="Training":
 		ui.center(0,285,640,"%s    /    Base combo   %d damage    %.1f DPS"%[b.NAMES[weapon],damage,damage/maxf(0.1,ready_at-start_time)],14)
 		ui.center(0,320,640,"1-5 weapon     J strike     Esc back")
 	else:
 		ui.center(0,286,640,STATIONS[station()] if station()!=0 or g.stall.runs else "Auntie opens after your first night",14,ui.JADE)
-		ui.center(0,322,640,"A / D   Walk       E   Interact       Esc   Return")
+		ui.center(0,322,640,"A / D   Walk       E   Interact     C   Stories       Esc   Return")
 
