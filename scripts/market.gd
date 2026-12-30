@@ -1,7 +1,7 @@
 extends Node2D
 const DATA = preload("res://scripts/fxdata.gd")
 const Places=preload("res://scripts/places.gd")
-const WIDTH=800
+var WIDTH=800
 const FLOOR_Y=288
 const COYOTE_TIME=0.12
 const JUMP_BUFFER=0.13
@@ -185,13 +185,13 @@ func build_tiles():
 	map.tile_set=ts
 	map.z_index=1
 	add_child(map)
-	for x in 25:
+	for x in layout.columns:
 		if x*32>=Routes.GAP.position.x and x*32<Routes.GAP.end.x:continue
 		for y in range(9,12):
 			map.set_cell(Vector2i(x,y),0,Vector2i(x%4 if y==9 else 4+x%2,0))
 	for group in layout.ledges:
 		for i in group[2]:map.set_cell(Vector2i(group[0]+i,group[1]),0,Vector2i(6+i%2,0))
-	Places.attach(map,zone,layout.ledges)
+	Places.attach(map,zone,layout.ledges,WIDTH)
 
 func spawn_enemy(kind,x,mini=false):
 	var a=Sprite2D.new()
@@ -700,14 +700,17 @@ func enter(id):
 	layout=Routes.room(room.part)
 	arena.setup(self,room)
 	if room.kind=="vault":layout.ledges=[[4,7,3],[9,5,5],[15,7,3]]
+	WIDTH=Routes.extend(layout,room,book.depth,run_id)
 	if is_instance_valid(walkway):
 		walkway.name="Previous"
 		walkway.queue_free()
 	build_tiles()
 	hero.visible=true
 	tokens=layout.shards.duplicate() if room.kind=="hunt" else []
+	tokens.append_array(layout.get("loot",[]))
+	if room.kind=="xp" and WIDTH>2400:tokens.append_array(layout.shards)
 	if room.kind=="vault":
-		tokens=[Vector2(174,194),Vector2(364,133),Vector2(504,196)]
+		tokens=layout.shards.duplicate()
 	elif room.kind=="boss":spawn_madam()
 	elif not book.stop and room.kind!="treasure":
 		for spawn in layout.foes:
@@ -715,7 +718,7 @@ func enter(id):
 			if room.kind=="mini" and pos>=440:pos-=116
 			spawn_enemy(posmod(spawn[0]+(run_id%3 if book.depth>0 else 0),3),pos)
 		if ascent.rank>=1 and room.kind in ["coin","xp","hunt","elite"]:spawn_enemy(run_id%3,575)
-		if room.kind=="mini":spawn_enemy(0,510,true)
+		if room.kind=="mini":spawn_enemy(0,735,true)
 	hurt=0
 	landed=0
 	empowered=false
@@ -844,6 +847,7 @@ func update_mobs(dt):
 			if m.immune<=0:m.guard=m.cap
 		if reactions.control.step(self,m,dt):continue
 		var speed=dt if m.state==3 else dt*reactions.control.speed(self,m)
+		if m.state==0 and not m.boss and not m.mini and absf(m.a.position.x-hero.position.x)>510:continue
 		if m.boss:
 			update_boss(m,speed)
 			continue
@@ -1010,8 +1014,9 @@ func _physics_process(dt):
 			play("swap")
 			if vfx.foes.enabled:vfx.foes.emit(vfx.foes.PICKUP,token,85)
 			else:fx(6,token,1,2.0)
-			book.purse+=2
-			hp=mini(relics.max_hp(),hp+10)
+			var summit=token.y<0 and book.node().kind=="xp"
+			book.purse+=18 if summit else 2
+			hp=mini(relics.max_hp(),hp+(15 if summit else 5))
 			tokens.erase(token)
 			if book.node().kind=="vault" and tokens.is_empty():
 				book.cleared=true

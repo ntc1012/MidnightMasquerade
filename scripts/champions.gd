@@ -200,7 +200,7 @@ func hazards(g):
 func stage_lane(g,m):
 	var w=150 if m.hp>40 else 245
 	var left=int((g.time-started)/4)%2==0
-	return Rect2(0 if left else 800-w,240,w,48)
+	return Rect2(0 if left else g.WIDTH-w,240,w,48)
 
 func banner(ui,g):
 	var age=g.time-started

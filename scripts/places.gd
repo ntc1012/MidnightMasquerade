@@ -17,12 +17,14 @@ const AIR={
 
 var zone
 var ledges
+var span=800
 
-static func attach(map,id,groups):
+static func attach(map,id,groups,room_width=800):
 	var decor=new()
 	decor.name="Scenery"
 	map.z_index=-1
 	decor.zone=id
+	decor.span=room_width
 	decor.ledges=groups
 	if id not in ["market","foundry"]:
 		# The original one-way cells remain the authority for physics.
@@ -95,8 +97,8 @@ func _draw():
 			stamp(TOWN,Rect2(272,64,32,32),x,288-height,36,height,Color("988fc6"))
 			if i%2==1:
 				stamp(TOWN,Rect2(461,37,27,42),x+4,249-height,27,42,Color("bbb9ef"))
-	draw_rect(Rect2(0,288,800,96),Color("100d20"))
-	for x in range(0,800,32):
+	draw_rect(Rect2(0,288,span,96),Color("100d20"))
+	for x in range(0,span,32):
 		match zone:
 			"roofs":
 				stamp(TOWN,Rect2(496+x%224,0,32,16),x,288,32,16,Color("c9caff"))
@@ -107,7 +109,7 @@ func _draw():
 			"court":
 				stamp(STONE,Rect2(112+x%64,0,32,32),x,288,32,32,Color("9857ac"))
 				stamp(STONE,Rect2(112+x%64,0,32,32),x,320,32,32,Color("4f386c"))
-	rim(0,288,800)
+	rim(0,288,span)
 	crossings()
 	for group in ledges:
 		var x=group[0]*32
@@ -143,7 +145,7 @@ func retile():
 	var paving=Night.asset("paving")
 	if zone=="market" and (not boards or not paving):return
 	if zone=="foundry" and not steel:return
-	for group in [[0,9,18],[21,9,4]]+ledges:
+	for group in [[0,9,18],[21,9,int(span/32)-21]]+ledges:
 		var x=group[0]*32
 		var y=group[1]*32
 		var w=group[2]*32

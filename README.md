@@ -1,4 +1,8 @@
-# Midnight Masquerade v0.28.2 | Combat HUD
+# Midnight Masquerade v0.28.3 | High streets
+
+Seeded combat rooms span 1440 to 2720 world pixels, with an 800 pixel opener, short trials and 1056 pixel boss floors. Long routes offer a low road and an optional upper climb. Collect the three vault seals including the summit. Gold dots show pickup positions.
+
+## Midnight Masquerade v0.28.2 | Combat HUD
 
 Continuous health and Rally at bottom left with shields, skill cooldowns and XP. Live room radar and currencies on the right. Blue exclamation marks indicate parryable attacks, crosses mark danger, purple stars announce magic. Starter controls fade after seven seconds.
 

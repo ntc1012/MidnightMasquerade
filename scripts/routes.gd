@@ -87,3 +87,44 @@ static func room(part):
 		world.foes.append([f[0],x])
 	world.shards.append(Vector2((2+data[2][0])*32+16,data[2][1]*32-24))
 	return world
+
+# Entry geometry and its hazard stay together. Suffixes always have a
+# continuous low road and a handcrafted high route, so no key is mandatory.
+static func extend(world,room,depth,seed_id):
+	var kind=room.kind
+	var count=0
+	if depth>0 and not room.has("trial"):
+		match kind:
+			"coin":count=1
+			"xp":count=3 if depth==6 else 1
+			"elite":count=2
+			"hunt","vault":count=3
+	var rng=RandomNumberGenerator.new()
+	rng.seed=seed_id*211+depth*17+PARTS.keys().find(room.part)
+	for i in count:
+		var pool=PARTS.keys().filter(func(id):return id not in world.ids)
+		var part=pool[rng.randi_range(0,pool.size()-1)]
+		world.ids.append(part)
+		var base=25+i*20
+		for block in PARTS[part][0]:
+			world.ledges.append([base+block[0],block[1],block[2]])
+		if i+1<count:world.ledges.append([base+18,5,3])
+	var columns=25+count*20
+	if kind in ["mini","boss"]:columns=33
+	if kind in ["arena","curse"]:columns=40
+	if count>0:
+		for i in range(1,world.foes.size()):
+			world.foes[i][1]=roundi(320+(columns*32-512)*float(i)/(world.foes.size()-1))
+	if count==3:
+		var high=columns-10 if kind=="vault" else 45
+		for j in 15:
+			world.ledges.append([high+(3 if j%2 else -2),7-2*j,4])
+		world.shards=[Vector2(high*32,-21*32-24)]
+		if kind=="vault":
+			world.shards.push_front(Vector2((high+5)*32,-7*32-24))
+			world.shards.push_front(Vector2(174,194))
+	if count>0 and kind!="vault":
+		for j in count:
+			world.get_or_add("loot",[]).append(Vector2((25+j*20+9)*32,261))
+	world.columns=columns
+	return columns*32

@@ -39,12 +39,12 @@ func room_song(zone,kind):
 	else:song(ROOM_MUSIC.get(kind,ZONE_MUSIC[zone]))
 
 func song(title,custom=null):
-	if title==track and (active<0 or players[active].get_meta("custom",false)==(custom if custom else false)):return
+	if title==track and (active<0 or is_same(players[active].get_meta("custom",false),custom if custom else false)):return
 	track=title
 	if players.is_empty():return
 	var next=1 if active==0 else 0
 	var player=players[next]
-	if not player.playing or player.get_meta("title","")!=title or player.get_meta("custom",false)!=(custom if custom else false):
+	if not player.playing or player.get_meta("title","")!=title or not is_same(player.get_meta("custom",false),custom if custom else false):
 		player.stop()
 		player.set_meta("custom",custom)
 		player.stream=custom if custom else load("res://sound/"+title+".ogg")
@@ -130,6 +130,10 @@ func scenery(zone):
 			game.layers[i].get_child(0).visible=zone=="market"
 			if zone=="market":game.layers[i].texture=null
 		if zone=="market" and i==3:game.layers[i].texture=null
+		var layer=game.layers[i]
+		layer.texture_repeat=CanvasItem.TEXTURE_REPEAT_MIRROR
+		layer.region_enabled=layer.texture!=null
+		if layer.texture:layer.region_rect=Rect2(0,0,maxf(2400,layer.texture.get_width()),layer.texture.get_height())
 		var grade={"market":"a0aacd","roofs":"a3bad4","canal":"987d92","court":"8186b7","foundry":"a99088"}
 		game.layers[i].modulate=Color(grade[zone]).lerp(Color.WHITE,0.075*i)
 

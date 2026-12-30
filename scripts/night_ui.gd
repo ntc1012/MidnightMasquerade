@@ -506,12 +506,14 @@ func radar(b):
 	g.rect(512,297,120,56,"110e21de")
 	center(512,310,120,"%02d / 12   %s"%[b.depth+1,g.Routes.ZONES[g.zone].title],10,GOLD)
 	var scale_x=108.0/g.WIDTH
+	var high=g.WIDTH>2400
 	if not b.history.is_empty():
 		for ledge in g.layout.ledges:
-			g.rect(518+ledge[0]*32*scale_x,314+ledge[1]*2,ledge[2]*32*scale_x,1,"918aa6")
+			g.rect(518+ledge[0]*32*scale_x,(327+ledge[1]*0.55 if high else 314+ledge[1]*2),ledge[2]*32*scale_x,1,"918aa6")
 		g.rect(518,332,108,1,"918aa6")
-		for foe in g.mobs:g.hud.draw_circle(Vector2(518+foe.a.position.x*scale_x,314+foe.a.position.y/16),2,Color("ff6e74"))
-		g.hud.draw_circle(Vector2(518+g.hero.position.x*scale_x,314+g.hero.position.y/16),2.5,Color(JADE))
+		for token in g.tokens:g.hud.draw_circle(Vector2(518+token.x*scale_x,327+token.y/58 if high else 314+token.y/16),1.5,Color(GOLD))
+		for foe in g.mobs:g.hud.draw_circle(Vector2(518+foe.a.position.x*scale_x,(327+foe.a.position.y/58 if high else 314+foe.a.position.y/16)),2,Color("ff6e74"))
+		g.hud.draw_circle(Vector2(518+g.hero.position.x*scale_x,(327+g.hero.position.y/58 if high else 314+g.hero.position.y/16)),2.5,Color(JADE))
 	center(512,348,120,"%d coins   /   %d shards"%[b.purse,g.stall.hub.shards],10,GOLD)
 
 func vitals(b):

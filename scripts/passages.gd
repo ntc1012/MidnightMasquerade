@@ -55,7 +55,7 @@ func spawn(g):
 	var kind=g.book.node().kind
 	var count=1 if kind=="mimic" or (kind=="curse" and wave==3) else 2
 	for i in count:
-		g.spawn_enemy(0 if kind=="mimic" else (g.run_id+i+wave)%3,330+i*190)
+		g.spawn_enemy(0 if kind=="mimic" else (g.run_id+i+wave)%3,330+i*190+(wave-1)*225)
 		if kind=="mimic":
 			var m=g.mobs.back()
 			m.title="Mimic"

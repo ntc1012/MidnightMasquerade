@@ -32,7 +32,7 @@ func follow(g,dt):
 	if not g.hero.is_on_floor():
 		var anchor=clampf(pos.y-desired,38.0,132.0)
 		desired=clampf(height,pos.y-anchor-48.0,pos.y-anchor+62.0)
-	desired=clampf(desired,-105,STREET)
+	desired=clampf(desired,-690,STREET)
 	height=lerpf(height,desired,1.0-exp(-dt*8.0))
 	# Keep the head and landing area out of the HUD during fast descents.
 	height=clampf(height,pos.y-177.0,pos.y+36.0)
