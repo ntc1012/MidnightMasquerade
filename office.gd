@@ -104,12 +104,12 @@ func update(m,f,dt):
 				shot.v*=-1.6
 			else:paper.erase(shot)
 
-func paint(c):
+func paint(c,flash=true):
 	for a in crowd:
 		var size=clampf(1-a.t/.6,.04,1) if a.state=="spawn" else (maxf(.02,a.t/.48) if a.state=="dead" else 1.0)
 		var y=262-floor_at(a.x)
 		var x=a.x+sin(time*130)*2 if a.flash>0 else a.x
-		var ink=Color.WHITE if a.flash>0 else Color("2b3847")
+		var ink=Color.WHITE if flash and a.flash>0 else Color("2b3847")
 		var pale=Color("cedce2")
 		var wind=a.state=="wind"
 		var rush=a.state=="strike"
