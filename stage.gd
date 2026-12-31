@@ -180,9 +180,9 @@ func _draw():
 	actor()
 	draw_set_transform(Vector2.ZERO)
 	rect(self,0,0,640,35,"172631")
-	label(16,22,"MIDNIGHT  /  MASQUERADE     +     V2",12,Color("e8f0f5"))
-	label(450,22,"MOTION STUDY       0.3.4",12,Color("b3cad7"))
-	var state="RUN" if m.running else m.LABELS[m.attack]
+	label(16,22,"PHONG    /    PHÒNG THỬ      F1  TRỞ VỀ",12,Color("e8f0f5"))
+	label(450,22,"TỊCH THÀNH       0.3.5",12,Color("b3cad7"))
+	var state="CHẠY" if m.running else ["ĐỨNG","01   /   BỔ","02   /   HẤT","03   /   ĐÂM","04   /   XOAY","NHẢY","NÉ","ĐỠ","TRÚNG ĐÒN","NGÃ","TRÊN KHÔNG","PHẢN KÍCH"][m.attack]
 	rect(self,70,54,118,21,"e8f0f5dc")
 	label(78,69,state)
 	label(410,68,("RIG    " if stick else "INK    ")+("PAUSE" if paused else ("DEMO" if demo else "LIVE"))+("   /   SLOW" if slow or (demo and demo_time>4.04 and demo_time<5.54) else ""))
@@ -191,5 +191,5 @@ func _draw():
 		rect(self,70,76,118,2,"90a4b0")
 		rect(self,70,76,118*minf(1,m.elapsed/span),2,"182735")
 	rect(self,0,314,640,46,"172631")
-	label(16,333,"A D  Move     J  Combo     W  Jump     SHIFT  Dodge     K  Parry     H / F  Hurt / Fall     R  Reset",12,Color("edf5fa"))
-	label(16,351,"TAB  Demo     B  Rig     Z  Zoom     V  Trail     SPACE  Pause     .  Step     S  Slow     ESC  Exit",11,Color("a3bbc9"))
+	label(16,333,"A D  Chạy    J  Chém    W  Nhảy    SHIFT  Né    K  Đỡ    L  Phản kích    H / F  Đau / Ngã    R  Đặt lại",12,Color("edf5fa"))
+	label(16,351,"TAB  Tự diễn     B  Xương     Z  Phóng to     V  Vệt kiếm     SPACE  Dừng     .  Bước     S  Chậm",11,Color("a3bbc9"))

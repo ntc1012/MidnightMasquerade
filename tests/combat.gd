@@ -21,5 +21,27 @@ func _init():
 	m.step(.1,0)
 	f.guard=0
 	assert(f.incoming(m,20)=="miss")
+	f=Fight.new()
+	m=Model.new()
+	m.x=360
+	for i in 16:f.update(m,.005,1)
+	assert(m.x>362 and f.grace>0)
+	f.jump(m)
+	assert(m.attack==5)
+	for i in 38:f.update(m,.005,0)
+	f.strike(m)
+	assert(m.attack==10)
+	var struck=false
+	for i in 130:
+		f.update(m,.005,0)
+		if m.active() and m.lift>0:struck=true
+	assert(struck and m.lift==0)
+	m.begin(7)
+	m.step(.086,0)
+	assert(f.incoming(m,10)=="reflect" and f.perfect==0)
+	m.begin(6)
+	m.step(.13,0)
+	f.guard=0
+	assert(f.incoming(m,10)=="hurt")
 	print("Combat OK")
 	quit()
