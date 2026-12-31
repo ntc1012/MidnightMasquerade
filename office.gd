@@ -1,18 +1,20 @@
 extends RefCounted
 const TITLES=["Người Gật Đầu","Máy Nhắc Việc","Kẻ Giữ Cửa"]
+var boss=preload("res://manager.gd").new()
 var crowd=[]
 var paper=[]
 var uid=0
 var time=0.0
 
 func populate(kinds):
+	boss=preload("res://manager.gd").new()
 	crowd.clear()
 	paper.clear()
 	for i in kinds.size():
 		var k=kinds[i]
 		uid+=1
-		var health=[65,52,98][k]
-		crowd.append({"id":uid,"k":k,"x":float([424,542,306][i]),"dir":-1,"hp":health,"maxhp":health,"state":"spawn","t":.6+i*.3,"flash":0.0,"shield":k==2,"spent":false})
+		var health=[65,52,98,300][k]
+		crowd.append({"slow":0.0,"id":uid,"k":k,"x":float([424,542,306][i]),"dir":-1,"hp":health,"maxhp":health,"state":"spawn","t":.6+i*.3,"flash":0.0,"shield":k==2,"spent":false})
 
 func change(a,state,t):
 	a.state=state
@@ -28,12 +30,15 @@ func damage(a,value,f,stun):
 	if a.hp<=0:
 		change(a,"dead",.48)
 		f.kills+=1
-	elif stun:change(a,"stun",.55)
+	elif stun and a.k!=3:change(a,"stun",.55)
 
 func update(m,f,dt):
 	time+=dt
+	f.emotion.update_spells(dt,f,self)
 	for a in crowd.duplicate():
-		a.t-=dt
+		var step=dt*(.5 if a.slow>0 else 1.0)
+		a.slow=maxf(0,a.slow-dt)
+		a.t-=step
 		a.flash=maxf(0,a.flash-dt)
 		if a.state=="dead":
 			if a.t<=0:crowd.erase(a)
@@ -49,7 +54,7 @@ func update(m,f,dt):
 					f.announce("ĐỠ ĐÒN")
 					f.events.append("parry")
 			else:
-				var breach=a.state=="wind"
+				var breach=a.state=="wind" and a.k!=3
 				var value=f.connect_hit(m,a.id,breach)
 				if value>0:
 					if a.shield and m.attack==4:
@@ -58,6 +63,9 @@ func update(m,f,dt):
 						breach=true
 					damage(a,value,f,breach)
 					if a.hp<=0:continue
+		if a.k==3:
+			boss.update(a,m,f,step,self)
+			continue
 		if a.t<=0:
 			match a.state:
 				"wind":
@@ -71,7 +79,7 @@ func update(m,f,dt):
 				if absf(d)<[115,365,78][a.k]:
 					change(a,"wind",[.62,.72,.86][a.k])
 					f.events.append("printer" if a.k==1 else "warn")
-				else:a.x+=dt*a.dir*[52,38,42][a.k]
+				else:a.x+=step*a.dir*[52,38,42][a.k]
 			"strike":
 				if a.k==1:
 					if not a.spent or (a.t<.17 and a.spent==1):
@@ -79,7 +87,7 @@ func update(m,f,dt):
 						paper.append({"x":a.x,"y":base-26,"v":a.dir*175.0,"back":false})
 						f.events.append("bolt")
 				else:
-					a.x=clampf(a.x+dt*a.dir*(440 if a.k==0 else 245),40,600)
+					a.x=clampf(a.x+step*a.dir*(440 if a.k==0 else 245),40,600)
 					if absf(m.x-a.x)<(22 if a.k==0 else 29) and not a.spent and f.height(m)<base*-1+32:
 						a.spent=true
 						var result=f.incoming(m,16 if a.k==0 else 22)
@@ -93,7 +101,7 @@ func update(m,f,dt):
 			paper.erase(shot)
 		elif shot.back:
 			for enemy in crowd:
-				if enemy.hp>0 and absf(enemy.x-shot.x)<16:
+				if enemy.hp>0 and enemy.state!="spawn" and absf(enemy.x-shot.x)<16:
 					damage(enemy,54,f,true)
 					f.events.append("impact")
 					paper.erase(shot)
@@ -105,6 +113,7 @@ func update(m,f,dt):
 			else:paper.erase(shot)
 
 func paint(c,flash=true):
+	boss.floor_fx(c)
 	for a in crowd:
 		var size=clampf(1-a.t/.6,.04,1) if a.state=="spawn" else (maxf(.02,a.t/.48) if a.state=="dead" else 1.0)
 		var y=262-floor_at(a.x)
@@ -113,6 +122,12 @@ func paint(c,flash=true):
 		var pale=Color("cedce2")
 		var wind=a.state=="wind"
 		var rush=a.state=="strike"
+		if a.slow>0:c.rect(c,x-16,y-2,32,2,"329ade")
+		if a.k==3:
+			c.draw_set_transform(Vector2(x,y),0,Vector2(a.dir,size))
+			boss.draw(c,a)
+			c.draw_set_transform(Vector2.ZERO)
+			continue
 		if wind:
 			c.draw_circle(Vector2(x,y-63),7,ink)
 			c.label(x-2,y-59,"!",12,pale)

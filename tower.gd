@@ -38,11 +38,11 @@ func clock_face():
 		var long_tick=i%5==0
 		var p=Vector2(x,y)
 		c.draw_line(p+u*47,p+u*(39 if long_tick else 44),Color("556e80"),2 if long_tick else 1)
-	line(x,y,x-4,y-36,"30465b",2)
+	line(x,y,x if c.mode=="won" else x-4,y-36,"30465b",2)
 	line(x,y,x+1,y+23,"30465b",4)
 	disk(x,y,4,"33485a")
 	box(x-19,y+24,38,13,"546777")
-	c.label(x-14,y+34,"17:59",10,Color.WHITE)
+	c.label(x-14,y+34,"18:00" if c.mode=="won" else "17:59",10,Color.WHITE)
 	for i in 3:
 		line(x+8+i*7,y+2,x+13+i*8,y-9,"a2b2bc")
 		line(x+13+i*8,y-9,x+24+i*8,y-6,"a2b2bc")

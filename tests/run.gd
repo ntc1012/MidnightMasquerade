@@ -55,8 +55,9 @@ func run():
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("res://captures/run%04d.png"%index)
 			index+=1
+	print("Activations ",game.fight.emotion.wakes," casts ",game.fight.emotion.casts," phases ",game.office.boss.transitions+1)
 	print("Run ",game.mode," kills ",game.fight.kills," parries ",game.fight.parries," hp ",game.fight.hp)
-	if game.mode!="won" or game.fight.kills!=6:
+	if game.mode!="won" or game.fight.kills!=6 or game.office.boss.transitions!=2:
 		quit(1)
 		return
 	game.shutdown()
@@ -64,6 +65,7 @@ func run():
 func control():
 	game.test_axis=0
 	var m=game.m
+	if game.fight.emotion.charges>0 and game.fight.emotion.cooldown<=0:key(KEY_E)
 	var target
 	for a in game.office.crowd:
 		if a.hp>0 and (target==null or absf(a.x-m.x)<absf(target.x-m.x)):target=a

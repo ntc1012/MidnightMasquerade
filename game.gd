@@ -6,9 +6,9 @@ var tower=preload("res://tower.gd").new()
 var lab=false
 var feed=preload("res://feedback.gd").new()
 
-const WAVES=[[0],[1],[2],[0,1,2]]
-const ROOMS=["Người Gật Đầu","Máy Nhắc Việc","Kẻ Giữ Cửa","Phòng họp cuối"]
-const TIPS=["Né cú húc hoặc chém khi đối thủ lấy đà.","Nhấn K khi tờ giấy sắp chạm người để trả lại.","Đòn thứ tư phá cửa. Hoặc né qua rồi đánh từ sau.","Giữ khoảng trống. Phản giấy để đánh trúng kẻ đứng trước."]
+const WAVES=[[0],[1],[2,1,0],[3]]
+const ROOMS=["Người Gật Đầu","Máy Nhắc Việc","Kẻ Giữ Cửa","Trưởng Phòng Mỉm Cười"]
+const TIPS=["Né cú húc hoặc chém khi đối thủ lấy đà.","Nhấn K khi tờ giấy sắp chạm người để trả lại.","Đòn thứ tư phá cửa. Hoặc né qua rồi đánh từ sau.","Né cú đóng dấu, phản giấy và nhảy khỏi nền nứt."]
 const WHITE=Color("e8f3f6")
 const GREY=Color("a6becb")
 const GOLD=Color("f4b965")
@@ -68,12 +68,20 @@ func enter_room(id):
 	feed.particles.clear()
 	feed.center=320
 	office.populate(WAVES[id])
+	fight.emotion.spells.clear()
 
 func accept():
 	match mode:
 		"menu","won","lost":station()
 		"station":enter_room(0)
-		"clear":enter_room(room+1)
+		"clear":choose(0)
+
+func choose(slot):
+	if mode!="clear":return
+	var card=fight.emotion.OFFERS[room][slot]
+	if card==0:fight.hp=mini(100,fight.hp+40)
+	else:fight.emotion.perks.append(card)
+	enter_room(room+1)
 
 func _unhandled_key_input(e):
 	if not e.pressed or e.echo:return
@@ -111,12 +119,15 @@ func _unhandled_key_input(e):
 		KEY_F3:
 			feed.flash=not feed.flash
 			settings_time=2
+		KEY_1,KEY_2,KEY_3:choose(e.keycode-KEY_1)
 		KEY_R:station()
 		KEY_ENTER,KEY_KP_ENTER:accept()
 		KEY_SPACE:
 			if mode=="fight":paused=not paused
 	if mode!="fight" or fight.hp<=0:return
 	match e.keycode:
+		KEY_E:
+			if not paused:fight.emotion.cast(m,fight,office)
 		KEY_J:
 			if not paused:fight.strike(m)
 		KEY_W:
@@ -162,8 +173,10 @@ func _draw():
 	rect(self,-60,262,780,57,"8099aaad")
 	for i in 6:rect(self,m.x-44,266+i*4,88,1,"c0d3dc82")
 	office.paint(self,feed.flash)
+	fight.emotion.draw(self)
 	draw_set_transform(Vector2(m.x,FLOOR_Y-fight.height(m)),0,Vector2(m.facing,1))
 	actor()
+	fight.emotion.overlay(self,m)
 	if feed.light>0 and feed.flash:
 		draw_line(m.pose.hip,m.pose.neck,Color.WHITE,7)
 		draw_circle(m.pose.head,4,Color.WHITE)
@@ -179,13 +192,25 @@ func hud():
 	rect(self,18,24,200,6,"405266")
 	rect(self,18,24,(fight.hp+fight.rally)*2,6,"d89248")
 	rect(self,18,24,fight.hp*2,6,"e5f4f5")
-	if fight.notice_time>0:label(255,28,fight.notice,12,Color.WHITE)
-	label(422,25,"TẦNG 0%d    /    CÒN %02d      17:59"%[room+1,office.crowd.size()],11,WHITE)
+	fight.emotion.hud(self)
+	if fight.notice_time>0:
+		rect(self,220,61,192,22,"162835dc")
+		label(233,77,fight.notice,12,Color.WHITE)
+	if room==3 and not office.crowd.is_empty():
+		rect(self,418,32,200,4,"485263")
+		rect(self,418,32,maxf(0,office.crowd[0].hp)*2.0/3,4,"e1958c")
+	label(422,25,"TẦNG 0%d    /    %s      %s"%[room+1,("PHA %d"%office.boss.phase if room==3 else "CÒN %02d"%office.crowd.size()),"18:00" if mode=="won" else "17:59"],11,WHITE)
+	if mode=="clear":
+		reward()
+		return
 	if mode=="fight":
 		if fight.counter>0:label(270,54,"J   PHẢN KÍCH",11,GOLD)
 		rect(self,0,318,640,42,"162835")
 		label(18,336,ROOMS[room],12,WHITE)
-		label(18,352,TIPS[room],11,GREY)
+		var tip=TIPS[room]
+		if fight.emotion.kind==1:tip="E   Sóng chém   /   Kiếm mạnh hơn 50%, nhận gấp đôi sát thương."
+		if fight.emotion.kind==2:tip="E   Gai nước   /   Dễ phản đòn hơn, di chuyển chậm 26%."
+		label(18,352,tip,11,GREY)
 		label(498,345,"SPACE   Tạm dừng",11,WHITE)
 		if intro>0:
 			rect(self,216,152,208,34,"132836e8")
@@ -204,7 +229,8 @@ func hud():
 	else:
 		label(158,160,"%.1f giây     /     %d hạ gục     /     %d đòn trúng"%[total,fight.kills,fight.hits],13,WHITE)
 		label(158,182,"%d phản đòn     /     %d hoàn hảo"%[fight.parries,fight.perfect],13,WHITE)
-		label(158,204,"%d phá thế     /     %d máu hồi khi đánh trả"%[fight.breaks,fight.recovered],13,WHITE)
+		label(158,204,"%d phá thế   /   %d máu hồi   /   %d lần dùng phép"%[fight.breaks,fight.recovered,fight.emotion.casts],13,WHITE)
+		if mode=="won":label(158,224,"“Hôm nay… tôi muốn về đúng giờ.”",12,WHITE)
 		label(158,249,"ENTER    "+("Sang tầng kế tiếp" if mode=="clear" else "Chơi lại từ ga"),14,GOLD)
 
 func options():
@@ -228,7 +254,7 @@ func cover():
 		actor()
 		draw_set_transform(Vector2.ZERO)
 		rect(self,283,278,357,82,"142430")
-		label(522,332,"V2    /    0.3.5",11,GREY)
+		label(522,332,"V2    /    0.4.0",11,GREY)
 	else:
 		rect(self,0,0,640,52,"142534")
 		label(24,33,"GA CUỐI    /    TỊCH THÀNH                                      17:59",16,WHITE)
@@ -248,7 +274,7 @@ func cover():
 		label(225,202,"“Cháu tìm Linh à? Con bé xuống ở Tháp Giờ.",13,WHITE)
 		label(225,222,"Lên đi, Phong. Tàu sắp chạy rồi.”",13,WHITE)
 		label(24,289,"A / D   Chạy      W   Nhảy      Shift   Né      J   Nối đòn      K   Phản đòn",13,WHITE)
-		label(24,312,"Bấm J sau phản đòn để đánh trả.  Máu màu hổ phách hồi được trong 2 giây.",12,GREY)
+		label(24,312,"J sau khi đỡ để phản kích. E dùng phép khi cảm xúc xuất hiện.",12,GREY)
 		label(24,343,"ENTER     Đến Tháp Giờ Hành Chính",15,GOLD)
 
 func _notification(what):
@@ -267,3 +293,17 @@ func _exit_tree():
 func silence():
 	if feed.rain:feed.rain.stop()
 	for player in feed.players:player.stop()
+
+func reward():
+	rect(self,0,42,640,318,"0d1c2ee5")
+	label(38,90,"HẠ    /    ĐỒ THẤT LẠC",19,GOLD)
+	label(38,118,"“Có người bỏ quên ở đây. Cậu mang theo một món nhé.”",14,WHITE)
+	for i in 3:
+		var x=38+i*192
+		var card=fight.emotion.CARDS[fight.emotion.OFFERS[room][i]]
+		rect(self,x,148,178,130,"d8e5e9")
+		rect(self,x,148,178,5,"d8964c")
+		label(x+14,184,"%d    %s"%[i+1,card[0]],15,INK)
+		label(x+14,222,card[1],13,INK)
+		label(x+14,241,card[2],13,INK)
+	label(38,314,"1 / 2 / 3    Chọn và đi tiếp     ·     ENTER    Chọn món đầu",13,WHITE)

@@ -84,6 +84,7 @@ const RIPOSTE=[REST,[32,-2,-22,8,6,1,54,10,7,-11,-2,11,-4],
  [114,7,-19,40,15,3,103,-14,5,-13,-2,18,-2],
  [310,0,-26,6,9,12,118,11,6,-9,-2,9,-2]]
 var tired=false
+var pace=1.0
 var air_time=0.0
 var links=[]
 var land=0.0
@@ -213,7 +214,7 @@ func step(dt,axis):
 		if attack==10:
 			var u=clampf((air_time+elapsed-84)/448,0,1)
 			lift=152*u*(1-u)
-			x=clampf(x+axis*dt*SPEED,64,576)
+			x=clampf(x+axis*dt*SPEED*pace,64,576)
 			if u>=1:land=.14
 		elif attack==11:
 			x=clampf(action_x+facing*26*smoothstep(32,86,elapsed),64,576)
@@ -222,7 +223,7 @@ func step(dt,axis):
 		elif attack==5:
 			var u=clampf((elapsed-84)/448.0,0,1)
 			lift=4*38*u*(1-u)
-			x=clampf(x+axis*dt*SPEED,64,576)
+			x=clampf(x+axis*dt*SPEED*pace,64,576)
 		elif attack==6:
 			x=clampf(action_x+facing*56*smoothstep(55,201,elapsed),64,576)
 		elif attack==8:
@@ -239,8 +240,8 @@ func step(dt,axis):
 			running=move
 		if move:
 			facing=axis
-			x=clampf(x+axis*SPEED*dt,64,576)
-			beat=fposmod(beat+SPEED*dt/STRIDE,1.0)
+			x=clampf(x+axis*SPEED*pace*dt,64,576)
+			beat=fposmod(beat+SPEED*pace*dt/STRIDE,1.0)
 		blend=minf(1,blend+dt*11)
 		values=locomotion()
 		if blend<1:values=mix_pose(entry,values,smoothstep(0,1,blend))

@@ -1,5 +1,6 @@
 extends RefCounted
 var hp=100
+var emotion=preload("res://feelings.gd").new()
 var rally=0
 var window=0.0
 var guard=0.0
@@ -50,6 +51,8 @@ func update(m,dt,axis):
 	notice_time-=dt
 	m.tired=hp<30
 	var old=m.attack
+	emotion.advance(dt)
+	m.pace=.74 if emotion.kind==2 else 1.0
 	m.step(dt,axis)
 	if pending>0:
 		pending-=dt
@@ -77,13 +80,18 @@ func height(m):
 
 func incoming(m,damage):
 	if guard>0 or hp<=0:return "miss"
-	if m.attack==6 and m.elapsed<=120:return "miss"
-	if m.attack==7 and m.elapsed<=120:
+	if m.attack==6 and m.elapsed<=120+50*emotion.perks.count(2):
+		if m.elapsed<=55:
+			emotion.event(2,self)
+			guard=.12
+		return "miss"
+	if m.attack==7 and m.elapsed<=(185 if emotion.kind==2 else 120):
 		parries+=1
 		counter=.6
 		guard=.22
 		if m.elapsed<=55:
 			perfect+=1
+			emotion.event(2,self)
 			stop=.095
 			announce("PHẢN ĐÒN HOÀN HẢO")
 			events.append("perfect")
@@ -92,7 +100,9 @@ func incoming(m,damage):
 			announce("PHẢN ĐÒN")
 			events.append("parry")
 		return "reflect"
+	damage=maxi(1,damage-4*emotion.perks.count(4))*(2 if emotion.kind==1 else 1)
 	hp=maxi(0,hp-damage)
+	emotion.event(1,self)
 	rally=mini(100-hp,rally+roundi(damage*.6))
 	window=2.0
 	guard=.65
@@ -108,7 +118,7 @@ func connect_hit(m,key,charging=false):
 	hits+=1
 	var heavy=m.attack in [4,11]
 	stop=.095 if heavy else .045
-	var heal=mini(rally,8 if heavy else 4)
+	var heal=mini(rally,(8 if heavy else 4)+4*emotion.perks.count(3))
 	hp+=heal
 	rally-=heal
 	recovered+=heal
@@ -116,7 +126,7 @@ func connect_hit(m,key,charging=false):
 	if charging:
 		breaks+=1
 		announce("PHÁ THẾ")
-	return {1:18,2:19,3:24,4:42,10:24,11:48}[m.attack]
+	return roundi((5*emotion.perks.count(1)+{1:18,2:19,3:24,4:42,10:24,11:48}[m.attack])*(1.5 if emotion.kind==1 else 1.0))
 
 func touches(m,x,top,bottom,width):
 	if not m.active():return false

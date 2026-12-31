@@ -78,6 +78,7 @@ func tick(c,dt):
 	var f=c.fight
 	hush-=dt
 	light-=dt
+	rain.pitch_scale=.78 if f.emotion.kind==2 else (1.15 if f.emotion.kind==1 else 1.0)
 	rain.volume_db=-80 if muted or hush>0 else -14
 	var target=1.065 if c.office.crowd.size()<3 else 1.0
 	factor=lerpf(factor,target,dt*3)

@@ -181,7 +181,7 @@ func _draw():
 	draw_set_transform(Vector2.ZERO)
 	rect(self,0,0,640,35,"172631")
 	label(16,22,"PHONG    /    PHÒNG THỬ      F1  TRỞ VỀ",12,Color("e8f0f5"))
-	label(450,22,"TỊCH THÀNH       0.3.5",12,Color("b3cad7"))
+	label(450,22,"TỊCH THÀNH       0.4.0",12,Color("b3cad7"))
 	var state="CHẠY" if m.running else ["ĐỨNG","01   /   BỔ","02   /   HẤT","03   /   ĐÂM","04   /   XOAY","NHẢY","NÉ","ĐỠ","TRÚNG ĐÒN","NGÃ","TRÊN KHÔNG","PHẢN KÍCH"][m.attack]
 	rect(self,70,54,118,21,"e8f0f5dc")
 	label(78,69,state)
