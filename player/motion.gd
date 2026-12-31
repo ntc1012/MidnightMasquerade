@@ -7,7 +7,7 @@ const DOWN=[
  REST,
  [46,-3,-24,-11,1,-8,5,13,4,-9,-2,10,-4],
  [82,-2,-23,-18,-6,-11,-65,15,1,-9,-2,13,-6],
- [105,2,-22,2,4,-14,-31,12,6,-9,-2,16,-2],
+ [105,3,-22,5,3,-14,-35,12,6,-9,-2,16,-2],
  [131,6,-22,29,15,-4,66,-6,13,-9,-2,16,-2],
  [154,7,-21,38,15,5,111,-13,6,-9,-2,16,-2],
  [188,7,-21,37,12,8,122,-13,8,-9,-2,16,-2],
@@ -17,7 +17,7 @@ const DOWN=[
 const UP=[
  [0,5,-22,27,11,8,121,-11,9,-9,-2,16,-2],
  [54,2,-19,32,5,8,121,-7,12,-9,-2,16,-2],
- [84,6,-21,22,13,7,116,-11,9,-9,-2,16,-2],
+ [84,6,-21,19,12,7,118,-11,9,-9,-2,16,-2],
  [111,7,-22,12,15,-1,74,-13,6,-9,-2,16,-2],
  [139,7,-24,-7,12,-10,14,-9,11,-8,-3,16,-2],
  [175,6,-26,-17,4,-14,-40,-6,13,-5,-5,16,-2],
@@ -29,7 +29,7 @@ const THRUST=[
  [0,5,-26,-13,4,-11,-51,4,12,-5,-3,16,-2],
  [67,-3,-22,-9,2,6,60,14,1,-11,-2,13,-5],
  [108,-4,-20,9,-5,8,84,15,-2,-11,-2,12,-7],
- [145,3,-19,32,11,2,87,-6,11,-16,-5,17,-4],
+ [145,4,-19,35,11,2,87,-6,11,-16,-5,17,-4],
  [185,6,-18,46,16,0,90,-15,0,-16,-4,19,-2],
  [238,6,-18,42,15,1,92,-14,5,-16,-2,19,-2],
  [288,4,-21,28,12,5,97,-11,8,-12,-5,19,-2],
@@ -40,7 +40,7 @@ const SPIN=[
  [85,0,-19,20,4,9,80,14,-2,-11,-2,16,-5],
  [151,-4,-21,-16,-12,5,-91,8,9,-11,-2,8,-9],
  [199,-3,-22,-23,-15,-2,-104,9,7,-11,-2,13,-5],
- [234,1,-23,3,-9,2,-53,12,6,-11,-2,17,-2],
+ [234,2,-22,7,-9,2,-53,12,6,-11,-2,17,-2],
  [267,5,-21,27,10,1,36,-8,11,-11,-2,17,-2],
  [292,7,-19,42,16,0,89,-15,2,-11,-2,17,-2],
  [335,7,-17,52,14,6,115,-15,3,-11,-2,17,-2],
@@ -75,8 +75,23 @@ const FALL=[REST,HURT[1],
  [390,-4,-11,46,13,5,111,5,13,-16,-2,6,-2],
  [572,-4,-5,83,14,4,92,8,5,-22,-2,-12,-3],
  [810,-4,-4,90,14,3,90,9,3,-25,-2,-17,-2]]
-const CLIPS=[[],DOWN,UP,THRUST,SPIN,JUMP,DODGE,PARRY,HURT,FALL]
-const LABELS=["IDLE","01   /   DOWN","02   /   RISE","03   /   THRUST","04   /   SPIN","JUMP","DODGE","PARRY","HURT","FALL"]
+const AIR=[REST,[48,-2,-22,-15,3,-10,-42,12,2,-12,-7,11,-10],
+ [106,2,-21,28,14,-2,68,-12,7,-14,-8,12,-5],
+ [154,4,-20,37,13,5,117,-13,4,-13,-5,13,-2],
+ [278,0,-26,6,9,12,118,11,6,-9,-2,9,-2]]
+const RIPOSTE=[REST,[32,-2,-22,8,6,1,54,10,7,-11,-2,11,-4],
+ [74,6,-20,33,16,0,85,-14,4,-13,-2,18,-2],
+ [114,7,-19,40,15,3,103,-14,5,-13,-2,18,-2],
+ [310,0,-26,6,9,12,118,11,6,-9,-2,9,-2]]
+var tired=false
+var air_time=0.0
+var links=[]
+var land=0.0
+var brake=0.0
+var serial=0
+var turn_time=0.0
+const CLIPS=[[],DOWN,UP,THRUST,SPIN,JUMP,DODGE,PARRY,HURT,FALL,AIR,RIPOSTE]
+const LABELS=["IDLE","01   /   DOWN","02   /   RISE","03   /   THRUST","04   /   SPIN","JUMP","DODGE","PARRY","HURT","FALL","AIR","RIPOSTE"]
 const LINKS=[0,240,235,288]
 const LATE=[0,310,309,366]
 const ACTIVE=[Vector2.ZERO,Vector2(102,160),Vector2(83,145),Vector2(135,217),Vector2(212,335)]
@@ -140,6 +155,7 @@ func locomotion():
 	return row
 
 func begin(id):
+	serial+=1
 	entry=values.duplicate()
 	action_x=x
 	attack=id
@@ -150,7 +166,10 @@ func begin(id):
 	late_start.clear()
 
 func strike():
-	if attack==0:
+	if attack==5 and lift>6:
+		air_time=elapsed
+		begin(10)
+	elif attack==0:
 		begin(1)
 	elif attack<4 and elapsed>=LINKS[attack] and elapsed<=LATE[attack]:
 		begin(attack+1)
@@ -172,6 +191,10 @@ func step(dt,axis):
 			var extra=elapsed-LINKS[attack]
 			begin(attack+1)
 			elapsed=extra
+		elif attack==10 and elapsed>=278 and air_time+elapsed<532:
+			attack=5
+			elapsed+=air_time
+			trail.clear()
 		elif elapsed>=CLIPS[attack][-1][0] and attack!=9:
 			var repeat_attack=buffer>0
 			attack=0
@@ -187,7 +210,14 @@ func step(dt,axis):
 		values=sample(keys,elapsed)
 		if (attack==1 or attack>=5 or not late_start.is_empty()) and elapsed<keys[1][0]:
 			values=mix_pose(entry,values,elapsed/keys[1][0])
-		if attack==3:
+		if attack==10:
+			var u=clampf((air_time+elapsed-84)/448,0,1)
+			lift=152*u*(1-u)
+			x=clampf(x+axis*dt*SPEED,64,576)
+			if u>=1:land=.14
+		elif attack==11:
+			x=clampf(action_x+facing*26*smoothstep(32,86,elapsed),64,576)
+		elif attack==3:
 			x=clampf(action_x+facing*42*smoothstep(108,190,elapsed),64,576)
 		elif attack==5:
 			var u=clampf((elapsed-84)/448.0,0,1)
@@ -199,6 +229,10 @@ func step(dt,axis):
 			x=clampf(action_x-facing*9*smoothstep(0,100,elapsed),64,576)
 	else:
 		var move=axis!=0
+		if move and facing!=axis:
+			turn_time=.11
+			beat=0
+		if running and not move:brake=.13
 		if move!=running:
 			entry=values.duplicate()
 			blend=0
@@ -210,7 +244,17 @@ func step(dt,axis):
 		blend=minf(1,blend+dt*11)
 		values=locomotion()
 		if blend<1:values=mix_pose(entry,values,smoothstep(0,1,blend))
+		if tired and not move:
+			values[3]+=14+sin(clock*7)*4
+			values[2]+=2
+			values[6]-=6
+		values[3]+=brake*120-turn_time*140
+		values[2]+=land*32+turn_time*20
+	land=maxf(0,land-dt)
+	brake=maxf(0,brake-dt)
+	turn_time=maxf(0,turn_time-dt)
 	solve(values)
+	scarf(dt)
 	lag.append([pose.neck,x,lift,clock])
 	while lag.size()>1 and clock-lag[0][3]>.036:lag.pop_front()
 
@@ -238,5 +282,25 @@ func solve(v):
 		trail.append([tip,hand,clock,x])
 	while not trail.is_empty() and clock-trail[0][2]>0.075:trail.pop_front()
 
+# Verlet chain in world space, fixed distance constraints from the collar.
+func scarf(dt):
+	var anchor=Vector2(x+pose.neck.x*facing,pose.neck.y-lift)
+	if links.is_empty():
+		for i in 7:
+			var q=anchor+Vector2(-i*3*facing,i)
+			links.append([q,q])
+	links[0][0]=anchor
+	for i in range(1,7):
+		var pt=links[i]
+		var prev=pt[0]
+		pt[0]+=(prev-pt[1])*.94+Vector2(-facing*(260+sin(clock*6+i)*70),125+cos(clock*8-i)*95)*dt*dt
+		pt[1]=prev
+	for i in range(1,7):
+		var parent=links[i-1][0]
+		links[i][0]=parent+(links[i][0]-parent).normalized()*3.4
+		links[i][0].y=minf(-1,links[i][0].y)
+
 func active():
+	if attack==10:return elapsed>=85 and elapsed<=157
+	if attack==11:return elapsed>=54 and elapsed<=120
 	return attack>0 and attack<5 and elapsed>=ACTIVE[attack].x and elapsed<=ACTIVE[attack].y

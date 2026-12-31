@@ -1,4 +1,4 @@
-# Midnight Masquerade V2 · v0.2.0
+# Midnight Masquerade V2 · v0.3.0
 
 Phòng thử chuyển động riêng cho Godot 4.8, màn hình 640 × 360. Khởi động Play.cmd trên Windows hoặc mở project.godot. Có thể chạy `godot --path .` tại thư mục này.
 
@@ -31,3 +31,4 @@ Nhân vật khoảng 48 px. Hai chế độ vẽ dùng chung dữ liệu tư th�
 Chạy `godot --headless --script tests/check.gd` để kiểm thử. Tạo thư mục captures rồi chạy `godot --fixed-fps 60 --disable-vsync -- capture` để ghi PNG demo. Lệnh ghi lại các tệp trùng tên trong captures.
 
 Nhánh midnight-v2 có lịch sử riêng. Bản cũ nằm ở main, thẻ legacy-v0.29.6.
+Phong • J khi nhảy để chém trên không. L xem thử phản kích. Hồ sơ thế giới trong TICH_THANH.md.

@@ -34,6 +34,7 @@ func _unhandled_key_input(e):
 		KEY_Z:zoom=not zoom
 		KEY_V:fx=not fx
 		KEY_B:stick=not stick
+		KEY_L:m.begin(11)
 		KEY_W,KEY_SHIFT,KEY_K,KEY_H,KEY_F:
 			demo=false
 			m.action({KEY_W:5,KEY_SHIFT:6,KEY_K:7,KEY_H:8,KEY_F:9}[e.keycode])
@@ -140,7 +141,7 @@ func actor():
 			var fade=clampf(1-(m.clock-a[2])/.075,0,1)
 			var inner=(va-p.hand).normalized()
 			var outer=(vb-p.hand).normalized()
-			if m.attack==3 or m.attack==4:
+			if m.attack in [3,4,11]:
 				inner=Vector2.UP
 				outer=Vector2.UP
 			var w=(6 if m.attack==4 else (3 if m.attack==3 else 9))*fade
@@ -161,8 +162,9 @@ func actor():
 	var crossbar=p.blade.orthogonal()*3.4
 	draw_line(p.hand-p.blade*3.6,p.tip,INK,2.6)
 	var edge=p.blade.orthogonal()
-	draw_colored_polygon([g+edge*1.4,p.tip-p.blade*4+edge,p.tip,g-edge],Color("253644"))
+	draw_colored_polygon([g+edge*1.6,p.tip-p.blade*4+edge*1.6,p.tip-edge,p.tip-p.blade*16-edge*1.4,g-edge],Color("253644"))
 	draw_line(g+edge*.83,p.tip,Color.WHITE,1.0)
+	for i in 3:draw_line(p.hand-p.blade*i-edge,p.hand-p.blade*(i+1)+edge,Color("a4b1b8"),.55)
 	draw_line(g-crossbar,g+crossbar,INK,1.7)
 	draw_circle(p.hand,1.8,INK)
 
@@ -179,7 +181,7 @@ func _draw():
 	draw_set_transform(Vector2.ZERO)
 	rect(self,0,0,640,35,"172631")
 	label(16,22,"MIDNIGHT  /  MASQUERADE     +     V2",12,Color("e8f0f5"))
-	label(450,22,"MOTION STUDY       0.2.0",12,Color("b3cad7"))
+	label(450,22,"MOTION STUDY       0.3.0",12,Color("b3cad7"))
 	var state="RUN" if m.running else m.LABELS[m.attack]
 	rect(self,70,54,118,21,"e8f0f5dc")
 	label(78,69,state)
