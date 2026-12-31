@@ -1,0 +1,67 @@
+extends "res://stage.gd"
+const Combat=preload("res://player/combat.gd")
+var fight=Combat.new()
+var dummy=470.0
+var timer=0.0
+var lab=false
+
+func _ready():
+	super()
+	capture=false
+	demo=false
+	m.x=155
+
+func _unhandled_key_input(e):
+	if not e.pressed or e.echo:return
+	if e.keycode==KEY_F1:
+		lab=not lab
+		reset()
+		fight=Combat.new()
+		return
+	if lab:
+		super(e)
+		return
+	match e.keycode:
+		KEY_R:get_tree().reload_current_scene()
+		KEY_ESCAPE:get_tree().quit()
+		KEY_SPACE:paused=not paused
+		KEY_J:
+			if not paused:fight.strike(m)
+		KEY_W:
+			if not paused:fight.jump(m)
+		KEY_SHIFT,KEY_K:
+			if not paused:m.action(6 if e.keycode==KEY_SHIFT else 7)
+
+func tick():
+	if lab:
+		super()
+		return
+	var axis=int(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-int(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
+	if not fight.update(m,1.0/240,axis):return
+	timer=fmod(timer+1.0/240,2)
+	if fight.touches(m,dummy,-43,0,10):
+		if fight.connect_hit(m,0,timer>1.4)>0 and timer>1.4:timer=0
+	if timer<.0042 and absf(m.x-dummy)<58:fight.incoming(m,16)
+	fight.events.clear()
+
+func _draw():
+	if lab:
+		super()
+		return
+	rect(self,272,252,90,10,"657883")
+	rect(self,dummy-9,219,18,43,"354654")
+	if timer>1.4:label(dummy-3,211,"!",18)
+	draw_set_transform(Vector2(m.x,FLOOR_Y-fight.height(m)),0,Vector2(m.facing,1))
+	actor()
+	draw_set_transform(Vector2.ZERO)
+	hud()
+
+func hud():
+	rect(self,0,0,640,42,"122431")
+	label(18,17,"PHONG     %d / 100"%fight.hp,12,Color.WHITE)
+	rect(self,18,24,200,6,"405266")
+	rect(self,18,24,(fight.hp+fight.rally)*2,6,"d89248")
+	rect(self,18,24,fight.hp*2,6,"e5f4f5")
+	if fight.notice_time>0:label(255,28,fight.notice,12,Color.WHITE)
+	label(472,25,"17:59     F1  Phòng thử",12,Color.WHITE)
+	if paused:label(265,140,"TẠM DỪNG",18)
