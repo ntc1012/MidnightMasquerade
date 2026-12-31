@@ -1,4 +1,4 @@
-# Midnight Masquerade V2 · v0.3.1
+# Midnight Masquerade V2 · v0.3.2
 
 Phòng thử chuyển động riêng cho Godot 4.8, màn hình 640 × 360. Khởi động Play.cmd trên Windows hoặc mở project.godot. Có thể chạy `godot --path .` tại thư mục này.
 

@@ -1,7 +1,7 @@
 extends "res://stage.gd"
 const Combat=preload("res://player/combat.gd")
 var fight=Combat.new()
-var dummy=470.0
+var office=preload("res://office.gd").new()
 var timer=0.0
 var lab=false
 
@@ -10,6 +10,7 @@ func _ready():
 	capture=false
 	demo=false
 	m.x=155
+	office.populate([0,1,2])
 
 func _unhandled_key_input(e):
 	if not e.pressed or e.echo:return
@@ -38,10 +39,7 @@ func tick():
 		return
 	var axis=int(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-int(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
 	if not fight.update(m,1.0/240,axis):return
-	timer=fmod(timer+1.0/240,2)
-	if fight.touches(m,dummy,-43,0,10):
-		if fight.connect_hit(m,0,timer>1.4)>0 and timer>1.4:timer=0
-	if timer<.0042 and absf(m.x-dummy)<58:fight.incoming(m,16)
+	if fight.hp>0:office.update(m,fight,1.0/240)
 	fight.events.clear()
 
 func _draw():
@@ -49,8 +47,7 @@ func _draw():
 		super()
 		return
 	rect(self,272,252,90,10,"657883")
-	rect(self,dummy-9,219,18,43,"354654")
-	if timer>1.4:label(dummy-3,211,"!",18)
+	office.paint(self)
 	draw_set_transform(Vector2(m.x,FLOOR_Y-fight.height(m)),0,Vector2(m.facing,1))
 	actor()
 	draw_set_transform(Vector2.ZERO)
