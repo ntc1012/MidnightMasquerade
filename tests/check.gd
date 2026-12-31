@@ -12,7 +12,10 @@ func inspect(m):
 	samples+=1
 	var p=m.pose
 	depth=maxf(depth,p.tip.y)
-	check(is_equal_approx(p.tip.distance_to(p.hand),30.0),"blade length")
+	var length=p.tip.distance_to(p.hand)
+	if m.attack==4:
+		check(length>7 and length<30.01,"projected blade")
+	else:check(is_equal_approx(length,30.0),"blade length")
 	for leg in p.legs:
 		stretch=maxf(stretch,leg[1].distance_to(leg[2])-13.6)
 		check(leg[2].y<=-1.99,"floor contact")
@@ -54,6 +57,47 @@ func _init():
 		for j in 80:
 			m.step(.005,0)
 			inspect(m)
+	for id in range(1,4):
+		var from=Model.sample(Model.CLIPS[id],Model.LINKS[id])
+		var to=Model.CLIPS[id+1][0]
+		for col in range(1,from.size()):
+			check(is_equal_approx(from[col],to[col]),"link %d"%id)
+	for direction in [-1,1]:
+		for late in [false,true]:
+			m=Model.new()
+			m.step(0,0)
+			m.facing=direction
+			m.strike()
+			var order=[]
+			for step in 2000:
+				if m.attack in [1,2,3] and m.elapsed==Model.LINKS[m.attack]+(35 if late else -88):
+					m.strike()
+				m.step(.001,0)
+				inspect(m)
+				if m.active() and m.attack not in order:order.append(m.attack)
+			check(order==[1,2,3,4] and m.attack==0,"four strikes")
+			check(absf(m.x-320-42*direction)<.01,"lunge")
+	for id in range(5,10):
+		m=Model.new()
+		m.step(0,0)
+		m.action(id)
+		var apex=0.0
+		for i in 950:
+			m.step(.001,0)
+			apex=maxf(apex,m.lift)
+			inspect(m)
+			if m.pose.tip.y>0.1:check(false,"floor %d"%id)
+		check(m.attack==(9 if id==9 else 0),"action end %d"%id)
+		if id==5:check(apex>=37 and m.lift==0,"jump")
+		if id==6:check(m.x==376,"dodge")
+	m=Model.new()
+	m.strike()
+	m.step(.13,0)
+	m.action(6)
+	check(m.attack==1,"cannot cancel active")
+	m.step(.06,0)
+	m.action(6)
+	check(m.attack==6,"cancel recovery")
 	check(depth<.1,"blade below floor")
 	check(stretch<.1,"leg reach")
 	print(samples," samples | max tip Y ",depth," | max stretch ",stretch," | failures ",failures)

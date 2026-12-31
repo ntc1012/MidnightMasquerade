@@ -25,7 +25,64 @@ const UP=[
  [319,3,-24,6,13,-3,28,9,8,-8,-2,16,-2],
  [378,1,-25,12,13,7,97,12,5,-9,-2,12,-6],
  [459,0,-26,6,9,12,118,11,6,-9,-2,9,-2]]
-const CLIPS=[[],DOWN,UP]
+const THRUST=[
+ [0,5,-26,-13,4,-11,-51,4,12,-5,-3,16,-2],
+ [67,-3,-22,-9,2,6,60,14,1,-11,-2,13,-5],
+ [108,-4,-20,9,-5,8,84,15,-2,-11,-2,12,-7],
+ [145,3,-19,32,11,2,87,-6,11,-16,-5,17,-4],
+ [185,6,-18,46,16,0,90,-15,0,-16,-4,19,-2],
+ [238,6,-18,42,15,1,92,-14,5,-16,-2,19,-2],
+ [288,4,-21,28,12,5,97,-11,8,-12,-5,19,-2],
+ [370,1,-24,13,10,9,113,1,13,-9,-2,14,-7],
+ [464,0,-26,6,9,12,118,11,6,-9,-2,9,-2]]
+const SPIN=[
+ [0,4,-21,28,12,5,97,-11,8,-12,-5,19,-2],
+ [85,0,-19,20,4,9,80,14,-2,-11,-2,16,-5],
+ [151,-4,-21,-16,-12,5,-91,8,9,-11,-2,8,-9],
+ [199,-3,-22,-23,-15,-2,-104,9,7,-11,-2,13,-5],
+ [234,1,-23,3,-9,2,-53,12,6,-11,-2,17,-2],
+ [267,5,-21,27,10,1,36,-8,11,-11,-2,17,-2],
+ [292,7,-19,42,16,0,89,-15,2,-11,-2,17,-2],
+ [335,7,-17,52,14,6,115,-15,3,-11,-2,17,-2],
+ [414,6,-18,43,11,7,117,-12,8,-11,-2,17,-2],
+ [540,1,-23,21,8,10,115,1,14,-9,-2,13,-7],
+ [666,0,-26,6,9,12,118,11,6,-9,-2,9,-2]]
+const JUMP=[REST,
+ [75,-2,-18,32,10,9,110,-9,11,-9,-2,9,-2],
+ [154,0,-27,12,10,-7,42,-11,8,-9,-3,9,-11],
+ [317,0,-23,24,14,-3,69,-13,6,-14,-9,13,-14],
+ [500,0,-24,15,11,7,99,-12,10,-12,-6,11,-3],
+ [566,2,-16,40,12,4,110,-11,8,-10,-2,12,-2],
+ [705,0,-26,6,9,12,118,11,6,-9,-2,9,-2]]
+const DODGE=[REST,
+ [55,-4,-17,26,8,5,97,13,0,-11,-2,9,-4],
+ [125,3,-12,68,13,-3,80,-15,2,-18,-5,17,-2],
+ [200,5,-15,53,14,1,98,-14,4,-15,-2,17,-2],
+ [275,2,-20,27,11,7,108,-8,12,-11,-4,14,-6],
+ [365,0,-26,6,9,12,118,11,6,-9,-2,9,-2]]
+const PARRY=[REST,
+ [63,-3,-22,-7,11,7,14,7,8,-10,-2,11,-2],
+ [117,3,-22,11,15,-2,-17,-9,10,-10,-2,14,-2],
+ [196,3,-22,9,14,-2,-12,-8,10,-10,-2,14,-2],
+ [329,1,-24,8,11,6,66,9,9,-9,-2,12,-5],
+ [414,0,-26,6,9,12,118,11,6,-9,-2,9,-2]]
+const HURT=[REST,
+ [72,-5,-22,-34,11,9,103,-11,7,-13,-3,9,-2],
+ [155,-4,-20,-18,12,8,116,-9,10,-13,-2,9,-2],
+ [332,0,-26,6,9,12,118,11,6,-9,-2,9,-2]]
+const FALL=[REST,HURT[1],
+ [208,-4,-17,16,12,7,111,8,10,-14,-2,8,-2],
+ [390,-4,-11,46,13,5,111,5,13,-16,-2,6,-2],
+ [572,-4,-5,83,14,4,92,8,5,-22,-2,-12,-3],
+ [810,-4,-4,90,14,3,90,9,3,-25,-2,-17,-2]]
+const CLIPS=[[],DOWN,UP,THRUST,SPIN,JUMP,DODGE,PARRY,HURT,FALL]
+const LABELS=["IDLE","01   /   DOWN","02   /   RISE","03   /   THRUST","04   /   SPIN","JUMP","DODGE","PARRY","HURT","FALL"]
+const LINKS=[0,240,235,288]
+const LATE=[0,310,309,366]
+const ACTIVE=[Vector2.ZERO,Vector2(102,160),Vector2(83,145),Vector2(135,217),Vector2(212,335)]
+var lift=0.0
+var lag=[]
+var action_x=0.0
 const BUFFER=180.0
 const LINK=240.0
 const SPEED=114.0
@@ -82,34 +139,40 @@ func locomotion():
 		row[6]+=sin(clock*3.6-.9)*2
 	return row
 
+func begin(id):
+	entry=values.duplicate()
+	action_x=x
+	attack=id
+	elapsed=0
+	running=false
+	buffer=0
+	trail.clear()
+	late_start.clear()
+
 func strike():
 	if attack==0:
-		entry=values.duplicate()
-		attack=1
-		elapsed=0
-		running=false
-		buffer=0
-		trail.clear()
-	elif attack==1 and elapsed>=LINK and elapsed<=310:
-		late_start=values.duplicate()
-		attack=2
-		elapsed=0
-		buffer=0
-		trail.clear()
-	else:buffer=BUFFER
+		begin(1)
+	elif attack<4 and elapsed>=LINKS[attack] and elapsed<=LATE[attack]:
+		begin(attack+1)
+		late_start=entry
+	elif attack<=4:
+		buffer=BUFFER
+
+func action(id):
+	if attack==9:return
+	if attack==0 or id>=8 or (id==6 and attack<=4 and elapsed>ACTIVE[attack].y):
+		begin(id)
 
 func step(dt,axis):
 	clock+=dt
 	var ms=dt*1000.0
 	if attack:
 		elapsed+=ms
-		if attack==1 and buffer>0 and elapsed>=LINK and elapsed-ms<=LINK:
-			attack=2
-			elapsed-=LINK
-			late_start.clear()
-			buffer=0
-			trail.clear()
-		elif elapsed>=CLIPS[attack][-1][0]:
+		if attack<4 and buffer>0 and elapsed>=LINKS[attack] and elapsed-ms<=LINKS[attack]:
+			var extra=elapsed-LINKS[attack]
+			begin(attack+1)
+			elapsed=extra
+		elif elapsed>=CLIPS[attack][-1][0] and attack!=9:
 			var repeat_attack=buffer>0
 			attack=0
 			elapsed=0
@@ -118,12 +181,22 @@ func step(dt,axis):
 			blend=1
 			if repeat_attack:strike()
 	buffer=maxf(0,buffer-ms)
+	lift=0
 	if attack:
-		values=sample(CLIPS[attack],elapsed)
-		if attack==2 and not late_start.is_empty() and elapsed<54:
-			values=mix_pose(late_start,values,elapsed/54.0)
-		if attack==1 and elapsed<46:
-			values=mix_pose(entry,values,elapsed/46.0)
+		var keys=CLIPS[attack]
+		values=sample(keys,elapsed)
+		if (attack==1 or attack>=5 or not late_start.is_empty()) and elapsed<keys[1][0]:
+			values=mix_pose(entry,values,elapsed/keys[1][0])
+		if attack==3:
+			x=clampf(action_x+facing*42*smoothstep(108,190,elapsed),64,576)
+		elif attack==5:
+			var u=clampf((elapsed-84)/448.0,0,1)
+			lift=4*38*u*(1-u)
+			x=clampf(x+axis*dt*SPEED,64,576)
+		elif attack==6:
+			x=clampf(action_x+facing*56*smoothstep(55,201,elapsed),64,576)
+		elif attack==8:
+			x=clampf(action_x-facing*9*smoothstep(0,100,elapsed),64,576)
 	else:
 		var move=axis!=0
 		if move!=running:
@@ -132,12 +205,14 @@ func step(dt,axis):
 			running=move
 		if move:
 			facing=axis
-			x=clampf(x+axis*SPEED*dt,56,584)
+			x=clampf(x+axis*SPEED*dt,64,576)
 			beat=fposmod(beat+SPEED*dt/STRIDE,1.0)
 		blend=minf(1,blend+dt*11)
 		values=locomotion()
 		if blend<1:values=mix_pose(entry,values,smoothstep(0,1,blend))
 	solve(values)
+	lag.append([pose.neck,x,lift,clock])
+	while lag.size()>1 and clock-lag[0][3]>.036:lag.pop_front()
 
 func solve(v):
 	var h=Vector2(v[1],v[2])
@@ -146,17 +221,22 @@ func solve(v):
 	var hand=shoulder+Vector2(v[4],v[5]).limit_length(15.98)
 	var free=shoulder+Vector2(v[7],v[8]).limit_length(15.98)
 	var blade=Vector2.UP.rotated(deg_to_rad(v[6]))
-	var tip=hand+blade*30
+	# Project the final swing onto a shallow ellipse, keeping a 30 px blade in local space.
+	var reach=blade*30
+	if attack==4:
+		var amount=smoothstep(146,199,elapsed)*(1-smoothstep(290,347,elapsed))
+		reach.y*=1.0-.76*amount
+	var tip=hand+reach
 	pose={"hip":h,"neck":neck,"head":neck+Vector2(1,-4.2),"shoulder":shoulder,
 		"hand":hand,"elbow":joint(shoulder,hand,8,1),"free":free,"other":joint(shoulder,free,8,1),
-		"tip":tip,"blade":blade,"legs":[]}
+		"tip":tip,"blade":reach.normalized(),"legs":[]}
 	for i in 2:
 		var foot=Vector2(v[9+i*2],v[10+i*2])
 		var socket=h+Vector2(i*3-1.5,0)
 		pose.legs.append([socket,joint(socket,foot,13.6,-1),foot])
 	if active():
-		trail.append([tip,hand,clock])
+		trail.append([tip,hand,clock,x])
 	while not trail.is_empty() and clock-trail[0][2]>0.075:trail.pop_front()
 
 func active():
-	return (attack==1 and elapsed>=102 and elapsed<=160) or (attack==2 and elapsed>=83 and elapsed<=145)
+	return attack>0 and attack<5 and elapsed>=ACTIVE[attack].x and elapsed<=ACTIVE[attack].y

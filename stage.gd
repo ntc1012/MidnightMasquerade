@@ -4,6 +4,8 @@ const FLOOR_Y=262
 const INK=Color("131e29")
 const FAR=Color("516575")
 var m=Model.new()
+var skin=preload("res://player/silhouette.gd").new()
+var stick=false
 var paused=false
 var slow=false
 var zoom=false
@@ -31,6 +33,10 @@ func _unhandled_key_input(e):
 		KEY_S:slow=not slow
 		KEY_Z:zoom=not zoom
 		KEY_V:fx=not fx
+		KEY_B:stick=not stick
+		KEY_W,KEY_SHIFT,KEY_K,KEY_H,KEY_F:
+			demo=false
+			m.action({KEY_W:5,KEY_SHIFT:6,KEY_K:7,KEY_H:8,KEY_F:9}[e.keycode])
 		KEY_PERIOD:
 			paused=true
 			for i in 4:tick()
@@ -55,20 +61,22 @@ func tick():
 	var axis=int(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-int(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
 	if demo:
 		axis=0
-		if demo_time<0.01:m.x=182
+		if demo_time<0.01:m.x=98
 		if demo_time>0.6 and demo_time<1.8:axis=1
-		for cue in [2.15,2.32,3.58,3.75,5.5,5.68]:
+		for cue in [2.04,2.22,2.46,2.72,4.1,4.28,4.52,4.78]:
 			if demo_time>=cue and demo_time<cue+1.0/240:m.strike()
-		zoom=demo_time>=3.21 and demo_time<6.55
+		for cue in [[6.0,5],[6.8,6],[7.28,7],[7.86,8],[8.36,9]]:
+			if demo_time>=cue[0] and demo_time<cue[0]+1.0/240:m.action(cue[1])
+		zoom=demo_time>=3.79
 		demo_time+=1.0/240
-		if demo_time>7.0:
+		if demo_time>9.58:
 			if capture:get_tree().quit()
 			else:reset()
 	m.step(1.0/240,axis)
 
 func _process(dt):
 	if not paused:
-		var factor=.32 if slow or (demo and demo_time>3.39 and demo_time<4.53) else 1.0
+		var factor=.32 if slow or (demo and demo_time>4.04 and demo_time<5.54) else 1.0
 		elapsed_acc+=minf(.06,dt)*factor
 		while elapsed_acc>=1.0/240:
 			tick()
@@ -123,26 +131,38 @@ func chain(pts,c,w):
 
 func actor():
 	var p=m.pose
-	for i in [1,0]:
-		var leg=p.legs[i]
-		var foot=leg[2]
-		chain([leg[0],leg[1],foot,foot+Vector2(3.8,.6)],FAR if i else INK,2.45)
-	chain([p.shoulder,p.other,p.free],FAR,2.25)
-	chain([p.hip,p.neck],INK,3.45)
-	draw_circle(p.head,4.1,INK)
-	draw_line(p.head+Vector2(1,-.5),p.head+Vector2(4,-.5),Color("e2edf2"),1)
-	chain([p.shoulder,p.elbow,p.hand],INK,2.45)
 	if fx:
 		for i in range(1,m.trail.size()):
 			var a=m.trail[i-1]
 			var b=m.trail[i]
+			var va=a[0]+Vector2((a[3]-m.x)*m.facing,0)
+			var vb=b[0]+Vector2((b[3]-m.x)*m.facing,0)
 			var fade=clampf(1-(m.clock-a[2])/.075,0,1)
-			draw_colored_polygon([a[0],b[0],b[0].lerp(b[1],.36),a[0].lerp(a[1],.36)],Color("fafcff",fade*.69))
-			draw_line(a[0],b[0],Color("668294",fade),.9)
+			var inner=(va-p.hand).normalized()
+			var outer=(vb-p.hand).normalized()
+			if m.attack==3 or m.attack==4:
+				inner=Vector2.UP
+				outer=Vector2.UP
+			var w=(6 if m.attack==4 else (3 if m.attack==3 else 9))*fade
+			if va.distance_to(vb)>0.001:
+				draw_colored_polygon([va,vb,vb-outer*w,va-inner*w],Color("fafcff",fade*.85))
+				draw_line(va,vb,Color("668294",fade),.9)
+	if stick:
+		for i in [1,0]:
+			var leg=p.legs[i]
+			chain([leg[0],leg[1],leg[2],leg[2]+Vector2(3.8,.6)],FAR if i else INK,2.45)
+		chain([p.shoulder,p.other,p.free],FAR,2.25)
+		chain([p.hip,p.neck],INK,3.45)
+		draw_circle(p.head,4.1,INK)
+		chain([p.shoulder,p.elbow,p.hand],INK,2.45)
+	else:
+		skin.draw_body(self,m)
 	var g=p.hand+p.blade*3
 	var crossbar=p.blade.orthogonal()*3.4
-	draw_line(p.hand-p.blade*3.6,p.tip,INK,2.15)
-	draw_line(g,p.tip,Color.WHITE,.94)
+	draw_line(p.hand-p.blade*3.6,p.tip,INK,2.6)
+	var edge=p.blade.orthogonal()
+	draw_colored_polygon([g+edge*1.4,p.tip-p.blade*4+edge,p.tip,g-edge],Color("253644"))
+	draw_line(g+edge*.83,p.tip,Color.WHITE,1.0)
 	draw_line(g-crossbar,g+crossbar,INK,1.7)
 	draw_circle(p.hand,1.8,INK)
 
@@ -150,24 +170,24 @@ func label(x,y,msg,size=11,c=INK):
 	draw_string(ThemeDB.fallback_font,Vector2(x,y),msg,HORIZONTAL_ALIGNMENT_LEFT,-1,size,c)
 
 func _draw():
-	var z=2.55 if zoom else 1.0
+	var z=2.25 if zoom else 1.0
 	var pos=Vector2(clampf(m.x,124,516) if zoom else m.x,FLOOR_Y)
 	draw_set_transform(pos,0,Vector2(z,.13*z))
 	draw_circle(Vector2.ZERO,18,Color("40556970"))
-	draw_set_transform(pos,0,Vector2(z*m.facing,z))
+	draw_set_transform(pos-Vector2(0,m.lift*z),0,Vector2(z*m.facing,z))
 	actor()
 	draw_set_transform(Vector2.ZERO)
 	rect(self,0,0,640,35,"172631")
 	label(16,22,"MIDNIGHT  /  MASQUERADE     +     V2",12,Color("e8f0f5"))
-	label(450,22,"MOTION STUDY       0.1.0",12,Color("b3cad7"))
-	var state=["RUN" if m.running else "IDLE","01   /   DOWN","02   /   RISE"][m.attack]
+	label(450,22,"MOTION STUDY       0.2.0",12,Color("b3cad7"))
+	var state="RUN" if m.running else m.LABELS[m.attack]
 	rect(self,70,54,118,21,"e8f0f5dc")
 	label(78,69,state)
-	label(460,68,("PAUSE" if paused else ("DEMO" if demo else "LIVE"))+("   /   SLOW" if slow else ""))
+	label(410,68,("RIG    " if stick else "INK    ")+("PAUSE" if paused else ("DEMO" if demo else "LIVE"))+("   /   SLOW" if slow or (demo and demo_time>4.04 and demo_time<5.54) else ""))
 	if m.attack:
 		var span=m.CLIPS[m.attack][-1][0]
 		rect(self,70,76,118,2,"90a4b0")
-		rect(self,70,76,118*m.elapsed/span,2,"182735")
+		rect(self,70,76,118*minf(1,m.elapsed/span),2,"182735")
 	rect(self,0,314,640,46,"172631")
-	label(16,333,"A D   Move      J   Cut / Chain      TAB   Demo      Z   Zoom      V   Trail      R   Reset",12,Color("edf5fa"))
-	label(16,351,"SPACE   Pause      .   Step      S   Slow      ESC   Exit",11,Color("a3bbc9"))
+	label(16,333,"A D  Move     J  Combo     W  Jump     SHIFT  Dodge     K  Parry     H / F  Hurt / Fall     R  Reset",12,Color("edf5fa"))
+	label(16,351,"TAB  Demo     B  Rig     Z  Zoom     V  Trail     SPACE  Pause     .  Step     S  Slow     ESC  Exit",11,Color("a3bbc9"))
