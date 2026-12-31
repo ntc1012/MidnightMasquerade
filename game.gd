@@ -2,12 +2,12 @@ extends "res://stage.gd"
 const Combat=preload("res://player/combat.gd")
 var fight=Combat.new()
 var office=preload("res://office.gd").new()
-var timer=0.0
+var tower=preload("res://tower.gd").new()
 var lab=false
 
 func _ready():
 	super()
-	capture=false
+	capture=OS.get_cmdline_user_args().has("proof")
 	demo=false
 	m.x=155
 	office.populate([0,1,2])
@@ -46,7 +46,12 @@ func _draw():
 	if lab:
 		super()
 		return
-	rect(self,272,252,90,10,"657883")
+	tower.paint(self,office.time,m.x-320)
+	draw_set_transform(Vector2(m.x,FLOOR_Y+2),0,Vector2(m.facing,-.48))
+	actor()
+	draw_set_transform(Vector2.ZERO)
+	rect(self,-60,262,780,57,"8099aaad")
+	for i in 6:rect(self,m.x-44,266+i*4,88,1,"c0d3dc82")
 	office.paint(self)
 	draw_set_transform(Vector2(m.x,FLOOR_Y-fight.height(m)),0,Vector2(m.facing,1))
 	actor()
